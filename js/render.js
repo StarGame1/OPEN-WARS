@@ -52,19 +52,37 @@ function drawBuilding(ctx, b, col) {      // pixel art 16x16 par case : contours
   const box0 = (a, c, w, h, f, hl, sh) => { R0(a - 1, c - 1, w + 2, h + 2, OL); R0(a, c, w, h, f); if (hl) R0(a, c, w, 1, hl); if (sh) R0(a, c + h - 1, w, 1, sh); };
   let box = box0;     // rectangle avec contour, reflet en haut et ombre en bas
   R(1, HH - 2, W - 2, 2, 'rgba(0,0,0,.22)');      // ombre au sol
-  if (b.cat === 'mport' || b.cat === 'fport') {        // ponton en bois au bord de l'eau
+  if (b.cat === 'mport') {      // fort médiéval de 4 blocs (2x2) : murailles de pierre, deux tours, donjon central, porte à herse, bannière du pays
+    const S = ['#c9c9c9', '#a8a8a8', '#868686'];
+    box(3, 14, 26, 17, S[1], S[0], S[2]); for (let r = 0; r < 4; r++) { R(3, 17 + r * 4, 26, 1, S[2]); for (let k = 0; k < 6; k++) R(4 + ((k * 5 + (r % 2) * 2) % 24), 18 + r * 4, 1, 3, S[2]); }
+    for (let k = 3; k < 29; k += 5) { R(k - 0, 11, 3, 3, OL); R(k, 12, 3, 2, S[1]); R(k, 12, 3, 1, S[0]); }                    // créneaux de la muraille
+    for (const tx of [0, 24]) { box(tx, 6, 8, 25, S[0], '#e8e8e8', S[2]); for (let r = 0; r < 4; r++) R(tx, 11 + r * 5, 8, 1, S[2]); for (let k = 0; k < 8; k += 3) { R(tx + k, 3, 2, 3, OL); R(tx + k, 4, 2, 2, S[0]); } R(tx + 3, 14, 2, 4, '#222'); R(tx + 3, 23, 2, 4, '#222'); R(tx - 1, 5, 10, 1, OL); R(tx, 6, 8, 1, S[2]); }
+    box(11, 4, 10, 16, S[0], '#e8e8e8', S[2]); for (let k = 11; k < 21; k += 3) { R(k, 1, 2, 3, OL); R(k, 2, 2, 2, S[0]); } R(14, 9, 4, 5, '#222'); R(13, 8, 6, 1, S[2]);   // donjon central
+    R(15, -4, 1, 8, OL); R(16, -4, 7, 4, col); R(16, -4, 7, 1, 'rgba(255,255,255,.45)'); R(16, -1, 7, 1, 'rgba(0,0,0,.3)');                              // bannière
+    R(11, 20, 10, 11, OL); R(12, 21, 8, 10, '#3a2514'); R(12, 19, 8, 2, S[2]); for (let k = 13; k < 20; k += 2) R(k, 21, 1, 10, '#6a6a6a'); for (let k = 23; k < 31; k += 3) R(12, k, 8, 1, '#6a6a6a');   // porte à herse
+    R(6, 20, 3, 4, '#222'); R(23, 20, 3, 4, '#222'); R(8, 26, 3, 1, gold[1]); R(21, 26, 3, 1, gold[1]);
+    return hpBar(ctx, b, x, y, T);
+  }
+  if (b.cat === 'fport') {        // cabane de pêche en bois au bord de l'eau
     box(0, 7, 16, 6, wood[1], wood[0], wood[2]); for (let i = 3; i < 16; i += 4) R(i, 7, 1, 6, dark);
     R(1, 13, 2, 3, dark); R(7, 13, 2, 3, dark); R(13, 13, 2, 3, dark);
     if (b.cat === 'mport') { R(7, 0, 1, 8, OL); R(8, 1, 6, 4, col); R(8, 1, 6, 1, 'rgba(255,255,255,.4)'); R(8, 4, 6, 1, 'rgba(0,0,0,.3)'); R(5, 5, 2, 2, '#ddd'); R(2, 4, 3, 3, stone[1]); R(2, 4, 3, 1, stone[0]); }
     else { box(2, 2, 6, 5, '#e8e0c8', '#fff', '#b8ad8c'); R(3, 3, 2, 2, '#8cf'); R(9, 3, 5, 1, '#cde'); R(9, 5, 5, 1, '#cde'); R(10, 3, 1, 3, '#cde'); R(12, 3, 1, 3, '#cde'); R(10, 9, 3, 1, '#fa6'); R(11, 10, 2, 1, '#fa6'); }
     return hpBar(ctx, b, x, y, T);
   }
-  if (b.type === 'base') {      // château : donjon central, deux tours, créneaux, porte, bannière du pays
-    box(1, 6, 14, 9, stone[1], stone[0], stone[2]); for (let i = 1; i < 15; i += 3) { R(i, 8, 2, 1, stone[2]); R(i + 1, 11, 2, 1, stone[2]); }
-    box(0, 1, 4, 14, stone[0], '#e4e4e4', stone[2]); box(12, 1, 4, 14, stone[0], '#e4e4e4', stone[2]);
-    for (const a of [0, 12]) { R(a, 0, 1, 2, stone[0]); R(a + 3, 0, 1, 2, stone[0]); R(a + 1, 4, 2, 3, '#222'); }
-    for (let i = 5; i < 12; i += 3) R(i, 4, 2, 3, stone[0]);
-    R(6, 9, 4, 6, OL); R(7, 10, 2, 5, '#3a2514'); R(6, 9, 4, 1, stone[2]); R(7, 0, 1, 6, OL); R(8, 0, 5, 3, col); R(8, 0, 5, 1, 'rgba(255,255,255,.45)'); R(8, 2, 5, 1, 'rgba(0,0,0,.3)');
+  if (b.type === 'base') {      // château 5x5 : donjon central, quatre tours, remparts, grande porte à herse, bannières du pays
+    const S = ['#d2d2d2', '#adadad', '#878787'], bricks = (a, c, w, h) => { for (let r = 0; r < h; r += 4) { R(a, c + r, w, 1, S[2]); for (let k = 0; k < w; k += 6) R(a + ((k + (r / 4 % 2) * 3) % w), c + r + 1, 1, 3, S[2]); } };
+    R(2, 74, 76, 6, 'rgba(0,0,0,.22)');
+    box(8, 40, 64, 36, S[1], S[0], S[2]); bricks(8, 42, 64, 34);                                                                       // rempart
+    for (let k = 8; k < 72; k += 8) { R(k, 36, 5, 4, OL); R(k + 1, 37, 4, 3, S[1]); R(k + 1, 37, 4, 1, S[0]); }                         // créneaux
+    for (const tx of [0, 64]) { box(tx, 22, 16, 54, S[0], '#eee', S[2]); bricks(tx, 26, 16, 50); for (let k = 0; k < 16; k += 5) { R(tx + k, 16, 4, 6, OL); R(tx + k + 1, 17, 3, 5, S[0]); R(tx + k + 1, 17, 3, 1, '#fff'); } R(tx + 6, 32, 4, 8, '#222'); R(tx + 6, 50, 4, 8, '#222'); R(tx - 1, 20, 18, 2, OL); R(tx, 21, 16, 1, S[2]); }
+    for (const tx of [20, 52]) { box(tx, 28, 8, 48, S[0], '#eee', S[2]); for (let k = 0; k < 8; k += 3) { R(tx + k, 24, 2, 4, OL); R(tx + k, 25, 2, 3, S[0]); } R(tx + 3, 38, 2, 5, '#222'); }
+    box(28, 4, 24, 72, S[0], '#f2f2f2', S[2]); bricks(28, 8, 24, 68); for (let k = 28; k < 52; k += 6) { R(k, 0, 4, 5, OL); R(k + 1, 1, 3, 4, S[0]); R(k + 1, 1, 3, 1, '#fff'); }   // donjon
+    for (let k = 0; k < 3; k++) { R(33 + k * 6, 14, 4, 8, OL); R(34 + k * 6, 15, 2, 6, '#ffe9a0'); R(34 + k * 6, 17, 2, 1, dark); } R(30, 26, 20, 2, gold[1]);   // fenêtres lumineuses
+    R(39, -10, 2, 12, OL); R(41, -10, 14, 7, col); R(41, -10, 14, 2, 'rgba(255,255,255,.45)'); R(41, -5, 14, 2, 'rgba(0,0,0,.3)'); R(55, -10, 1, 7, col);       // grande bannière
+    for (const fx of [7, 71]) { R(fx, 6, 1, 11, OL); R(fx + 1, 6, 6, 4, col); R(fx + 1, 6, 6, 1, 'rgba(255,255,255,.4)'); }
+    R(32, 46, 16, 30, OL); R(33, 47, 14, 29, '#3a2514'); R(33, 44, 14, 3, S[2]); R(34, 45, 12, 1, S[1]); for (let k = 35; k < 47; k += 3) R(k, 47, 1, 29, '#6a6a6a'); for (let k = 51; k < 76; k += 6) R(33, k, 14, 1, '#6a6a6a');   // porte à herse
+    R(30, 44, 2, 6, gold[1]); R(48, 44, 2, 6, gold[1]); R(28, 76, 24, 2, S[2]);
     return hpBar(ctx, b, x, y, T);
   }
   if (b.cat === 'wall') {
@@ -166,19 +184,10 @@ function drawBoat(ctx, b) {
   const h = L / 2;
   ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(-w / 2, 0.45 * T, w, 0.12 * T);                 // écume
   if (war) {
-    const lv = b.lvl || 0; p([[-h, -0.1], [h, -0.1], [h - 0.4, 0.5], [-h + 0.4, 0.5]], ['#6b4220', '#7a3a2a', '#3a4a6a', '#4a4a55', '#5a2a6a'][lv]); p([[-h, -0.1], [h, -0.1], [h, 0], [-h, 0]], lv > 3 ? '#ffd34d' : '#a0692f'); if (lv >= 2) { ctx.fillStyle = '#ffd34d'; ctx.fillRect(-h * T, 0.1 * T, w, 0.06 * T); }      // coque (couleur et dorures selon le niveau)
-    if (lv >= 1) { ctx.fillStyle = '#4a2f15'; ctx.fillRect(-h * T * 0.62, -1.3 * T, 0.08 * T, 1.2 * T); p([[-h * 0.62 + 0.05, -1.25], [-h * 0.62 + 0.9, -0.15], [-h * 0.62 + 0.05, -0.15]], '#f4f1e6'); }
-    if (lv >= 3) { ctx.fillStyle = '#4a2f15'; ctx.fillRect(h * T * 0.55, -1.3 * T, 0.08 * T, 1.2 * T); p([[h * 0.55 + 0.05, -1.25], [h * 0.55 - 0.8, -0.15], [h * 0.55 + 0.05, -0.15]], '#f4f1e6'); }
-    ctx.fillStyle = '#4a2f15'; ctx.fillRect(-0.05 * T, -1.9 * T, 0.1 * T, 1.8 * T);                                                      // mât
-    p([[0.1, -1.8], [h - 0.4, -0.15], [0.1, -0.15]], '#f4f1e6'); p([[-0.1, -1.5], [-h + 0.8, -0.15], [-0.1, -0.15]], '#dfe6ee');         // voiles
-    ctx.fillStyle = col; ctx.fillRect(0.05 * T, -2.1 * T, 0.5 * T, 0.28 * T);                                                            // pavillon du pays
+    drawWarShip(ctx, T, col, b.lvl || 0);
     if (b.cargo && b.cargo.length) { ctx.fillStyle = '#fff'; ctx.font = 'bold ' + Math.max(8, T * 0.7) + 'px system-ui'; ctx.textAlign = 'center'; ctx.scale(b.dir || 1, 1); ctx.fillText(b.cargo.length, 0, -0.4 * T); }
   } else {
-    const c = ['#c2792a', '#2a7ac2', '#1f9a6a'][b.lvl];
-    p([[-h, 0.1], [h, 0.1], [h - 0.3, 0.1 + Hh * 0.5], [-h + 0.3, 0.1 + Hh * 0.5]], c);
-    ctx.fillStyle = '#e8e0c8'; ctx.fillRect(-h * T * 0.2, -0.45 * T, 0.7 * T * Math.min(1.6, L / 2), 0.55 * T); ctx.fillStyle = col; ctx.fillRect(-h * T * 0.2, -0.55 * T, 0.7 * T * Math.min(1.6, L / 2), 0.12 * T);   // cabine
-    ctx.strokeStyle = '#ddd'; ctx.lineWidth = Math.max(1, T / 8); ctx.beginPath(); ctx.moveTo(-h * T + 2, 0.1 * T); ctx.lineTo(-h * T - 0.3 * T, -0.5 * T); ctx.stroke();      // canne
-    if (b.ph === 'fish') { ctx.fillStyle = '#7ec8ff'; ctx.fillRect(-h * T - 0.4 * T, 0.4 * T, 0.25 * T, 0.12 * T); }
+    drawFishShip(ctx, T, col, b.lvl || 0, L, b.ph === 'fish');
   }
   ctx.restore();
   if (G.selBoat === b) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect((b.x - 1.5) * T, (b.y - 1) * T, 5 * T, 2.2 * T); }
@@ -187,7 +196,7 @@ function drawBoat(ctx, b) {
 function drawPier(ctx, port) {      // chemin de 3 planches de bois qui avance sur l'eau depuis le port (décor)
   if (!port._pier) {
     const d = dockOf(port), cells = [];
-    if (d) { const dx = d[0] - port.x, dy = d[1] - port.y; for (let k = 0; k < 3; k++) { const x = d[0] + dx * k, y = d[1] + dy * k; if (GameMap.inb(x, y) && GameMap.tiles[y][x].t === 1) cells.push([x, y]); else break; } port._pier = { cells, vert: dx === 0 }; }
+    if (d) { const dx = d[2], dy = d[3]; for (let k = 0; k < 3; k++) { const x = d[0] + dx * k, y = d[1] + dy * k; if (GameMap.inb(x, y) && GameMap.tiles[y][x].t === 1) cells.push([x, y]); else break; } port._pier = { cells, vert: dx === 0 }; }
     else port._pier = { cells: [], vert: false };
   }
   const T = CFG.T, u = T / 16, { cells, vert } = port._pier;
@@ -211,4 +220,57 @@ function drawManor(ctx, b, col, R, box, W, HH, OL, dark, gold, stone) {      // 
   R(W / 2 - 3, 23, 8, 9, OL); R(W / 2 - 2, 24, 6, 8, '#4a2f15'); R(W / 2, 24, 1, 8, '#2b1a0d'); R(W / 2 + 2, 28, 1, 1, gold[1]); R(W / 2 - 4, 22, 10, 1, gold[1]);   // grande porte
   R(1, 31, W - 2, 1, gold[1]);
   hpBar(ctx, b, b.x * CFG.T, b.y * CFG.T, CFG.T);
+}
+
+function drawWarShip(ctx, T, col, lv) {      // navires médiévaux en pixel art : voilier, caravelle (voiles latines), galion (voiles carrées à croix rouge, château arrière)
+  const u = T / 6, P = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x * u, y * u, w * u, h * u); };
+  const OL = '#2b1a0d', hull = [['#8a5a2b', '#6b4220', '#4a2f15'], ['#9a5a30', '#7a3a2a', '#4f2418'], ['#7a5030', '#5a3a22', '#3a2514'], ['#58585f', '#44444c', '#2c2c32'], ['#6a2a6a', '#4f1f4f', '#331433']][lv];
+  const cream = '#f4f1e6', creamS = '#d6d0bd', red = '#c1121f', gold = '#ffd34d';
+  const flag = (x, y, w = 3) => { P(x, y, 1, 3, OL); P(x + 1, y, w, 2, col); P(x + 1, y, w, 1, 'rgba(255,255,255,.4)'); };
+  const sq = (cx, top, w, h) => {      // voile carrée avec croix rouge de chevalier
+    P(cx - w / 2 - 1, top - 1, w + 2, h + 2, OL); P(cx - w / 2, top, w, h, cream); P(cx - w / 2, top + h - 1, w, 1, creamS);
+    P(cx - 0.5, top, 1, h, red); P(cx - w / 2, top + (h >> 1), w, 1, red); P(cx - w / 2 - 1, top - 1, w + 2, 1, '#8a8a8a');
+  };
+  const lat = (mx, top, len, dirx) => {      // voile latine triangulaire
+    for (let i = 0; i < len; i++) { const w = Math.max(1, Math.round((len - i) * 0.7)); P(dirx > 0 ? mx + 1 : mx - w, top + i, w, 1, i % 3 === 2 ? creamS : cream); }
+    P(dirx > 0 ? mx : mx - 1, top - 1, 1, len + 1, OL);
+  };
+  const lat2 = (mx, top, len, back) => {      // voile latine : triangle accroché au mât, grand vers l'avant (ou vers l'arrière)
+    for (let k = 0; k < len; k++) { const w = Math.max(1, Math.round((k + 1) * 0.95)); P(back ? mx - w : mx + 1, top + k, w, 1, k % 3 === 2 ? creamS : cream); }
+    P(back ? mx - len : mx + 1, top + len, len, 1, OL); P(mx, top - 1, 1, 1, OL);
+  };
+  const mast = (x, top, bot) => { P(x - 0.5, top, 1, bot - top, OL); P(x - 0.5, top, 0.5, bot - top, '#7a5230'); };
+  // écume
+  P(-12, 3, 24, 1, 'rgba(255,255,255,.4)'); P(-9, 4, 14, 1, 'rgba(255,255,255,.22)');
+  // coque
+  P(-11, -1, 23, 5, OL); P(-10, 0, 21, 3, hull[0]); P(-9, 3, 18, 1, hull[1]); P(-10, 0, 21, 1, hull[0]); P(-8, 3, 16, 1, hull[2]);
+  P(-10, 1, 21, 1, hull[1]); for (let k = -8; k < 10; k += 4) P(k, 0, 1, 3, hull[2]);                   // planches
+  P(10, -2, 2, 1, OL); P(10, -1, 2, 1, hull[0]); P(11, -3, 1, 1, OL);                                      // étrave relevée
+  if (lv >= 1) { P(-12, -3, 3, 3, OL); P(-11, -2, 3, 2, hull[0]); P(-11, -2, 3, 1, hull[1]); }              // poupe relevée
+  if (lv >= 2) { P(-12, -5, 6, 5, OL); P(-11, -4, 5, 4, hull[0]); P(-11, -4, 5, 1, gold); P(-10, -2, 2, 2, '#ffe9a0'); P(-8, -2, 1, 1, '#ffe9a0'); P(-12, -6, 6, 1, OL); P(-11, -6, 5, 1, gold); P(10, -3, 5, 1, OL); P(10, -2, 4, 1, hull[1]); }
+  if (lv >= 2) { P(-9, 0, 18, 1, gold); for (let k = -6; k < 8; k += 4) P(k, 1, 2, 1, OL); }               // dorure et sabords de canon
+  if (lv >= 4) { P(-9, 0, 18, 1, gold); P(-9, 2, 18, 1, gold); }
+  if (lv === 0) { mast(1, -11, -1); sq(1, -10, 7, 6); P(-2, -7, 7, 1, col); P(7, -4, 4, 1, OL); P(7, -4, 3, 3, '#ddd'); flag(1, -14, 3); }
+  else if (lv === 1) { mast(-3, -9, -1); mast(4, -11, -1); lat2(-3, -9, 7); lat2(4, -11, 8); flag(4, -15, 3); flag(-3, -12, 2); P(11, -3, 3, 1, OL); P(11, -3, 2, 1, '#ddd'); }
+  else { mast(-7, -9, -1); mast(0, -13, -1); mast(7, -10, -1); lat2(-7, -9, 6, true); sq(0, -9, 8, 5); sq(0, -14, 6, 4); sq(7, -8, 5, 4);
+    if (lv >= 3) sq(7, -12, 4, 3); if (lv >= 4) { sq(-7, -13, 4, 3); } P(11, -4, 4, 1, OL); P(12, -5, 3, 2, cream); P(12, -5, 3, 1, red);
+    flag(0, -17, 4); flag(7, -13 - (lv >= 3 ? 3 : 0), 3); flag(-7, -12, 3);
+    if (lv >= 4) for (let k = -10; k < 10; k += 5) P(k, -1, 1, 1, gold); }
+}
+
+function drawFishShip(ctx, T, col, lv, L, fishing) {      // bateaux de pêche médiévaux (même style que les navires de guerre, plus petits) : barque, chalutier, grand chalutier
+  const u = T / 6, h = L * 3, P = (x, y, w, hh, c) => { ctx.fillStyle = c; ctx.fillRect(x * u, y * u, w * u, hh * u); };
+  const OL = '#2b1a0d', hull = [['#b9803f', '#8a5a2b', '#5a3818'], ['#8a5a2b', '#6b4220', '#4a2f15'], ['#3f6f7a', '#2f5560', '#1f3a42']][lv], cream = '#f4f1e6', creamS = '#d6d0bd';
+  const mast = (x, top) => { P(x - 0.5, top, 1, -top, OL); P(x - 0.5, top, 0.5, -top, '#7a5230'); };
+  const sq = (cx, top, w, hh) => { P(cx - w / 2 - 1, top - 1, w + 2, hh + 2, OL); P(cx - w / 2, top, w, hh, cream); P(cx - w / 2, top + hh - 1, w, 1, creamS); P(cx - w / 2, top + 1, w, 1, col); };
+  const fish = (x, y) => { P(x, y, 2, 1, '#9fd6ff'); P(x + 2, y, 1, 1, '#6ab0e8'); };
+  P(-h, 3, L * 6, 1, 'rgba(255,255,255,.4)');
+  P(-h - 1, -1, L * 6 + 2, 4, OL); P(-h, 0, L * 6, 2, hull[0]); P(-h + 1, 2, L * 6 - 2, 1, hull[1]); P(-h + 2, 3, L * 6 - 4, 1, hull[2]);
+  for (let k = -h + 3; k < h - 2; k += 4) P(k, 0, 1, 3, hull[2]);                                           // planches
+  P(h - 1, -2, 2, 1, OL); P(h - 1, -1, 2, 1, hull[0]); P(-h - 1, -2, 2, 2, OL); P(-h, -1, 1, 1, hull[1]);     // étrave et poupe relevées
+  P(-h + 2, -2, 3, 2, OL); P(-h + 3, -1, 1, 1, '#c9a227'); P(-h + 2, -2, 3, 1, '#7a5230');                     // tonneau
+  if (lv === 0) { mast(0, -8); P(-1, -8, 5, 5, OL); P(0, -7, 3, 3, cream); P(0, -6, 3, 1, col); P(-4, -2, 4, 1, '#7a8a5a'); P(-3, -3, 2, 1, '#7a8a5a'); P(h - 2, -5, 1, 4, OL); P(h - 3, -6, 3, 1, OL); }   // petite voile, filet roulé, canne
+  else if (lv === 1) { mast(0, -10); sq(0, -9, 6, 4); P(-5, -3, 5, 2, '#7a8a5a'); P(-4, -3, 1, 1, OL); P(-1, -3, 1, 1, OL); P(-h + 6, -2, 3, 2, OL); P(-h + 7, -1, 1, 1, '#c9a227'); P(1, -12, 1, 2, OL); P(2, -12, 3, 2, col); }
+  else { mast(-4, -9); mast(4, -12); sq(-4, -8, 5, 3); sq(4, -11, 7, 4); P(2, -16, 5, 2, OL); P(3, -15, 3, 1, '#7a5230'); P(4, -19, 1, 3, OL); P(5, -19, 4, 2, col); P(-9, -3, 6, 2, '#7a8a5a'); for (let k = -9; k < -3; k += 2) P(k, -3, 1, 1, OL); fish(-h + 8, -3); P(h - 5, -4, 1, 4, OL); }
+  if (fishing) { P(-3, 4, 1, 3, 'rgba(120,80,40,.9)'); P(-3, 7, 8, 1, 'rgba(255,255,255,.55)'); P(-1, 6, 5, 1, 'rgba(255,255,255,.35)'); fish(0, 8); fish(3, 9); }      // filet dans l'eau avec des poissons
 }

@@ -11,7 +11,8 @@ function newGame() {
   sp.forEach((s, i) => {
     G.players.push({ id: i, name: i ? names[i - 1] : (CFG.username || 'Toi'), color: pal[i].c, dark: pal[i].d, bot: i > 0, castle: 1, L,
       gold: CFG.startGold + (i ? L.bonus : 0), alive: true, base: s, botT: 1 + Math.random() * 2, attackAt: rnd(L.att[0], L.att[1]) });
-    addBuilding(i, 'base', s.x, s.y); claim(i, s.x, s.y, CFG.startReach);
+    for (let j = -2; j <= 2; j++) for (let k = -2; k <= 2; k++) { const tt = GameMap.tiles[s.y + j]?.[s.x + k]; if (tt && (tt.t === 5 || tt.t === 6)) tt.t = 0; else if (tt && tt.t === 1) tt.t = 2; }      // le château (5x5) a besoin de terre ferme
+    addBuilding(i, 'base', s.x - 2, s.y - 2); claim(i, s.x, s.y, CFG.startReach);
     addUnit(i, 'soldier', s.x + 1, s.y + 1);
   });
 }
@@ -25,7 +26,7 @@ const footprint = (x, y, w = 1, h = 1) => { const a = []; for (let j = 0; j < h;
 const cellsOf = b => footprint(b.x, b.y, b.w || 1, b.h || 1);
 function addBuilding(owner, type, x, y) {
   const it = ITEMS[type], hp = it ? it.hp : CFG.hp.base;
-  const b = { owner, type, cat: it ? it.cat : 'base', inv: !!it && it.cat !== 'wall', x, y, w: it ? it.w : 1, h: it ? (it.h || 1) : 1, hp, max: hp, t: 0 };
+  const b = { owner, type, cat: it ? it.cat : 'base', inv: !!it && it.cat !== 'wall', x, y, w: it ? it.w : (type === 'base' ? 5 : 1), h: it ? (it.h || 1) : (type === 'base' ? 5 : 1), hp, max: hp, t: 0 };
   G.blds.push(b); cellsOf(b).forEach(([cx, cy]) => G.grid[cy][cx] = b); return b;
 }
 function addUnit(owner, type, x, y, o = {}) {
@@ -50,15 +51,16 @@ function incomeRate(id) {   // or par seconde (moyenne)
 }
 
 function spawnPos(b) {
-  for (let r = 1; r < 5; r++) for (let i = 0; i < 15; i++) {
-    const x = b.x + rnd(-r, r), y = b.y + rnd(-r, r);
+  const cx = b.x + ((b.w || 1) - 1) / 2 | 0, cy = b.y + ((b.h || 1) - 1) / 2 | 0, r0 = (b.w || 1) > 1 ? 3 : 1;      // on sort autour du château
+  for (let r = r0; r < r0 + 5; r++) for (let i = 0; i < 20; i++) {
+    const x = cx + rnd(-r, r), y = cy + rnd(-r, r);
     if (GameMap.passable(x, y) && !G.grid[y][x]) return { x, y };
   }
-  return { x: b.x, y: b.y };
+  return { x: cx, y: cy + r0 + 1 };
 }
 function canBuild(id, type, x, y) {   // on construit seulement sur son propre territoire
   const it = ITEMS[type]; if (!it) return false;
-  if (it.coast && !GameMap.nearWater(x, y)) return false;
+  if (it.coast && !footprint(x, y, it.w || 1, it.h || 1).some(([cx, cy]) => GameMap.nearWater(cx, cy))) return false;
   return footprint(x, y, it.w || 1, it.h || 1).every(([cx, cy]) => GameMap.passable(cx, cy) && !G.grid[cy][cx] && G.terr[cy * CFG.W + cx] === id);
 }
 function whyNot(id, type, x, y) {
@@ -67,7 +69,7 @@ function whyNot(id, type, x, y) {
   if (p.gold < it.cost) return 'Pas assez d’or (' + it.cost + ' 💰)';
   if (it.once && G.blds.some(b => b.owner === id && b.type === type)) return 'Déjà construit : un seul autorisé';
   if (nCat(id, it.cat) >= limitOf(id, it.cat)) return (p.castle >= 5 ? '⛔ Plus de place : tu as utilisé les ' : '⛔ Plus de place : tu as utilisé les ') + limitOf(id, it.cat) + ' emplacements de cette catégorie.' + (p.castle >= 5 ? ' (château au niveau max)' : ' Améliore ton château ⬆️');
-  if (it.coast && !GameMap.nearWater(x, y)) return 'Un port se construit sur ton territoire, au bord de l’eau 🌊';
+  if (it.coast && !footprint(x, y, it.w || 1, it.h || 1).some(([cx, cy]) => GameMap.nearWater(cx, cy))) return 'Un port se construit sur ton territoire, au bord de l’eau 🌊';
   return 'Impossible ici : hors de ton territoire, occupé ou mer' + ((it.w || 1) * (it.h || 1) > 1 ? ' (cette maison prend ' + (it.w || 1) * (it.h || 1) + ' cases)' : '');
 }
 function build(id, type, x, y) {
@@ -200,7 +202,7 @@ function stepCivil(u, dt) {
     }
     if (u.heal && !u.heal.dead) { if (Math.hypot(u.heal.x - u.x, u.heal.y - u.y) > 1.5) moveToward(u, u.heal.x, u.heal.y, 2, dt); return; }
   }
-  if (!u.tg) { if (Math.random() < dt * 0.4) { const b = G.players[u.owner].base; const x = b.x + rnd(-4, 4), y = b.y + rnd(-4, 4); if (GameMap.passable(x, y)) u.tg = { x, y }; } return; }
+  if (!u.tg) { if (Math.random() < dt * 0.4) { const b = G.players[u.owner].base; const x = b.x + rnd(-7, 7), y = b.y + rnd(-7, 7); if (GameMap.passable(x, y) && !G.grid[y][x]) u.tg = { x, y }; } return; }
   if (moveToward(u, u.tg.x, u.tg.y, 0.8, dt)) u.tg = null;
 }
 function stepUnit(u, dt) {
@@ -233,7 +235,7 @@ function stepUnit(u, dt) {
   const here = u.field[ty * W + tx];
   if (here === undefined || here <= 0) { u.field = null; return; }
   let best = null, bv = here;
-  for (const [dx, dy] of DIRS) { const nx = tx + dx, ny = ty + dy; if (!GameMap.inb(nx, ny)) continue; const v = u.field[ny * W + nx]; if (v >= 0 && v < bv) { bv = v; best = [nx, ny]; } }
+  for (const [dx, dy] of DIRS) { const nx = tx + dx, ny = ty + dy; if (!GameMap.inb(nx, ny)) continue; const v = u.field[ny * W + nx]; if (v >= 0 && v < bv && !(G.grid[ny][nx] && G.grid[ny][nx].type === 'base')) { bv = v; best = [nx, ny]; } }      // les soldats contournent les châteaux
   if (!best) { u.field = null; return; }
   const wb = G.grid[best[1]][best[0]];
   if (wb && wb.owner !== u.owner && wb.cat === 'wall') { if (u.cd <= 0) { hit(wb, dmg, u.owner); u.cd = CFG.hitEvery; } separate(u, dt); return; }   // un mur barre la route : on le casse
@@ -376,7 +378,10 @@ function demolish(id, b) {
 }
 
 // ===== Ports et bateaux =====
-function dockOf(port) { for (const [dx, dy] of DIRS) { const x = port.x + dx, y = port.y + dy; if (GameMap.inb(x, y) && GameMap.tiles[y][x].t === 1) return [x, y]; } return null; }
+function dockOf(port) {      // case d'eau collée au port (sur n'importe quel côté du fort) + direction pour la passerelle
+  for (const [cx, cy] of cellsOf(port)) for (const [dx, dy] of DIRS) { const x = cx + dx, y = cy + dy; if (GameMap.inb(x, y) && GameMap.tiles[y][x].t === 1) return [x, y, dx, dy]; }
+  return null;
+}
 const boatsOf = port => G.boats.filter(b => b.port === port);
 function waterField(tx, ty) {
   const { W, H } = CFG, f = new Int32Array(W * H).fill(-1); f[ty * W + tx] = 0; const q = [ty * W + tx];

@@ -1,10 +1,10 @@
 // Réglages du jeu : modifie ici pour équilibrer
 const CFG = {
   W: 180, H: 110, T: 16,
-  startGold: 50, bots: 3, level: 'normal', map: 'tuto', free: false, maps: { continents: 0.46, archipel: 0.52, pangee: 0.38 }, startReach: 2,
+  startGold: 50, bots: 3, level: 'normal', map: 'tuto', free: false, maps: { continents: 0.46, archipel: 0.52, pangee: 0.38 }, startReach: 4,
   levels: { facile: { think: 4, att: [10, 14], inc: 0.8, bonus: 0, border: 0.05, grace: 240, tactic: 0, grow: 0.2 }, normal: { think: 2.5, att: [6, 9], inc: 1, bonus: 0, border: 0.12, grace: 150, tactic: 1, grow: 0.35 }, difficile: { think: 1.5, att: [4, 6], inc: 1.3, bonus: 60, border: 0.25, grace: 90, tactic: 2, grow: 0.5 } },
   cost: { soldier: 10, civilian: 15, factory: 60, wall: 10, house: 40, barracks: 80, field: 30 },
-  hp: { base: 400, factory: 120, wall: 60, house: 100, barracks: 150, field: 50, soldier: 30, civilian: 10 },
+  hp: { base: 600, factory: 120, wall: 60, house: 100, barracks: 150, field: 50, soldier: 30, civilian: 10 },
   buildReach: 6,        // distance max autour de tes bâtiments pour construire
   basePop: 3, popPerHouse: 3, maxArmy: 80, armyMax: [5, 15, 30, 60, 200], respawn: 10, portMax: [2, 4, 6, 8, 10], fportMax: [1, 2, 3, 4, 5],
   baseIncome: 1, incomeCivilian: 0.5, 
@@ -65,7 +65,7 @@ chain('sol', ['sol1', 'sol2', 'sol3', 'sol4'], [150, 400, 900, 2000], i => SOLDI
 chain('vil', ['vil_farmer', 'vil_doctor'], [150, 400], i => VILLAGERS[i + 1].name, i => VILLAGERS[i + 1].desc + ' · ' + VILLAGERS[i + 1].cost + ' 💰 en jeu');
 
 // ===== Ports et bateaux (thème médiéval) =====
-ITEMS.mport1 = { id: 'mport1', cat: 'mport', tier: 1, name: 'Port militaire en bois', cost: 200, hp: 150, w: 1, coast: true };
+ITEMS.mport1 = { id: 'mport1', cat: 'mport', tier: 1, name: 'Fort portuaire médiéval', cost: 400, hp: 400, w: 2, h: 2, coast: true };      // fort de 4 blocs (2x2)
 ITEMS.fport1 = { id: 'fport1', cat: 'fport', tier: 1, name: 'Port de pêche en bois', cost: 150, hp: 120, w: 1, coast: true };
 const BOATS = [      // bateaux militaires : 4 blocs de long ; capacité 5 soldats, +3 par niveau
   { name: 'Voilier en bois', cost: 100, cap: 5 }, { name: 'Caravelle', cost: 250, cap: 8 }, { name: 'Galion', cost: 500, cap: 11 },

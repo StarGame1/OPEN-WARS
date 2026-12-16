@@ -40,3 +40,4 @@ js/ui.js          interface, menus, tutoriel
 - Petits arbres (tronc infranchissable), thème de Noël en décembre, soldats avec casque et épée.
 - Maisons de plus en plus grandes : médiévale 2 blocs, standard 3 blocs, belle maison 2×2 (2 étages). Fermes, usines et centres de formation grandissent aussi avec le niveau (les murs ne changent pas).
 - Nouvelles textures pixel art, passerelle en bois de 3 cases devant chaque port, galerie de bateaux avec vagues, écran Recherche avec images.
+- Château 5×5, port militaire = fort médiéval 2×2, bateaux de guerre et de pêche en style médiéval (voiliers, caravelle, galion).

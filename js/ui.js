@@ -54,8 +54,8 @@ function showPanel() {
 function boatIcon(spec, fish, lvl) {      // image du bateau (dessinée avec le même dessin que sur la carte)
   const cv = document.createElement('canvas'), T0 = CFG.T, L = fish ? spec.w : 4, H = fish ? spec.h : 1;
   try {
-    CFG.T = 20; cv.width = (L + 2) * 20; cv.height = (H + 3) * 20; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
-    drawBoat(g, { owner: 0, kind: fish ? 'fish' : 'war', spec, lvl, x: cv.width / 40 - 0.5, y: cv.height / 40 + (fish ? -0.3 : 0.3), dir: 1, cargo: [], ph: 'idle' });
+    CFG.T = 20; cv.width = (L + 2) * 20; cv.height = fish ? (H + 3) * 20 : 76; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+    drawBoat(g, { owner: 0, kind: fish ? 'fish' : 'war', spec, lvl, x: cv.width / 40 - 0.5, y: fish ? cv.height / 40 - 0.3 : 3.1, dir: 1, cargo: [], ph: 'sail' });
   } finally { CFG.T = T0; }
   return cv;
 }
