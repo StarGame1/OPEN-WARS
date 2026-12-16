@@ -135,3 +135,4 @@ body.noel #home .logo svg{filter:drop-shadow(0 0 12px #ffd34d)}
 #snow{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
 #snow i{position:absolute;top:-30px;color:#fff;opacity:.85;font-style:normal;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+#vtest{display:inline-block;margin:2px 0 4px;padding:2px 10px;border:2px dashed #ffd34d;border-radius:20px;background:#0008;color:#ffd34d;font:bold 12px system-ui;letter-spacing:1px}
