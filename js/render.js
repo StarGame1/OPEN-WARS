@@ -2,19 +2,44 @@
 let groundC = null, terrC = null, gGen = -1, tGen = -1, tT = 0;
 const mkCanvas = () => document.createElement('canvas');
 
+const tHash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+function drawTree(g, x, y, T, snow) {      // arbre de 2 cases : feuillage arrondi sur la case du dessus, tronc sur la case du bas (infranchissable)
+  const u = T / 16, r = tHash(x, y), X = x * T, Y = (y - 1) * T, P = (a, c, w, h, f) => { g.fillStyle = f; g.fillRect(X + a * u, Y + c * u, w * u, h * u); };
+  const pal = snow ? [['#e8f2ee', '#b9d6c9', '#7fa898', '#3f6f5e'], ['#f6fbf8', '#c8e0d4', '#8fb8a8', '#47786a']][r < .5 ? 0 : 1]
+    : [['#7fd05a', '#46a03a', '#2f7a2a', '#17471b'], ['#9bdc5a', '#58ae3a', '#3a8a2c', '#1d5320'], ['#6cc464', '#38963c', '#277a34', '#124a24']][(r * 3) | 0];
+  P(4, 29, 9, 2, 'rgba(0,0,0,.22)');                                                                  // ombre au pied
+  P(6.5, 17, 4, 13, '#2b1a0d'); P(7, 17, 3, 12, '#7a4a22'); P(7, 17, 1, 12, '#a86a35'); P(9, 17, 1, 12, '#5a3418'); P(5.5, 28, 6, 2, '#2b1a0d'); P(6, 28, 5, 1, '#7a4a22');   // tronc + racines
+  if (snow) {      // sapin : trois étages de branches
+    const rows = [[4, 8, 3], [3, 10, 7], [1, 14, 11], [0, 16, 15]];
+    for (const [yy, w, yh] of rows) { P(8.5 - w / 2 - 1, yy + (yh - 3) * 0 + 1, w + 2, 6, '#17371f'); }
+    for (const [yy, w] of rows) { P(8.5 - w / 2, yy + 1, w, 5, pal[2]); P(8.5 - w / 2, yy + 1, w * 0.5, 5, pal[1]); P(8.5 - w / 2, yy + 1, w, 1, pal[0]); }
+    P(8, 0, 1, 2, pal[3]); return;
+  }
+  const O = '#0e2f12';
+  P(2, 4, 13, 14, O); P(1, 6, 15, 10, O); P(4, 2, 9, 2, O);                                            // contour du feuillage
+  P(3, 5, 11, 12, pal[2]); P(2, 7, 13, 8, pal[2]); P(5, 3, 7, 2, pal[2]);                              // masse
+  P(3, 13, 11, 4, pal[3]); P(4, 16, 9, 1, pal[3]); P(2, 12, 2, 3, pal[3]);                              // ombre en bas
+  P(4, 5, 6, 5, pal[1]); P(5, 3, 5, 2, pal[1]); P(3, 7, 3, 4, pal[1]);                                  // lumière en haut à gauche
+  P(5, 5, 3, 2, pal[0]); P(4, 7, 2, 1, pal[0]); P(8, 4, 2, 1, pal[0]);                                   // reflets
+  if (r > .55) { P(11, 8, 2, 2, '#e8483a'); P(11, 8, 1, 1, '#ff9a8a'); }                                // quelques pommes
+}
+function drawTile(g, x, y) {
+  const T = CFG.T, tl = GameMap.tiles[y][x];
+  g.fillStyle = tileColor(tl, GameMap.def.biome); g.fillRect(x * T, y * T, T, T);
+  g.fillStyle = 'rgba(0,0,0,.1)'; g.fillRect(x * T, y * T, T, 1); g.fillRect(x * T, y * T, 1, T);
+  if (tl.t === 6) drawTree(g, x, y, T, GameMap.def.biome === 'snow');
+}
 function buildGround() {
   const { W, H, T } = CFG; groundC = groundC || mkCanvas(); groundC.width = W * T; groundC.height = H * T;
   const g = groundC.getContext('2d');
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    g.fillStyle = tileColor(GameMap.tiles[y][x], GameMap.def.biome); g.fillRect(x * T, y * T, T, T);
-    g.fillStyle = 'rgba(0,0,0,.1)'; g.fillRect(x * T, y * T, T, 1); g.fillRect(x * T, y * T, 1, T);
-    if (GameMap.tiles[y][x].t === 6) {          // petit arbre de 2 carrés : le tronc est sur cette case (infranchissable), la couronne sur la case au-dessus
-      const snow = GameMap.def.biome === 'snow';
-      g.fillStyle = '#6b4220'; g.fillRect(x * T + T * 0.4, y * T + T * 0.45, T * 0.2, T * 0.55);
-      g.fillStyle = snow ? '#bcd8c8' : '#2f7a2a'; g.fillRect(x * T + T * 0.08, (y - 1) * T + T * 0.2, T * 0.84, T * 0.55); g.fillRect(x * T + T * 0.25, (y - 1) * T, T * 0.5, T * 0.3);
-      g.fillStyle = snow ? '#ffffff' : '#46a03a'; g.fillRect(x * T + T * 0.2, (y - 1) * T + T * 0.25, T * 0.3, T * 0.2);
-    }
-  }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) drawTile(g, x, y);
+}
+function refreshTile(x, y) {      // un arbre vient d'être coupé : on redessine seulement les cases touchées (pas toute la carte)
+  if (!groundC) return; const g = groundC.getContext('2d');
+  if (y > 0) drawTile(g, x, y - 1);
+  drawTile(g, x, y);
+  if (GameMap.inb(x, y + 1) && GameMap.tiles[y + 1][x].t === 6) drawTree(g, x, y + 1, CFG.T, GameMap.def.biome === 'snow');
+  if (y > 1 && GameMap.tiles[y - 1][x].t === 6) drawTree(g, x, y - 1, CFG.T, GameMap.def.biome === 'snow');
 }
 function buildTerr() {
   const { W, H, T } = CFG, own = G.terr; terrC = terrC || mkCanvas(); terrC.width = W * T; terrC.height = H * T;   // on réutilise la même image
@@ -70,19 +95,18 @@ function drawBuilding(ctx, b, col) {      // pixel art 16x16 par case : contours
     else { box(2, 2, 6, 5, '#e8e0c8', '#fff', '#b8ad8c'); R(3, 3, 2, 2, '#8cf'); R(9, 3, 5, 1, '#cde'); R(9, 5, 5, 1, '#cde'); R(10, 3, 1, 3, '#cde'); R(12, 3, 1, 3, '#cde'); R(10, 9, 3, 1, '#fa6'); R(11, 10, 2, 1, '#fa6'); }
     return hpBar(ctx, b, x, y, T);
   }
-  if (b.type === 'base') {      // château 5x5 : donjon central, quatre tours, remparts, grande porte à herse, bannières du pays
+  if (b.type === 'base') {      // château 4x4 : donjon central, deux grandes tours, remparts, porte à herse, bannières du pays
     const S = ['#d2d2d2', '#adadad', '#878787'], bricks = (a, c, w, h) => { for (let r = 0; r < h; r += 4) { R(a, c + r, w, 1, S[2]); for (let k = 0; k < w; k += 6) R(a + ((k + (r / 4 % 2) * 3) % w), c + r + 1, 1, 3, S[2]); } };
-    R(2, 74, 76, 6, 'rgba(0,0,0,.22)');
-    box(8, 40, 64, 36, S[1], S[0], S[2]); bricks(8, 42, 64, 34);                                                                       // rempart
-    for (let k = 8; k < 72; k += 8) { R(k, 36, 5, 4, OL); R(k + 1, 37, 4, 3, S[1]); R(k + 1, 37, 4, 1, S[0]); }                         // créneaux
-    for (const tx of [0, 64]) { box(tx, 22, 16, 54, S[0], '#eee', S[2]); bricks(tx, 26, 16, 50); for (let k = 0; k < 16; k += 5) { R(tx + k, 16, 4, 6, OL); R(tx + k + 1, 17, 3, 5, S[0]); R(tx + k + 1, 17, 3, 1, '#fff'); } R(tx + 6, 32, 4, 8, '#222'); R(tx + 6, 50, 4, 8, '#222'); R(tx - 1, 20, 18, 2, OL); R(tx, 21, 16, 1, S[2]); }
-    for (const tx of [20, 52]) { box(tx, 28, 8, 48, S[0], '#eee', S[2]); for (let k = 0; k < 8; k += 3) { R(tx + k, 24, 2, 4, OL); R(tx + k, 25, 2, 3, S[0]); } R(tx + 3, 38, 2, 5, '#222'); }
-    box(28, 4, 24, 72, S[0], '#f2f2f2', S[2]); bricks(28, 8, 24, 68); for (let k = 28; k < 52; k += 6) { R(k, 0, 4, 5, OL); R(k + 1, 1, 3, 4, S[0]); R(k + 1, 1, 3, 1, '#fff'); }   // donjon
-    for (let k = 0; k < 3; k++) { R(33 + k * 6, 14, 4, 8, OL); R(34 + k * 6, 15, 2, 6, '#ffe9a0'); R(34 + k * 6, 17, 2, 1, dark); } R(30, 26, 20, 2, gold[1]);   // fenêtres lumineuses
-    R(39, -10, 2, 12, OL); R(41, -10, 14, 7, col); R(41, -10, 14, 2, 'rgba(255,255,255,.45)'); R(41, -5, 14, 2, 'rgba(0,0,0,.3)'); R(55, -10, 1, 7, col);       // grande bannière
-    for (const fx of [7, 71]) { R(fx, 6, 1, 11, OL); R(fx + 1, 6, 6, 4, col); R(fx + 1, 6, 6, 1, 'rgba(255,255,255,.4)'); }
-    R(32, 46, 16, 30, OL); R(33, 47, 14, 29, '#3a2514'); R(33, 44, 14, 3, S[2]); R(34, 45, 12, 1, S[1]); for (let k = 35; k < 47; k += 3) R(k, 47, 1, 29, '#6a6a6a'); for (let k = 51; k < 76; k += 6) R(33, k, 14, 1, '#6a6a6a');   // porte à herse
-    R(30, 44, 2, 6, gold[1]); R(48, 44, 2, 6, gold[1]); R(28, 76, 24, 2, S[2]);
+    R(2, 58, 60, 6, 'rgba(0,0,0,.22)');
+    box(6, 32, 52, 29, S[1], S[0], S[2]); bricks(6, 34, 52, 27);
+    for (let k = 6; k < 58; k += 8) { R(k, 28, 5, 4, OL); R(k + 1, 29, 4, 3, S[1]); R(k + 1, 29, 4, 1, S[0]); }
+    for (const tx of [0, 50]) { box(tx, 16, 14, 45, S[0], '#eee', S[2]); bricks(tx, 20, 14, 41); for (let k = 0; k < 14; k += 5) { R(tx + k, 11, 4, 5, OL); R(tx + k + 1, 12, 3, 4, S[0]); R(tx + k + 1, 12, 3, 1, '#fff'); } R(tx + 5, 26, 4, 7, '#222'); R(tx + 5, 41, 4, 7, '#222'); R(tx - 1, 15, 16, 2, OL); R(tx, 16, 14, 1, S[2]); }
+    box(22, 3, 20, 58, S[0], '#f2f2f2', S[2]); bricks(22, 7, 20, 54); for (let k = 22; k < 42; k += 6) { R(k, 0, 4, 4, OL); R(k + 1, 1, 3, 3, S[0]); R(k + 1, 1, 3, 1, '#fff'); }
+    for (let k = 0; k < 3; k++) { R(26 + k * 5, 11, 3, 7, OL); R(27 + k * 5, 12, 2, 5, '#ffe9a0'); R(27 + k * 5, 14, 2, 1, dark); } R(24, 22, 16, 2, gold[1]);
+    R(31, -10, 2, 12, OL); R(33, -10, 12, 6, col); R(33, -10, 12, 2, 'rgba(255,255,255,.45)'); R(33, -6, 12, 2, 'rgba(0,0,0,.3)'); R(45, -10, 1, 6, col);
+    for (const fx of [6, 56]) { R(fx, 5, 1, 9, OL); R(fx + 1, 5, 5, 4, col); R(fx + 1, 5, 5, 1, 'rgba(255,255,255,.4)'); }
+    R(26, 38, 12, 23, OL); R(27, 39, 10, 22, '#3a2514'); R(27, 36, 10, 3, S[2]); R(28, 37, 8, 1, S[1]); for (let k = 28; k < 37; k += 3) R(k, 39, 1, 22, '#6a6a6a'); for (let k = 43; k < 61; k += 6) R(27, k, 10, 1, '#6a6a6a');
+    R(24, 36, 2, 5, gold[1]); R(38, 36, 2, 5, gold[1]); R(22, 61, 20, 2, S[2]);
     return hpBar(ctx, b, x, y, T);
   }
   if (b.cat === 'wall') {

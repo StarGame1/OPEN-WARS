@@ -11,8 +11,8 @@ function newGame() {
   sp.forEach((s, i) => {
     G.players.push({ id: i, name: i ? names[i - 1] : (CFG.username || 'Toi'), color: pal[i].c, dark: pal[i].d, bot: i > 0, castle: 1, L,
       gold: CFG.startGold + (i ? L.bonus : 0), alive: true, base: s, botT: 1 + Math.random() * 2, attackAt: rnd(L.att[0], L.att[1]) });
-    for (let j = -2; j <= 2; j++) for (let k = -2; k <= 2; k++) { const tt = GameMap.tiles[s.y + j]?.[s.x + k]; if (tt && (tt.t === 5 || tt.t === 6)) tt.t = 0; else if (tt && tt.t === 1) tt.t = 2; }      // le château (5x5) a besoin de terre ferme
-    addBuilding(i, 'base', s.x - 2, s.y - 2); claim(i, s.x, s.y, CFG.startReach);
+    for (let j = -1; j <= 2; j++) for (let k = -1; k <= 2; k++) { const tt = GameMap.tiles[s.y + j]?.[s.x + k]; if (tt && (tt.t === 5 || tt.t === 6)) tt.t = 0; else if (tt && tt.t === 1) tt.t = 2; }      // le château (4x4) a besoin de terre ferme
+    addBuilding(i, 'base', s.x - 1, s.y - 1); claim(i, s.x, s.y, CFG.startReach);
     addUnit(i, 'soldier', s.x + 1, s.y + 1);
   });
 }
@@ -24,10 +24,15 @@ function claim(id, x, y, r) {      // annexe les cases libres autour d'un point
 }
 const footprint = (x, y, w = 1, h = 1) => { const a = []; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) a.push([x + i, y + j]); return a; };
 const cellsOf = b => footprint(b.x, b.y, b.w || 1, b.h || 1);
+function clearTree(x, y) {      // un arbre sous un bâtiment disparaît (tronc et feuillage)
+  const t = GameMap.tiles[y] && GameMap.tiles[y][x]; if (!t || t.t !== 6) return;
+  t.t = 0; if (typeof refreshTile === 'function') refreshTile(x, y);
+}
+const buildable = (x, y) => GameMap.passable(x, y) || (GameMap.inb(x, y) && GameMap.tiles[y][x].t === 6);      // les arbres ne bloquent pas la construction
 function addBuilding(owner, type, x, y) {
   const it = ITEMS[type], hp = it ? it.hp : CFG.hp.base;
-  const b = { owner, type, cat: it ? it.cat : 'base', inv: !!it && it.cat !== 'wall', x, y, w: it ? it.w : (type === 'base' ? 5 : 1), h: it ? (it.h || 1) : (type === 'base' ? 5 : 1), hp, max: hp, t: 0 };
-  G.blds.push(b); cellsOf(b).forEach(([cx, cy]) => G.grid[cy][cx] = b); return b;
+  const b = { owner, type, cat: it ? it.cat : 'base', inv: !!it && it.cat !== 'wall', x, y, w: it ? it.w : (type === 'base' ? 4 : 1), h: it ? (it.h || 1) : (type === 'base' ? 4 : 1), hp, max: hp, t: 0 };
+  G.blds.push(b); cellsOf(b).forEach(([cx, cy]) => { G.grid[cy][cx] = b; clearTree(cx, cy); }); return b;
 }
 function addUnit(owner, type, x, y, o = {}) {
   const kind = o.kind || 0, k = type === 'soldier' ? SOLDIERS[kind] : null, hp = k ? k.hp : 10;
@@ -61,7 +66,7 @@ function spawnPos(b) {
 function canBuild(id, type, x, y) {   // on construit seulement sur son propre territoire
   const it = ITEMS[type]; if (!it) return false;
   if (it.coast && !footprint(x, y, it.w || 1, it.h || 1).some(([cx, cy]) => GameMap.nearWater(cx, cy))) return false;
-  return footprint(x, y, it.w || 1, it.h || 1).every(([cx, cy]) => GameMap.passable(cx, cy) && !G.grid[cy][cx] && G.terr[cy * CFG.W + cx] === id);
+  return footprint(x, y, it.w || 1, it.h || 1).every(([cx, cy]) => buildable(cx, cy) && !G.grid[cy][cx] && G.terr[cy * CFG.W + cx] === id);
 }
 function whyNot(id, type, x, y) {
   const it = ITEMS[type], p = G.players[id];
