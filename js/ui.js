@@ -46,17 +46,40 @@ canvas.onclick = e => {
 
 function showPanel() {
   const p = $('panel'), port = G.selected, bt = G.selBoat;
+  if ($('bsheet') && !(port && G.blds.includes(port) && (port.cat === 'mport' || port.cat === 'fport'))) $('bsheet').style.display = 'none';
   if (bt && G.boats.includes(bt)) return panelBoat(p, bt);
   if (port && G.blds.includes(port) && (port.cat === 'mport' || port.cat === 'fport')) return panelPort(p, port);
   p.innerHTML = '';
 }
-function panelPort(p, port) {     // galerie des bateaux d'un port
-  const fish = port.cat === 'fport', list = fish ? FBOATS : BOATS, mine = boatsOf(port).length, lim = fish ? 1 : 2;
-  p.innerHTML = (fish ? '🎣 Port de pêche' : '⚓ Port militaire') + ' — bateaux ' + mine + '/' + lim + ' : ' + list.map((s, i) => {
-    const open = isOpen(0, i ? (fish ? 'fboat' : 'boat') + (i + 1) : null);
-    return `<button class="bt" data-i="${i}" ${open ? '' : 'disabled'}>${s.name} · ${s.cost}💰 · ${fish ? '+' + s.gain + ' or/sortie' + (s.sea ? ' (mer)' : '') : s.cap + ' soldats'}${open ? '' : ' 🧪'}</button>`;
-  }).join('');
-  p.querySelectorAll('.bt').forEach(b => b.onclick = () => { const r = buyBoat(0, port, +b.dataset.i, fish); toast(r === true ? '⛵ Bateau construit !' : r); showPanel(); });
+function boatIcon(spec, fish, lvl) {      // image du bateau (dessinée avec le même dessin que sur la carte)
+  const cv = document.createElement('canvas'), T0 = CFG.T, L = fish ? spec.w : 4, H = fish ? spec.h : 1;
+  try {
+    CFG.T = 20; cv.width = (L + 2) * 20; cv.height = (H + 3) * 20; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+    drawBoat(g, { owner: 0, kind: fish ? 'fish' : 'war', spec, lvl, x: cv.width / 40 - 0.5, y: cv.height / 40 + (fish ? -0.3 : 0.3), dir: 1, cargo: [], ph: 'idle' });
+  } finally { CFG.T = T0; }
+  return cv;
+}
+function panelPort(p, port) {     // galerie des bateaux : fond de vagues, image à gauche, explication, bouton d'achat
+  p.innerHTML = ''; const fish = port.cat === 'fport', list = fish ? FBOATS : BOATS, lim = fish ? 1 : 2;
+  let sh = $('bsheet'); if (!sh) { sh = document.createElement('div'); sh.id = 'bsheet'; document.body.append(sh); }
+  sh.style.display = 'flex'; sh.replaceChildren();
+  const mine = boatsOf(port).length, box = document.createElement('div'); box.className = 'bbox';
+  const h = document.createElement('h3'); h.textContent = (fish ? '🎣 Port de pêche' : '⚓ Port militaire'); box.append(h);
+  const sub = document.createElement('div'); sub.className = 'bsub'; sub.textContent = 'Bateaux : ' + mine + ' / ' + lim + '   ·   💰 ' + Math.floor(G.players[0].gold); box.append(sub);
+  list.forEach((s, i) => {
+    const open = isOpen(0, i ? (fish ? 'fboat' : 'boat') + (i + 1) : null), row = document.createElement('div'), ic = document.createElement('div'), info = document.createElement('div'), btn = document.createElement('button');
+    row.className = 'brow'; ic.className = 'bicon'; ic.append(boatIcon(s, fish, i));
+    const what = fish ? 'Va pêcher en mer et revient avec ' + s.gain + ' 💰 toutes les 15 s.' + (s.sea ? ' Seulement en mer (pas sur un lac).' : '') : 'Transporte jusqu’à ' + s.cap + ' soldats par la mer pour prendre une île ou attaquer une côte.';
+    info.innerHTML = '<b></b><br><small></small><em></em>'; info.querySelector('b').textContent = s.name; info.querySelector('small').textContent = fish ? s.w + '×' + s.h + ' blocs · +' + s.gain + ' or par sortie' : s.cap + ' soldats à bord';
+    info.querySelector('em').textContent = what;
+    const full = mine >= lim, poor = G.players[0].gold < s.cost;
+    btn.textContent = !open ? '🔒 Débloque-le dans 🧪 Recherche' : full ? 'Port plein (' + lim + '/' + lim + ')' : '⚓ Acheter · ' + s.cost + ' 💰';
+    btn.disabled = !open || full || poor; if (open && !full && poor) btn.title = 'Il te manque ' + Math.ceil(s.cost - G.players[0].gold) + ' or';
+    btn.onclick = () => { const r = buyBoat(0, port, i, fish); toast(r === true ? '⛵ Bateau construit !' : r); panelPort(p, port); };
+    row.append(ic, info, btn); box.append(row);
+  });
+  const x = document.createElement('button'); x.className = 'bclose'; x.textContent = '← Fermer'; x.onclick = () => { sh.style.display = 'none'; G.selected = null; }; box.append(x);
+  sh.append(box);
 }
 function panelBoat(p, bt) {
   const st = bt.ph === 'sail' ? '⛵ En mer…' : 'à quai';
@@ -298,7 +321,7 @@ function renderSheet() {
   const buy = (n, fn) => { let ok = 0, why; for (let i = 0; i < n; i++) { const r = fn(); if (r === true) ok++; else { why = r; break; } } toast(ok ? '✅ ' + ok + ' recruté(s)' : why); renderSheet(); };
   if (sheetMode === 'build') Object.values(ITEMS).filter(i => i.cat === bCat).forEach(it => {
     const built = it.once && G.blds.some(b => b.owner === 0 && b.type === it.id);
-    const stat = it.cat === 'house' ? 'capacité ' + it.cap + (it.w === 2 ? ' · 2 blocs' : '') : it.rate ? '+' + it.rate + ' or/s' : it.cat === 'wall' ? 'résistance ' + it.hp / 10 : it.coast ? 'au bord de l’eau · ' + (it.cat === 'mport' ? CFG.portMax[0] + ' max au départ' : CFG.fportMax[0] + ' max au départ') : 'débloque ' + SOLDIERS[it.kind].name + ' · 1 seul';
+    const stat = it.cat === 'house' ? 'capacité ' + it.cap + ((it.w || 1) * (it.h || 1) > 1 ? ' · ' + (it.w || 1) * (it.h || 1) + ' blocs' : '') : it.rate ? '+' + it.rate + ' or/s' : it.cat === 'wall' ? 'résistance ' + it.hp / 10 : it.coast ? 'au bord de l’eau · ' + (it.cat === 'mport' ? CFG.portMax[0] + ' max au départ' : CFG.fportMax[0] + ' max au départ') : 'débloque ' + SOLDIERS[it.kind].name + ' · 1 seul';
     const open = isOpen(0, resOfItem(it.id));
     item(it.name, it.cost + ' 💰 · ' + stat + (built ? ' · ✔ construit' : '') + (open ? '' : ' · 🧪 recherche requise'), built || !open, () => { if (!open) return toast(LOCKMSG); G.tool = it.id; $('del').classList.remove('on'); $('hammer').classList.add('on'); closeSheet(); toast(it.name + ' : touche une case de ton territoire'); });
   });
@@ -315,6 +338,18 @@ function sizeCanvas() {       // chaque carte a sa taille
 // ===== 🧪 Recherche : dépense ton XP pour débloquer les niveaux supérieurs =====
 const RES_CATS = [['boat', '⛵ Bateaux'], ['house', '🏠 Maisons'], ['farm', '🌾 Fermes'], ['fact', '🏭 Usines'], ['wall', '🧱 Murs'], ['sol', '🪖 Soldats'], ['vil', '👷 Villageois']];
 let rCat = 'house';
+const WHAT = { house: 'Une maison fait vivre des villageois : plus elle est grande, plus il y en a, et ils te rapportent de l’or.', farm: 'Une ferme produit de l’or toute seule, toutes les 6 secondes.', fact: 'Une usine produit beaucoup d’or toutes les 6 secondes.', wall: 'Un mur arrête les ennemis. Plus il est solide, plus il résiste.', sol: 'Un centre de formation + un soldat plus fort, pour mieux combattre.', vil: 'Un villageois spécial qui t’aide à gagner plus d’or ou à soigner.', boat: 'Un bateau pour traverser l’eau (soldats) ou pêcher de l’or.' };
+function resIcon(r) {      // petite image du bâtiment / soldat / villageois à gauche de la ligne
+  const box = document.createElement('div'); box.className = 'ricon';
+  try {
+    const it = ITEMS[r.id], cv = document.createElement('canvas'), w = it ? it.w || 1 : 1, hh = it ? it.h || 1 : 1; const T0 = CFG.T; CFG.T = 64; cv.width = 64 * w; cv.height = 64 * hh; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+    if (it) { try { drawBuilding(g, { type: r.id, cat: it.cat, x: 0, y: 0, w, h: hh, hp: 1, max: 1 }, '#c1121f'); } finally { CFG.T = T0; } box.append(cv); }
+    else if (r.cat === 'sol') { CFG.T = T0; drawUnit(g, { type: 'soldier', kind: +r.id.slice(3), x: 0, y: 0, f: false }, '#c1121f'); box.append(cv); }
+    else if (r.cat === 'vil') { CFG.T = T0; drawUnit(g, { type: 'civilian', role: r.id.slice(4), x: 0, y: 0, f: false }, '#c1121f'); box.append(cv); }
+    else { CFG.T = T0; box.textContent = r.id.startsWith('f') ? '🎣' : '⛵'; }
+  } catch (e) { box.textContent = '❓'; }
+  return box;
+}
 function renderResearch() {
   const q = $('rsearch').value.trim().toLowerCase(), have = Save.get('research', []);
   $('rxp').textContent = '⭐ ' + xpAvail() + ' XP disponibles';
@@ -322,12 +357,12 @@ function renderResearch() {
   const list = $('rlist'); list.replaceChildren();
   RESEARCH.filter(r => q ? r.name.toLowerCase().includes(q) : r.cat === rCat).forEach(r => {
     const row = document.createElement('div'), info = document.createElement('div'), t = document.createElement('b'), s = document.createElement('small'), btn = document.createElement('button');
-    row.className = 'rrow'; t.textContent = r.name; s.textContent = r.desc; info.append(t, document.createElement('br'), s);
+    row.className = 'rrow'; t.textContent = r.name; s.textContent = r.desc; info.append(t, document.createElement('br'), s, document.createElement('br'), Object.assign(document.createElement('em'), { textContent: WHAT[r.cat] || '' }));
     const owned = have.includes(r.id), reqOk = !r.req || have.includes(r.req), can = xpAvail() >= r.xp;
     btn.textContent = owned ? '✔ Débloqué' : !reqOk ? '🔒 Niveau précédent d’abord' : '⭐ ' + r.xp + ' XP';
     btn.disabled = owned || !reqOk || !can; if (!owned && reqOk && !can) btn.title = 'Il te manque ' + (r.xp - xpAvail()) + ' XP';
     btn.onclick = () => { if (unlockResearch(r)) { sfx.ding(); toast('🧪 ' + r.name + ' débloqué !'); refreshGems(); renderResearch(); } };
-    row.append(info, btn); list.append(row);
+    row.append(resIcon(r), info, btn); list.append(row);
   });
   if (!list.children.length) list.textContent = 'Aucun résultat.';
 }

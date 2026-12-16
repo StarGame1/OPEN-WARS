@@ -21,10 +21,11 @@ function claim(id, x, y, r) {      // annexe les cases libres autour d'un point
   }
   G.tv++;
 }
-const cellsOf = b => b.w === 2 ? [[b.x, b.y], [b.x + 1, b.y]] : [[b.x, b.y]];
+const footprint = (x, y, w = 1, h = 1) => { const a = []; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) a.push([x + i, y + j]); return a; };
+const cellsOf = b => footprint(b.x, b.y, b.w || 1, b.h || 1);
 function addBuilding(owner, type, x, y) {
   const it = ITEMS[type], hp = it ? it.hp : CFG.hp.base;
-  const b = { owner, type, cat: it ? it.cat : 'base', inv: !!it && it.cat !== 'wall', x, y, w: it ? it.w : 1, hp, max: hp, t: 0 };
+  const b = { owner, type, cat: it ? it.cat : 'base', inv: !!it && it.cat !== 'wall', x, y, w: it ? it.w : 1, h: it ? (it.h || 1) : 1, hp, max: hp, t: 0 };
   G.blds.push(b); cellsOf(b).forEach(([cx, cy]) => G.grid[cy][cx] = b); return b;
 }
 function addUnit(owner, type, x, y, o = {}) {
@@ -58,7 +59,7 @@ function spawnPos(b) {
 function canBuild(id, type, x, y) {   // on construit seulement sur son propre territoire
   const it = ITEMS[type]; if (!it) return false;
   if (it.coast && !GameMap.nearWater(x, y)) return false;
-  return (it.w === 2 ? [[x, y], [x + 1, y]] : [[x, y]]).every(([cx, cy]) => GameMap.passable(cx, cy) && !G.grid[cy][cx] && G.terr[cy * CFG.W + cx] === id);
+  return footprint(x, y, it.w || 1, it.h || 1).every(([cx, cy]) => GameMap.passable(cx, cy) && !G.grid[cy][cx] && G.terr[cy * CFG.W + cx] === id);
 }
 function whyNot(id, type, x, y) {
   const it = ITEMS[type], p = G.players[id];
@@ -67,7 +68,7 @@ function whyNot(id, type, x, y) {
   if (it.once && G.blds.some(b => b.owner === id && b.type === type)) return 'Déjà construit : un seul autorisé';
   if (nCat(id, it.cat) >= limitOf(id, it.cat)) return (p.castle >= 5 ? '⛔ Plus de place : tu as utilisé les ' : '⛔ Plus de place : tu as utilisé les ') + limitOf(id, it.cat) + ' emplacements de cette catégorie.' + (p.castle >= 5 ? ' (château au niveau max)' : ' Améliore ton château ⬆️');
   if (it.coast && !GameMap.nearWater(x, y)) return 'Un port se construit sur ton territoire, au bord de l’eau 🌊';
-  return 'Impossible ici : hors de ton territoire, occupé ou mer' + (it.w === 2 ? ' (cette maison prend 2 cases)' : '');
+  return 'Impossible ici : hors de ton territoire, occupé ou mer' + ((it.w || 1) * (it.h || 1) > 1 ? ' (cette maison prend ' + (it.w || 1) * (it.h || 1) + ' cases)' : '');
 }
 function build(id, type, x, y) {
   const it = ITEMS[type], p = G.players[id];

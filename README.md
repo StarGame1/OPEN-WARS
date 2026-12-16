@@ -38,3 +38,5 @@ js/ui.js          interface, menus, tutoriel
 - 🎣 Port de pêche : bateaux de pêche (aller 6 s + pêche 3 s + retour 6 s = 15 s, plus court sur un lac) qui rapportent de l'or. Le grand chalutier ne va qu'en mer.
 - Double-tape sur la carte : +10×10 cases pour 20 or. 🗑️ supprime une construction (50 % remboursés).
 - Petits arbres (tronc infranchissable), thème de Noël en décembre, soldats avec casque et épée.
+- Maisons de plus en plus grandes : médiévale 2 blocs, standard 3 blocs, belle maison 2×2 (2 étages). Fermes, usines et centres de formation grandissent aussi avec le niveau (les murs ne changent pas).
+- Nouvelles textures pixel art, passerelle en bois de 3 cases devant chaque port, galerie de bateaux avec vagues, écran Recherche avec images.
