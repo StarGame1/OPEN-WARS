@@ -146,7 +146,7 @@ $('swd').onclick = () => {
   const o = G.terr[y * CFG.W + x];
   if (o === 0) return toast('C’est déjà ton territoire');
   if (o > 0) { const got = attackBorder(0, o, pct()); return toast(got ? '⚔️ ' + got + ' soldats envoyés prendre le terrain' : 'Pas de soldat libre ou pas de frontière commune'); }
-  toast(expandAt(0, x, y) ? (sfx.expand(), '+15×15 cases de terrain (−20 💰)') : 'Pas assez d’or ou terrain bloqué');
+  toast(expandAt(0, x, y) ? (sfx.expand(), '+10×10 cases de terrain (−20 💰)') : 'Pas assez d’or ou terrain bloqué');
 };
 $('cas').onclick = () => { if (!G.over) toast(upgradeCastle(0) ? (sfx.gong(), 'Château amélioré !') : G.players[0].castle >= 5 ? 'Château au niveau max' : 'Pas assez d’or (' + CFG.castleCost[G.players[0].castle - 1] + ' 💰)'); };
 function centerOn(x, y) {
@@ -257,7 +257,7 @@ function startTutorial() {
     { t: 'Les soldats : 👥 PNJ → Soldats → « Noob » (10 or). Dégâts : Noob 1, Apprenti 2, Soldat 3, Pro 4, Général 5 (un seul à la fois, mais s’il meurt tu peux en recruter un autre). Il faut le centre de formation de chaque type.', hl: '#pnj', gold: 100, ok: () => count(0, 'soldier') >= 2 },
     { t: 'Deux villageois spéciaux : le Fermier (50 or) entretient tes fermes (+10% d’or), le Médecin (200 or) soigne tes soldats blessés.' },
     { t: 'Ton château a des niveaux. Touche ⬆️ Château : plus de fermes et d’usines possibles, et plus de soldats (5 / 15 / 30 / 60 / 200 soldats selon le niveau, 5 niveaux en tout).', hl: '#cas', gold: 250, ok: () => G.players[0].castle >= 2 },
-    { t: 'Pour agrandir ton territoire : appuie 2 fois sur une case libre à côté de ton territoire. Un bouton ⚔️ rouge apparaît : touche-le (+15×15 cases pour 20 or). Sur un pays voisin, il attaque sa frontière.', gold: 60, ok: () => ownCount() > stepBase },
+    { t: 'Pour agrandir ton territoire : appuie 2 fois sur une case libre à côté de ton territoire. Un bouton ⚔️ rouge apparaît : touche-le (+10×10 cases pour 20 or). Sur un pays voisin, il attaque sa frontière.', gold: 60, ok: () => ownCount() > stepBase },
     { t: 'Pour attaquer : appuie 1 fois sur la carte pour envoyer ton armée à cet endroit. Le curseur en haut règle le pourcentage envoyé. Essaie !', ok: () => G.sent > 0 },
     { t: 'Tutoriel terminé ! Tu vas revenir au menu. Agrandis-toi, forme une armée et détruis les bases pour gagner des 💎. Bonne chance !' }
   ];

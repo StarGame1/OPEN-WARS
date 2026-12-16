@@ -309,14 +309,16 @@ function hasFree(id) {   // reste-t-il du terrain libre collé à ton territoire
   }
   return false;
 }
-// Extension : agrandit ton territoire de 15x15 cases libres (les plus proches du point visé, collées à ton territoire) pour 20 or, case par case
+// Extension : agrandit ton territoire de 10x10 cases libres (les plus proches du point visé, collées à ton territoire) pour 20 or, case par case
 function expandAt(id, tx, ty, n = CFG.extendTiles) {
   const p = G.players[id], { W, H } = CFG;
   if (p.gold < CFG.extendCost) return false;
-  const gx = tx ?? p.base.x, gy = ty ?? p.base.y, d = k => Math.hypot((k % W) - gx, ((k / W) | 0) - gy), fr = new Set(), picked = [];
+  const gx = tx ?? p.base.x, gy = ty ?? p.base.y, fr = new Set(), picked = [];
   const addNb = k => { const x = k % W, y = (k / W) | 0; for (const [dx, dy] of DIRS) { const nx = x + dx, ny = y + dy; if (!GameMap.claimable(nx, ny)) continue; const nk = ny * W + nx; if (G.terr[nk] < 0 && !G.rsv.has(nk)) fr.add(nk); } };
   for (let k = 0; k < W * H; k++) if (G.terr[k] === id) addNb(k);
   if (!fr.size) return false;
+  let c0 = -1, cd = 1e9; for (const k of fr) { const dd = Math.hypot((k % W) - gx, ((k / W) | 0) - gy); if (dd < cd) { cd = dd; c0 = k; } }
+  const cx = c0 % W, cy = (c0 / W) | 0, d = k => { const dx = Math.abs((k % W) - cx), dy = Math.abs(((k / W) | 0) - cy); return Math.max(dx, dy) + (dx + dy) * 0.01; };   // un bloc carré compact autour du point le plus proche (jamais une ligne)
   for (let i = 0; i < n && fr.size; i++) {
     let bk = -1, bd = 1e9; for (const k of fr) { const dd = d(k); if (dd < bd) { bd = dd; bk = k; } }
     fr.delete(bk); G.rsv.add(bk); picked.push(bk); addNb(bk);

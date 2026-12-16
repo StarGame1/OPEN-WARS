@@ -36,5 +36,5 @@ js/ui.js          interface, menus, tutoriel
 - Château niveau 1 à 5 (150 / 300 / 2500 / 20000 or) : 5, 15, 30, 60, 200 soldats ; ports ×2 à chaque niveau.
 - ⚓ Port militaire : voiliers (2 max par port, 5 soldats +3 par niveau). Double-tape sur le bateau → embarquer un % de soldats puis choisir la rive.
 - 🎣 Port de pêche : bateaux de pêche (aller 6 s + pêche 3 s + retour 6 s = 15 s, plus court sur un lac) qui rapportent de l'or. Le grand chalutier ne va qu'en mer.
-- Double-tape sur la carte : +15×15 cases pour 20 or. 🗑️ supprime une construction (50 % remboursés).
+- Double-tape sur la carte : +10×10 cases pour 20 or. 🗑️ supprime une construction (50 % remboursés).
 - Petits arbres (tronc infranchissable), thème de Noël en décembre, soldats avec casque et épée.

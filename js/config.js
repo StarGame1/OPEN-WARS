@@ -8,7 +8,7 @@ const CFG = {
   buildReach: 6,        // distance max autour de tes bâtiments pour construire
   basePop: 3, popPerHouse: 3, maxArmy: 80, armyMax: [5, 15, 30, 60, 200], respawn: 10, portMax: [2, 4, 6, 8, 10], fportMax: [1, 2, 3, 4, 5],
   baseIncome: 1, incomeCivilian: 0.5, 
-  soldierDmg: 4, hitEvery: 0.5, soldierSpeed: 4, fieldRate: 3, factoryRate: 10, extendCost: 20, extendTiles: 225, baseEvery: 4, buildEvery: 6,
+  soldierDmg: 4, hitEvery: 0.5, soldierSpeed: 4, fieldRate: 3, factoryRate: 10, extendCost: 20, extendTiles: 100, baseEvery: 4, buildEvery: 6,
   fieldCost: [20, 30, 50], factoryCost: [60, 100, 150], castleCost: [150, 300, 2500, 20000], fieldMax: [3, 5, 7, 12, 20], factoryMax: [1, 2, 3, 5, 9], expandCost: 30, expandStep: 15, maxExpand: 30,
   trainTime: 4, upgradeCost: 100, maxLevel: 5, batchPerLevel: 3
 };
