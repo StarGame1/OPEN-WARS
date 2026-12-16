@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>My Army</title>
+<meta name="claude:search" content="My Army est un jeu de stratégie en pixel art dans le navigateur, avec comptes, classement des victoires et 10 cartes géantes dont une Suisse. On construit champs, usines et maisons en bois, on forme des soldats et on conquiert le territoire de jusqu'à 30 bots, comme OpenFront.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>⚔️ My Army</h1>
+  <div class="stats">💰 <b id="gold">0</b><small id="inc"></small> &nbsp; 👷 <b id="pop">0</b> &nbsp; 🪖 <b id="army">0</b> &nbsp; ⭐ <b id="xp">0</b></div>
+  <button id="zo">−</button><button id="zi">＋</button>
+  <button id="mute">🔊</button>
+  <button id="menu">🏳️ Abandonner</button>
+</header>
+<div class="bar">
+  <button id="hammer">🔨 Construire</button>
+  <button id="pnj">👥 PNJ</button>
+  <button id="del" title="Supprimer une construction">🗑️</button>
+  <span class="sep"></span>
+  <button id="cas">⬆️ Château</button>
+  <button id="war">🏰 Assiéger un pays</button>
+</div>
+<div id="panel"></div>
+<div id="sheet"></div>
+<div class="stage">
+  <div class="wrap"><canvas id="c"></canvas></div>
+  <div id="rank"></div>
+  <div id="sendbar">⚔️ <input id="pct" type="range" min="10" max="100" value="100" step="10"><b id="pctv">100%</b></div>
+</div>
+<p class="help">2 appuis sur la carte : bouton ⚔️ (étendre +5 cases pour 10💰 ou attaquer un voisin) • 1 appui : envoyer l’armée • Pince pour zoomer</p>
+<button id="swd">⚔️</button>
+<div id="limit"><div class="box"><p id="limtx"></p><button id="limok">OK</button></div></div>
+<div id="msg"></div><div id="toast"></div>
+
+<div id="home">
+  <div class="top"><span id="who" class="chip">👤</span><span id="xpchip" class="chip">⭐ 0 XP</span><span id="gems" class="chip">💎 0</span><span id="wins" class="chip">🏆 0</span></div>
+  <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e3a8a"/><stop offset="1" stop-color="#0b1330"/></linearGradient></defs>
+  <rect width="200" height="200" rx="30" fill="url(#bg)"/>
+  <path d="M100 30 L158 48 V104 C158 138 134 160 100 176 C66 160 42 138 42 104 V48 Z" fill="#c1121f" stroke="#fff" stroke-width="5"/>
+  <path d="M100 30 L158 48 V104 C158 138 134 160 100 176 Z" fill="#8f0d17" opacity=".45"/>
+  <g stroke="#e8eef7" stroke-width="9" stroke-linecap="square"><line x1="64" y1="66" x2="138" y2="140"/><line x1="136" y1="66" x2="62" y2="140"/></g>
+  <g stroke="#d4a017" stroke-width="8" stroke-linecap="square"><line x1="62" y1="96" x2="84" y2="74"/><line x1="138" y1="96" x2="116" y2="74"/></g>
+  <g fill="#d4a017"><circle cx="64" cy="66" r="7"/><circle cx="136" cy="66" r="7"/></g>
+  <path d="M74 42 L80 22 L92 34 L100 18 L108 34 L120 22 L126 42 Z" fill="#ffd34d" stroke="#8a6200" stroke-width="3" stroke-linejoin="round"/>
+</svg>
+<h2>MY ARMY</h2><p>Conquiers le monde, carré par carré</p></div>
+  <button id="go" class="big g">▶ Jeu</button>
+  <button id="bfree" class="big">🎮 Mode libre</button>
+  <button id="btuto" class="big">📖 Tutoriel</button>
+  <button id="bboard" class="big">🏆 Classement</button>
+  <button id="bres" class="big">🧪 Recherche</button>
+  <button id="bshop" class="big">🛒 Boutique</button>
+</div>
+
+<div id="ranked">
+  <h2>▶ Jeu</h2>
+  <p>La carte change toutes les minutes. Seul ce mode donne de l’⭐ XP, des 💎 et des 🏆 victoires.</p>
+  <canvas id="rthumb"></canvas>
+  <b id="rname"></b><small id="rtimer"></small>
+  <button id="rplay" class="big g">▶ Jouer</button>
+  <button id="rback">← Retour</button>
+</div>
+
+<div id="config">
+  <h2>🎮 Mode libre</h2>
+  <p class="warn">Bac à sable : ne compte pas (pas d’XP, pas de 💎, pas de victoire). Tout est débloqué.</p>
+  <b>Choisis ta carte</b>
+  <div id="tabs"></div>
+  <div id="maps"></div>
+  <label>Nombre de bots <select id="nb"></select></label>
+  <label>Difficulté <select id="lvl"><option value="facile">Facile</option><option value="normal" selected>Normal</option><option value="difficile">Difficile</option></select></label>
+  <p id="ldesc"></p>
+  <button id="play">▶ Lancer la partie</button>
+  <button id="back">← Retour</button>
+</div>
+
+<div id="account">
+  <h2>👤 Ton compte</h2>
+  <p>Choisis ton pseudo : il s’affichera sur ton pays et dans le classement.</p>
+  <input id="aname" maxlength="14" placeholder="Ton pseudo">
+  <p id="anote"></p>
+  <button id="asave" class="big g">Enregistrer</button>
+</div>
+
+<div id="tdlg"><span id="dav">🧑‍✈️</span><span id="dtx"></span><button id="dnext">Suivant ▶</button><button id="dskip" title="Passer le tutoriel">✕</button></div>
+
+<div id="research">
+  <h2>🧪 Recherche</h2><div id="rxp" class="chip">⭐ 0 XP</div>
+  <p>Gagne de l’XP en jouant : bâtiments construits, ennemis vaincus, bases détruites, victoires, temps de survie. Dépense-la ici pour débloquer les niveaux supérieurs, utilisables dans tes parties.</p>
+  <input id="rsearch" placeholder="🔍 Rechercher un bâtiment, un soldat…">
+  <div id="rtabs" class="tabs2"></div>
+  <div id="rlist"></div>
+  <button id="rclose">← Retour</button>
+</div>
+
+<div id="shop">
+  <h2>🛒 Boutique</h2><div id="sgems" class="chip">💎 0</div>
+  <p>Bientôt : dépense tes 💎 ici !</p>
+  <div class="cards">
+    <div class="card">🪖 Soldats personnalisés<br><small>🔒 Bientôt</small></div>
+    <div class="card">👷 Villageois personnalisés<br><small>🔒 Bientôt</small></div>
+    <div class="card">🏠 Maisons personnalisées<br><small>🔒 Bientôt</small></div>
+    <div class="card">💥 Soldats spéciaux (1 seule utilisation)<br><small>🔒 Bientôt</small></div>
+  </div>
+  <button id="sclose">← Retour</button>
+</div>
+
+<div id="board">
+  <h2>🏆 Classement des victoires</h2>
+  <div id="brows"></div>
+  <button id="bclose">← Retour</button>
+</div>
+
+<div id="conf">
+  <h3>Vous êtes sûr de vouloir abandonner ?</h3>
+  <div><button id="yes">Oui</button> <button id="no">Non</button></div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/countries.js"></script>
+<script src="js/map.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+<script src="js/bot.js"></script>
+<script src="js/render.js"></script>
+<script src="js/account.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
