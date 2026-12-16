@@ -384,5 +384,3 @@ if (new Date().getMonth() === 11) {
   $('home').prepend(snow);
 }
 
-// 🎄 musique de Noël dans le menu (décembre seulement), coupée dès qu'on joue ou qu'on coupe le son
-setInterval(() => { try { const home = $('home').style.display !== 'none' && !playing; sfx.music(document.body.classList.contains('noel') && home); } catch (e) {} }, 700);
