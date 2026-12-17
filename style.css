@@ -719,3 +719,12 @@ header #menu{background:linear-gradient(#ff7a7a,#d42a2a)!important;height:38px}
 @keyframes cmp{50%{opacity:.55}}
 
 #rank .goal{display:block;font-size:10px;color:#f2c84b;margin-top:2px}
+
+#shop{justify-content:flex-start!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+#shop>:first-child{margin-top:auto}#shop>#sscr{margin-top:0}#shop>#sclose{margin-bottom:auto}
+#sscr{position:fixed;right:10px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:6}
+#sscr button{width:44px;height:44px;padding:0!important;font-size:20px!important;border-radius:50%!important;line-height:1}
+.sk.cat{cursor:pointer}.sk.cat .ch2.go{background:#7a1a14;color:#fff4cc;border-color:#f2c84b}
+#shop.eqonly #sscr{display:flex!important}
+#sscr button{background:radial-gradient(circle at 40% 30%,#eef2f7,#7d8898)!important;color:#161b22!important;border:3px solid #0e1218!important;font-size:18px!important;font-weight:900;text-shadow:none!important;box-shadow:0 3px 8px #000a}
+#sscr button:before,#sscr button:after{display:none!important;content:none!important}
