@@ -129,7 +129,7 @@ newGame(); requestAnimationFrame(loop);
 
 // Zoom (boutons + pincement)
 const wrap = document.querySelector('.wrap');
-const PPT = 36;      // taille d'une case à l'écran (en pixels) : grosses cases bien visibles, comme OpenFront
+const PPT = 30;      // taille d'une case à l'écran (en pixels) : grosses cases bien visibles, comme OpenFront
 let cw = CFG.W * PPT, pd = 0;
 function setZoom(f) {      // le zoom garde le même point au centre de l'écran (plus de saut en haut à gauche)
   const w0 = canvas.getBoundingClientRect().width || cw, ar = canvas.height / canvas.width;
@@ -339,7 +339,8 @@ $('hammer').onclick = () => { if (G.over) return; if (G.tool && sheetMode !== 'b
 $('pnj').onclick = () => { if (!G.over) openSheet('pnj'); };
 function sizeCanvas() {       // chaque carte a sa taille
   const w = CFG.W * CFG.T, h = CFG.H * CFG.T;
-  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; cw = CFG.W * PPT; canvas.style.width = cw + 'px'; }
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  cw = CFG.W * PPT; canvas.style.width = cw + 'px';      // zoom de départ recalculé à chaque partie
 }
 
 // ===== 🧪 Recherche : dépense ton XP pour débloquer les niveaux supérieurs =====
