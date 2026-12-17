@@ -129,12 +129,12 @@ newGame(); requestAnimationFrame(loop);
 
 // Zoom (boutons + pincement)
 const wrap = document.querySelector('.wrap');
-const PPT = 26;      // taille d'une case à l'écran (en pixels) : grosses cases bien visibles, comme OpenFront
+const PPT = 36;      // taille d'une case à l'écran (en pixels) : grosses cases bien visibles, comme OpenFront
 let cw = CFG.W * PPT, pd = 0;
 function setZoom(f) {      // le zoom garde le même point au centre de l'écran (plus de saut en haut à gauche)
   const w0 = canvas.getBoundingClientRect().width || cw, ar = canvas.height / canvas.width;
   const cx = (wrap.scrollLeft + wrap.clientWidth / 2) / w0, cy = (wrap.scrollTop + wrap.clientHeight / 2) / (w0 * ar);
-  cw = Math.min(CFG.W * 72, Math.max(CFG.W * 7, cw * f)); canvas.style.width = cw + 'px';
+  cw = Math.min(CFG.W * 96, Math.max(CFG.W * 7, cw * f)); canvas.style.width = cw + 'px';
   wrap.scrollLeft = cx * cw - wrap.clientWidth / 2; wrap.scrollTop = cy * cw * ar - wrap.clientHeight / 2;
 }
 $('zi').onclick = () => setZoom(1.25); $('zo').onclick = () => setZoom(0.8); setZoom(1);
