@@ -183,3 +183,6 @@ header button{border-radius:999px}
 #panel{background:#121823;border:1px solid #2a3446;border-radius:12px}
 #rank,#sendbar{z-index:6}
 #rank{width:min(190px,50vw)!important;font-size:10px!important}#rank .rk{grid-template-columns:14px 1fr 38px 22px 30px}
+
+#gsnow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4;display:none}
+#gsnow i{position:absolute;top:-30px;color:#fff;opacity:.9;font-style:normal;animation:fall linear infinite;text-shadow:0 0 3px #4a7ab0}

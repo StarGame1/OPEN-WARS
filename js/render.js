@@ -3,25 +3,65 @@ let groundC = null, terrC = null, gGen = -1, tGen = -1, tT = 0;
 const mkCanvas = () => document.createElement('canvas');
 
 const tHash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-function drawTree(g, x, y, T, snow) {      // arbre de 2 cases : feuillage arrondi sur la case du dessus, tronc sur la case du bas (infranchissable)
+function drawTree(g, x, y, T, snow) {      // SAPIN DE NOËL de 2 cases : branches en étages, étoile, boules de couleur ; tronc sur la case du bas (infranchissable)
   const u = T / 16, r = tHash(x, y), X = x * T, Y = (y - 1) * T, P = (a, c, w, h, f) => { g.fillStyle = f; g.fillRect(X + a * u, Y + c * u, w * u, h * u); };
-  const pal = snow ? [['#e8f2ee', '#b9d6c9', '#7fa898', '#3f6f5e'], ['#f6fbf8', '#c8e0d4', '#8fb8a8', '#47786a']][r < .5 ? 0 : 1]
-    : [['#7fd05a', '#46a03a', '#2f7a2a', '#17471b'], ['#9bdc5a', '#58ae3a', '#3a8a2c', '#1d5320'], ['#6cc464', '#38963c', '#277a34', '#124a24']][(r * 3) | 0];
+  const pal = snow ? [['#e6f2ee', '#b9d6c9', '#7fa898'], ['#f2faf6', '#c8e0d4', '#8fb8a8']][r < .5 ? 0 : 1]
+    : [['#6fc457', '#3b9a3a', '#1f6a2c'], ['#7ccc5a', '#42a23c', '#22722e'], ['#5fb852', '#33903a', '#1a6228']][(r * 3) | 0];
+  const OL = '#0b2a12', tiers = [[1, 8, 4], [6, 9, 6], [12, 10, 7]];      // [début, hauteur, demi-largeur]
   P(4, 29, 9, 2, 'rgba(0,0,0,.22)');                                                                  // ombre au pied
-  P(6.5, 17, 4, 13, '#2b1a0d'); P(7, 17, 3, 12, '#7a4a22'); P(7, 17, 1, 12, '#a86a35'); P(9, 17, 1, 12, '#5a3418'); P(5.5, 28, 6, 2, '#2b1a0d'); P(6, 28, 5, 1, '#7a4a22');   // tronc + racines
-  if (snow) {      // sapin : trois étages de branches
-    const rows = [[4, 8, 3], [3, 10, 7], [1, 14, 11], [0, 16, 15]];
-    for (const [yy, w, yh] of rows) { P(8.5 - w / 2 - 1, yy + (yh - 3) * 0 + 1, w + 2, 6, '#17371f'); }
-    for (const [yy, w] of rows) { P(8.5 - w / 2, yy + 1, w, 5, pal[2]); P(8.5 - w / 2, yy + 1, w * 0.5, 5, pal[1]); P(8.5 - w / 2, yy + 1, w, 1, pal[0]); }
-    P(8, 0, 1, 2, pal[3]); return;
+  P(6, 22, 5, 8, OL); P(7, 22, 3, 7, '#7a4a22'); P(7, 22, 1, 7, '#a86a35'); P(9, 22, 1, 7, '#5a3418');   // tronc
+  for (const [y0, h, hw] of tiers) for (let j = 0; j < h; j++) { const half = Math.max(1, Math.round(1 + (hw - 1) * (j / (h - 1)))); P(8 - half - 1, y0 + j - 1, half * 2 + 2, 3, OL); }   // contour
+  for (const [y0, h, hw] of tiers) for (let j = 0; j < h; j++) {
+    const half = Math.max(1, Math.round(1 + (hw - 1) * (j / (h - 1))));
+    P(8 - half, y0 + j, half, 1, pal[1]); P(8, y0 + j, half, 1, pal[2]);                              // côté éclairé / côté ombré
+    if (j === 0) P(8 - half, y0 + j, half * 2, 1, pal[0]);                                           // bord clair du haut de l'étage
+    if (j === h - 1) P(8 - half, y0 + j, half * 2, 1, pal[2]);                                        // ombre sous l'étage
   }
-  const O = '#0e2f12';
-  P(2, 4, 13, 14, O); P(1, 6, 15, 10, O); P(4, 2, 9, 2, O);                                            // contour du feuillage
-  P(3, 5, 11, 12, pal[2]); P(2, 7, 13, 8, pal[2]); P(5, 3, 7, 2, pal[2]);                              // masse
-  P(3, 13, 11, 4, pal[3]); P(4, 16, 9, 1, pal[3]); P(2, 12, 2, 3, pal[3]);                              // ombre en bas
-  P(4, 5, 6, 5, pal[1]); P(5, 3, 5, 2, pal[1]); P(3, 7, 3, 4, pal[1]);                                  // lumière en haut à gauche
-  P(5, 5, 3, 2, pal[0]); P(4, 7, 2, 1, pal[0]); P(8, 4, 2, 1, pal[0]);                                   // reflets
-  if (r > .55) { P(11, 8, 2, 2, '#e8483a'); P(11, 8, 1, 1, '#ff9a8a'); }                                // quelques pommes
+  P(7, -1, 2, 1, OL); P(7, 0, 2, 2, '#ffd34d'); P(7, 0, 1, 1, '#fff2a8');                              // étoile au sommet
+  const ball = ['#e8483a', '#ffd34d', '#4aa8ff', '#ff8fd0'];
+  if (r > .25) { [[6, 9], [10, 11], [5, 15], [11, 17], [8, 19], [4, 20]].forEach(([bx, by], i) => { if (((r * 977 + i * 3) % 1) < .7) { P(bx, by, 2, 2, ball[(i + ((r * 10) | 0)) % 4]); P(bx, by, 1, 1, 'rgba(255,255,255,.7)'); } }); }
+}
+
+// ===== ❄️ NEIGE : toutes les 10 minutes il neige 3 min, la neige recouvre la carte, puis elle fond doucement pendant 5 min =====
+const SNOW = { every: 600, fall: 180, melt: 300, layer: null, q: -1, caps: {}, hh: null, flakes: null, on: false, lastGen: -1 };
+function snowK() {      // 0 = pas de neige, 1 = tout est blanc
+  if (!G || G.time === undefined) return 0;
+  if (G.snowStart === undefined) { G.snowStart = -1e9; G.snowNext = SNOW.every; }
+  if (G.time >= G.snowNext) { G.snowStart = G.snowNext; G.snowNext += SNOW.every; }
+  const e = G.time - G.snowStart;
+  return e < 0 ? 0 : e < SNOW.fall ? e / SNOW.fall : e < SNOW.fall + SNOW.melt ? 1 - (e - SNOW.fall) / SNOW.melt : 0;
+}
+function snowing() { return G && G.snowStart !== undefined && G.time - G.snowStart >= 0 && G.time - G.snowStart < SNOW.fall; }
+function snowNow() { G.snowStart = G.time; }      // (outil créatif) lance la neige tout de suite
+function capSprite(key, w, h, paint) {      // petit calque blanc posé sur les bords du HAUT de ce qui est dessiné (toits, tours, branches)
+  if (SNOW.caps[key]) return SNOW.caps[key];
+  const T = CFG.T, c = mkCanvas(), W = (w + 2) * T, H = (h + 2) * T; c.width = W; c.height = H;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false; paint(g); const im = g.getImageData(0, 0, W, H), d = im.data, o = g.createImageData(W, H), od = o.data, dep = Math.max(2, Math.round(T * 0.22));
+  for (let x = 0; x < W; x++) { let rem = 0; for (let y = 0; y < H; y++) { const i = (y * W + x) * 4; if (d[i + 3] > 200) { if (y === 0 || d[i - W * 4 + 3] <= 200) rem = dep; if (rem > 0) { od[i] = rem === 1 ? 214 : 255; od[i + 1] = rem === 1 ? 230 : 255; od[i + 2] = 255; od[i + 3] = 255; rem--; } } else rem = 0; } }
+  g.clearRect(0, 0, W, H); g.putImageData(o, 0, 0); return SNOW.caps[key] = c;
+}
+function bldCap(b) { const T = CFG.T, w = b.w || 1, h = b.h || 1; return capSprite(b.type + '|' + w + 'x' + h, w, h, g => drawBuilding(g, { ...b, x: 1, y: 1, hp: 1, max: 1 }, '#c1121f')); }
+function treeCap() { return capSprite('tree', 1, 2, g => drawTree(g, 1, 3, CFG.T, false)); }
+function buildSnow(k) {      // calque de neige au sol : la neige fond à des moments différents selon les cases (fonte inégale)
+  const { W, H, T } = CFG; if (!SNOW.layer) SNOW.layer = mkCanvas(); const c = SNOW.layer; if (c.width !== W * T || c.height !== H * T) { c.width = W * T; c.height = H * T; SNOW.hh = null; }
+  if (!SNOW.hh) { SNOW.hh = new Float32Array(W * H); for (let i = 0; i < SNOW.hh.length; i++) SNOW.hh[i] = tHash(i % W * 7 + 1, (i / W | 0) * 3 + 5); }
+  const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); const cols = ['#ffffff', '#f2f7fd', '#e7eff9'], tc = treeCap();
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const tl = GameMap.tiles[y][x]; if (tl.t === 1) continue; const h = SNOW.hh[y * W + x], cv = Math.max(0, Math.min(1, (k - h * 0.55) / 0.45)); if (cv <= 0.02) continue;
+    g.globalAlpha = cv * 0.9; g.fillStyle = cols[(h * 3 | 0) % 3]; g.fillRect(x * T, y * T, T, T);
+    if (tl.t === 6) { g.globalAlpha = cv; g.drawImage(tc, (x - 1) * T, (y - 2) * T); }
+  }
+  g.globalAlpha = 1;
+}
+function snowFlakes(on) {
+  if (!SNOW.flakes) { const d = document.createElement('div'); d.id = 'gsnow'; for (let i = 0; i < 46; i++) { const f = document.createElement('i'); f.textContent = i % 4 ? '❄' : '❅'; f.style.left = Math.random() * 100 + '%'; f.style.fontSize = 10 + Math.random() * 16 + 'px'; f.style.animationDuration = 4 + Math.random() * 6 + 's'; f.style.animationDelay = -Math.random() * 8 + 's'; d.append(f); } document.body.append(d); SNOW.flakes = d; }
+  SNOW.flakes.style.display = on ? 'block' : 'none';
+}
+function snowDraw(ctx, k) {      // appelé par draw() : retourne le coefficient pour les toits
+  const sn = snowing(); if (sn !== SNOW.on) { SNOW.on = sn; snowFlakes(sn); if (typeof toast === 'function' && playing) toast(sn ? '❄️ Il neige ! La neige recouvre tout…' : '☀️ La neige arrête de tomber et commence à fondre'); }
+  if (k <= 0.01) { SNOW.q = -1; return 0; }
+  const q = Math.round(k * 30); if (q !== SNOW.q || SNOW.lastGen !== G.gen) { SNOW.q = q; SNOW.lastGen = G.gen; buildSnow(q / 30); }
+  ctx.drawImage(SNOW.layer, 0, 0); return Math.min(1, k * 1.3);
 }
 let depthA = null;
 function calcDepth() {      // profondeur de l'eau (distance à la côte) : mer claire près du rivage, plus foncée au large, comme OpenFront
@@ -44,7 +84,8 @@ function buildGround() {
   const g = groundC.getContext('2d'); calcDepth();
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) drawTile(g, x, y);
 }
-function refreshTile(x, y) {      // un arbre vient d'être coupé : on redessine seulement les cases touchées (pas toute la carte)
+function refreshTile(x, y) {
+  SNOW.q = -1;      // un arbre vient d'être coupé : on redessine seulement les cases touchées (pas toute la carte)
   if (!groundC) return; const g = groundC.getContext('2d');
   if (y > 0) drawTile(g, x, y - 1);
   drawTile(g, x, y);
@@ -174,7 +215,7 @@ function draw(ctx, hover) {
   if (!groundC || gGen !== G.gen) { buildGround(); gGen = G.gen; tGen = -1; }
   const now = performance.now(), gap = CFG.W * CFG.H > 60000 ? 500 : 150;
   if (tGen !== G.tv && (tGen < 0 || now - tT > gap)) { buildTerr(); tGen = G.tv; tT = now; }
-  ctx.drawImage(groundC, 0, 0); ctx.drawImage(terrC, 0, 0);
+  const sk = snowK(); ctx.drawImage(groundC, 0, 0); const sa = snowDraw(ctx, sk); ctx.drawImage(terrC, 0, 0);
   const p0 = G.players[0];
   if (p0 && p0.alive && G.time - (p0.hitT || -99) < 2.5 && ((G.time * 5) | 0) % 2 === 0) {      // le joueur est attaqué : bordure rouge clignotante
     const bw = Math.max(2, Math.round(T / 5)) + 1; ctx.fillStyle = 'rgba(255,30,30,.95)';
@@ -182,7 +223,7 @@ function draw(ctx, hover) {
   }
   for (const p of G.pops) { ctx.fillStyle = 'rgba(255,255,255,' + Math.min(0.8, p.t * 1.6) + ')'; ctx.fillRect(p.x * T, p.y * T, T, T); }   // petite lueur sur chaque case conquise
   G.blds.forEach(b => { if (b.cat === 'mport' || b.cat === 'fport') drawPier(ctx, b); });      // passerelle en bois sur l'eau, sous les bâtiments et les bateaux
-  G.blds.forEach(b => drawBuilding(ctx, b, G.players[b.owner].color));
+  G.blds.forEach(b => { drawBuilding(ctx, b, G.players[b.owner].color); if (sa > 0) { ctx.globalAlpha = sa; ctx.drawImage(bldCap(b), (b.x - 1) * T, (b.y - 1) * T); ctx.globalAlpha = 1; } });
   G.boats.forEach(b => drawBoat(ctx, b));
   drawLabels(ctx);
   if (G.selected) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(G.selected.x * T, G.selected.y * T, T, T); }
