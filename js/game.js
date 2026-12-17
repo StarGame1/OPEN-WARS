@@ -133,7 +133,7 @@ function hit(t, dmg, by) {
   if (by !== undefined && by !== t.owner) { const o = G.players[t.owner]; if (o) o.hitT = G.time; if (by === 0 || t.owner === 0) sfx.hit(); }   // pays attaqué → bordure rouge qui clignote
   if (t.hp > 0 || t.dead) return;
   t.dead = true;
-  if (!t.cat) { if (t.type === 'soldier' && !G.tuto) G.players[t.owner].recT = G.time + CFG.respawn; if (by === 0 && t.type === 'soldier') addXp(2); const i = G.units.indexOf(t); if (i >= 0) G.units.splice(i, 1); return; }   // une unité meurt (si c'est le Général, on pourra en recruter un autre)
+  if (!t.cat) { if (t.type === 'soldier' && !G.tuto) { const q = G.players[t.owner]; if (G.time >= (q.recT || 0)) { q.grp0 = G.time; q.grpN = 1; } else q.grpN++; q.recT = q.grp0 + (q.grpN > 1 ? 5 : 3); } if (by === 0 && t.type === 'soldier') addXp(2); const i = G.units.indexOf(t); if (i >= 0) G.units.splice(i, 1); return; }   // une unité meurt (si c'est le Général, on pourra en recruter un autre)
   G.blds.splice(G.blds.indexOf(t), 1); cellsOf(t).forEach(([cx, cy]) => G.grid[cy][cx] = null);
   if (G.selected === t) G.selected = null;
   if (t.type === 'base') eliminate(t.owner, by);
@@ -207,13 +207,21 @@ function stepCivil(u, dt) {
     }
     if (u.heal && !u.heal.dead) { if (Math.hypot(u.heal.x - u.x, u.heal.y - u.y) > 1.5) moveToward(u, u.heal.x, u.heal.y, 2, dt); return; }
   }
-  if (!u.tg) { if (Math.random() < dt * 0.4) { const b = G.players[u.owner].base; const x = b.x + rnd(-7, 7), y = b.y + rnd(-7, 7); if (GameMap.passable(x, y) && !G.grid[y][x]) u.tg = { x, y }; } return; }
-  if (moveToward(u, u.tg.x, u.tg.y, 0.8, dt)) u.tg = null;
+  if (!u.tg) {      // les villageois se promènent sur tout le territoire (pas seulement près du château)
+    if (Math.random() < dt * 0.4) { const W = CFG.W; for (let i = 0; i < 10; i++) { const x = Math.round(u.x + rnd(-14, 14)), y = Math.round(u.y + rnd(-14, 14)); if (GameMap.inb(x, y) && GameMap.passable(x, y) && G.terr[y * W + x] === u.owner && !G.grid[y][x]) { u.tg = { x, y }; u.tgT = 14; break; } } }
+    return;
+  }
+  if (moveToward(u, u.tg.x, u.tg.y, 0.8, dt) || (u.tgT -= dt) <= 0) u.tg = null;
 }
-function wander(u, dt) {      // les soldats se baladent dans leur pays (on ne les déplace plus à la main : on les envoie attaquer avec le menu du double-appui)
+function wander(u, dt) {      // les soldats se baladent sur tout leur territoire ; s'ils sont dehors (après une guerre), ils rentrent
   const W = CFG.W; u.wcd = (u.wcd === undefined ? Math.random() * 3 : u.wcd) - dt;
-  if (u.wcd <= 0) { u.wcd = 1.5 + Math.random() * 3.5; u.wt = null; for (let i = 0; i < 6; i++) { const x = Math.round(u.x + (Math.random() - 0.5) * 9), y = Math.round(u.y + (Math.random() - 0.5) * 9); if (GameMap.inb(x, y) && GameMap.passable(x, y) && G.terr[y * W + x] === u.owner && !G.grid[y][x]) { u.wt = [x, y]; break; } } }
-  if (u.wt) { if (Math.hypot(u.wt[0] - u.x, u.wt[1] - u.y) < 0.3) u.wt = null; else moveToward(u, u.wt[0], u.wt[1], CFG.soldierSpeed * 0.35, dt); }
+  const here = GameMap.inb(Math.round(u.x), Math.round(u.y)) ? G.terr[Math.round(u.y) * W + Math.round(u.x)] : -1, outside = here !== u.owner;
+  if (u.wcd <= 0 || (outside && !u.wt)) {
+    u.wcd = 1.5 + Math.random() * 3.5; u.wt = null; const R = outside ? 30 : 14;
+    for (let i = 0; i < (outside ? 40 : 10); i++) { const x = Math.round(u.x + (Math.random() - 0.5) * 2 * R), y = Math.round(u.y + (Math.random() - 0.5) * 2 * R); if (GameMap.inb(x, y) && GameMap.passable(x, y) && G.terr[y * W + x] === u.owner && !G.grid[y][x]) { u.wt = [x, y]; u.wtT = 20; break; } }
+    if (!u.wt && outside) { const bs = G.players[u.owner].base; u.wt = [bs.x + rnd(-3, 3), bs.y + 3]; u.wtT = 30; }
+  }
+  if (u.wt) { if (Math.hypot(u.wt[0] - u.x, u.wt[1] - u.y) < 0.3 || (u.wtT -= dt) <= 0) u.wt = null; else moveToward(u, u.wt[0], u.wt[1], CFG.soldierSpeed * (outside ? 0.8 : 0.35), dt); }
 }
 function stepUnit(u, dt) {
   if (u.dead) return;
@@ -267,7 +275,7 @@ function conquer(u, dt) {
 }
 function crawl(u, dt) {      // arrivé sur le terrain ennemi, le soldat continue d'avancer de case en case
   const W = CFG.W, x = Math.round(u.x), y = Math.round(u.y), o = G.terr[y * W + x];
-  if (o < 0 || o === u.owner || allied(u.owner, o)) { u.cw = null; return; }
+  if (o < 0 || o === u.owner || allied(u.owner, o)) { u.cw = null; u.push = false; return; }
   if (!u.cw || (Math.abs(u.cw[0] + u.ox - u.x) < 0.15 && Math.abs(u.cw[1] + u.oy - u.y) < 0.15)) {
     u.cw = null; const c = [];
     for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const nx = x + i, ny = y + j; if (GameMap.passable(nx, ny) && G.terr[ny * W + nx] === o && !(G.grid[ny][nx] && G.grid[ny][nx].type === 'base') && (i || j)) c.push([nx, ny]); }
@@ -400,6 +408,7 @@ function waterField(tx, ty) {
 }
 function buyBoat(id, port, idx, fish) {         // renvoie true ou la raison de l'échec
   const p = G.players[id], spec = (fish ? FBOATS : BOATS)[idx], { W } = CFG;
+  if (G.boats.length >= 400) return 'Il y a déjà 400 bateaux sur la carte (maximum)';
   if (!isOpen(id, idx ? (fish ? 'fboat' : 'boat') + (idx + 1) : null)) return LOCKMSG;
   if (p.gold < spec.cost) return 'Pas assez d’or (' + spec.cost + ' 💰)';
   if (boatsOf(port).length >= (fish ? 1 : 2)) return fish ? 'Ce port a déjà son bateau de pêche' : 'Ce port a déjà ses 2 bateaux';

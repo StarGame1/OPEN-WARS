@@ -22,19 +22,19 @@ const MAPS = [
   // vraies cartes (contours réels des pays)
   { id: 'europe', name: 'Europe réelle', seed: 121, shape: 'raster', biome: 'grass' },
   { id: 'france', name: 'France', seed: 101, shape: 'raster', biome: 'grass' },
-  { id: 'italie', name: 'Italie', seed: 102, shape: 'raster', biome: 'grass' },
+  { id: 'italie', name: 'Italie', seed: 102, shape: 'raster', biome: 'grass', w: 540, h: 330, t: 5, up: 1.5 },
   { id: 'espagne', name: 'Espagne', seed: 103, shape: 'raster', biome: 'desert' },
   { id: 'allemagne', name: 'Allemagne', seed: 104, shape: 'raster', biome: 'grass' },
-  { id: 'royaume', name: 'Royaume-Uni', seed: 105, shape: 'raster', biome: 'grass' },
-  { id: 'japon', name: 'Japon', seed: 106, shape: 'raster', biome: 'jungle' },
+  { id: 'royaume', name: 'Royaume-Uni', seed: 105, shape: 'raster', biome: 'grass', w: 540, h: 330, t: 5, up: 1.5 },
+  { id: 'japon', name: 'Japon', seed: 106, shape: 'raster', biome: 'jungle', w: 900, h: 550, t: 3, up: 2.5 },
   { id: 'usa', name: 'États-Unis', seed: 107, shape: 'raster', biome: 'grass' },
   { id: 'bresil', name: 'Brésil', seed: 108, shape: 'raster', biome: 'jungle' },
   { id: 'australie', name: 'Australie', seed: 109, shape: 'raster', biome: 'desert' },
   { id: 'canada', name: 'Canada', seed: 110, shape: 'raster', biome: 'snow' },
   { id: 'chine', name: 'Chine', seed: 111, shape: 'raster', biome: 'grass' },
-  { id: 'inde', name: 'Inde', seed: 112, shape: 'raster', biome: 'jungle' },
+  { id: 'inde', name: 'Inde', seed: 112, shape: 'raster', biome: 'jungle', w: 414, h: 253, t: 7, up: 1.15 },
   { id: 'mexique', name: 'Mexique', seed: 113, shape: 'raster', biome: 'desert' },
-  { id: 'argentine', name: 'Argentine', seed: 114, shape: 'raster', biome: 'grass' },
+  { id: 'argentine', name: 'Argentine', seed: 114, shape: 'raster', biome: 'grass', w: 540, h: 330, t: 5, up: 1.5 },
   { id: 'turquie', name: 'Turquie', seed: 115, shape: 'raster', biome: 'desert' },
   { id: 'egypte', name: 'Égypte', seed: 116, shape: 'raster', biome: 'desert' },
   { id: 'afriquesud', name: 'Afrique du Sud', seed: 117, shape: 'raster', biome: 'grass' },
@@ -81,14 +81,14 @@ const GameMap = {
   tiles: [], def: MAPS[0],
   build(def) {        // construit le terrain d'une carte (sans toucher à la partie en cours)
     const W = def.w || 360, H = def.h || 220, rng = rngOf(def.seed), sc = 180 / W, mn = () => { const n = makeNoise(rng); return (x, y) => n(x * sc, y * sc); }, nz = mn(), nf = mn(), nm = mn(), nr = mn(), s = def.fs || 1;
-    const R = def.shape === 'raster' ? decodeRle(RASTER[def.id].rle, W, H) : null;   // vraie carte : terre/mer venue des contours réels
+    const up = def.up || 1, bW = Math.round(W / up), bH = Math.round(H / up), R0 = def.shape === 'raster' ? decodeRle(RASTER[def.id].rle, bW, bH) : null, R = R0;   // vraie carte : terre/mer venue des contours réels
     const fb = (x, y) => (nz(x * .04 * s, y * .04 * s) + nz(x * .09 * s, y * .09 * s) * .5 + nz(x * .2 * s, y * .2 * s) * .25 + nz(x * .45 * s, y * .45 * s) * .12) / 1.87;
     const T = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => {
       const u = x / W, w = y / H, r = Math.hypot(2 * u - 1, 2 * w - 1), f = fb(x, y);
       let e, rock = false;
       if (R) {
-        const [x0, y0, x1, y1] = RASTER[def.id].box, uu = (x - x0) / (x1 - x0), ww = (y - y0) / (y1 - y0);
-        let ins = R[y * W + x] === 1;
+        const xb = Math.min(bW - 1, Math.floor(x / up)), yb = Math.min(bH - 1, Math.floor(y / up)), [x0, y0, x1, y1] = RASTER[def.id].box, uu = (xb - x0) / (x1 - x0), ww = (yb - y0) / (y1 - y0);
+        let ins = R[yb * bW + xb] === 1;
         if (ins && def.lakes && LAKES.some(([cx, cy, rx, ry]) => ((uu - cx) / rx) ** 2 + ((ww - cy) / ry) ** 2 < 1)) ins = false;
         e = ins ? .9 : .1; rock = !!def.rock && ins && ww > .38 && nm(x * .06, y * .06) > .66;
       } else if (def.shape === 'island') e = .35 * f + .75 * (1 - r * 1.05);
@@ -116,7 +116,7 @@ const GameMap = {
     }
     return T;
   },
-  generate(n, id = CFG.map) {          // renvoie n positions de départ, toutes sur la même terre
+  generate(n, id = CFG.map) {          // renvoie n positions de départ, sur toutes les terres (îles comprises)
     const def = MAPS.find(m => m.id === id) || MAPS[0], W = def.w || 360, H = def.h || 220;
     CFG.W = W; CFG.H = H; CFG.T = def.t || 8;      // chaque carte a sa taille (les géantes ont des cases plus petites)
     this.def = def; const T = this.tiles = this.build(def);
@@ -140,24 +140,53 @@ const GameMap = {
       comps.push(q);
     }
     comps.sort((a, b) => b.length - a.length);
-    const land = comps[0];
-    n = Math.min(n, Math.max(2, Math.floor(land.length / (W * H > 60000 ? 60 : 100))));   // petite carte : moins de pays
-    let cand = [];
-    for (const o of [2, 1, 0]) {
-      cand = land.filter(([x, y]) => (T[y][x].t === 0 || T[y][x].t === 3) && (() => { for (let dy = -o; dy <= o; dy++) for (let dx = -o; dx <= o; dx++) if (!this.passable(x + dx, y + dy)) return false; return true; })()).map(([x, y]) => ({ x, y }));
-      if (cand.length >= n * 8) break;
-    }
-    if (cand.length < n) cand = land.map(([x, y]) => ({ x, y }));
-    // départs bien répartis : on prend toujours le point le plus éloigné de tous les pays déjà placés
-    const sp = [], dmin = new Float32Array(cand.length).fill(1e9); let pick = rnd(0, cand.length - 1);
-    while (sp.length < n) {
-      const c = cand[pick]; sp.push(c); let bi = 0, bd = -1;
-      for (let i = 0; i < cand.length; i++) { const d = Math.hypot(cand[i].x - c.x, cand[i].y - c.y); if (d < dmin[i]) dmin[i] = d; if (dmin[i] > bd) { bd = dmin[i]; bi = i; } }
-      pick = bi;
-    }
+    const usable = comps.filter(c => c.length >= 150), land = usable.length ? [].concat(...usable) : comps[0];      // les pays peuvent apparaître sur toutes les îles (on les relie avec les bateaux)
+    n = Math.min(n, Math.max(2, Math.floor(land.length / 50)));   // petite carte : moins de pays
+    // répartition équilibrée : chaque île reçoit des pays selon sa surface, puis dans chaque île les pays sont étalés de façon régulière (k-means)
+    const groups = usable.length ? usable : [comps[0]], tot = groups.reduce((a, g) => a + g.length, 0), quota = groups.map(g => Math.max(0, Math.floor(n * g.length / tot)));
+    let left = n - quota.reduce((a, c) => a + c, 0);
+    groups.map((g, i) => [i, n * g.length / tot - quota[i]]).sort((a, c) => c[1] - a[1]).forEach(([i]) => { if (left > 0) { quota[i]++; left--; } });
+    const cap0 = groups.map(g => Math.max(1, Math.floor(g.length / 50)));
+    for (let i = 0; i < groups.length; i++) if (quota[i] > cap0[i]) { left += quota[i] - cap0[i]; quota[i] = cap0[i]; }
+    for (let i = 0; left > 0 && i < 4 * groups.length; i++) { const g = i % groups.length; if (quota[g] < cap0[g]) { quota[g]++; left--; } }
+    const sp = [];
+    groups.forEach((g, gi) => {
+      const m = quota[gi]; if (m <= 0) return;
+      let cand = [];
+      for (const o of [2, 1, 0]) {
+        cand = g.filter(([x, y]) => (T[y][x].t === 0 || T[y][x].t === 3) && (() => { for (let dy = -o; dy <= o; dy++) for (let dx = -o; dx <= o; dx++) if (!this.passable(x + dx, y + dy)) return false; return true; })()).map(([x, y]) => ({ x, y }));
+        if (cand.length >= m * 8) break;
+      }
+      if (cand.length < m) cand = g.map(([x, y]) => ({ x, y }));
+      { const c2 = cand.filter(c => c.x >= 3 && c.y >= 3 && c.x <= W - 6 && c.y <= H - 6); if (c2.length) cand = c2; }      // le château (4x4) doit rester dans la carte
+      const st = cand.length > 4000 ? 2 : 1, pts = g.filter((_, i) => i % st === 0);
+      const dmin = new Float32Array(cand.length).fill(1e9), cs = []; let pick = rnd(0, cand.length - 1);
+      while (cs.length < Math.min(m, cand.length)) {      // départ : points très espacés
+        const c = cand[pick]; cs.push(c); let bi = 0, bd = -1;
+        for (let i = 0; i < cand.length; i++) { const d = Math.hypot(cand[i].x - c.x, cand[i].y - c.y); if (d < dmin[i]) dmin[i] = d; if (dmin[i] > bd) { bd = dmin[i]; bi = i; } }
+        pick = bi;
+      }
+      for (let it = 0; it < 8 && cs.length > 1; it++) {      // on recentre chaque pays au milieu de sa zone
+        const sx = new Float64Array(cs.length), sy = new Float64Array(cs.length), cn = new Int32Array(cs.length);
+        for (const [x, y] of pts) { let b = 0, bd = 1e9; for (let j = 0; j < cs.length; j++) { const d = (cs[j].x - x) ** 2 + (cs[j].y - y) ** 2; if (d < bd) { bd = d; b = j; } } sx[b] += x; sy[b] += y; cn[b]++; }
+        const best = new Float64Array(cs.length).fill(1e18), bp = cs.slice();
+        for (const c of cand) { let b = 0, bd = 1e9; for (let j = 0; j < cs.length; j++) { const d = (cs[j].x - c.x) ** 2 + (cs[j].y - c.y) ** 2; if (d < bd) { bd = d; b = j; } } if (!cn[b]) continue; const d2 = (c.x - sx[b] / cn[b]) ** 2 + (c.y - sy[b] / cn[b]) ** 2; if (d2 < best[b]) { best[b] = d2; bp[b] = c; } }
+        if (new Set(bp.map(c => c.y * W + c.x)).size < bp.length) break;
+        for (let j = 0; j < cs.length; j++) cs[j] = bp[j];
+      }
+      for (let i = 1; i < cs.length; i++) {      // deux châteaux ne doivent jamais se toucher : on déplace celui qui gêne vers le point le plus libre
+        if (!cs.some((c, j) => j < i && Math.hypot(c.x - cs[i].x, c.y - cs[i].y) < 5.5)) continue;
+        let bc = cs[i], bd = -1;
+        const stp = Math.max(1, Math.floor(cand.length / 500));
+        for (let ci = 0; ci < cand.length; ci += stp) { const c = cand[ci]; let d = 1e9; for (let j = 0; j < cs.length; j++) if (j !== i) { const e = Math.hypot(cs[j].x - c.x, cs[j].y - c.y); if (e < d) d = e; } if (d > bd) { bd = d; bc = c; } }
+        cs[i] = bc;
+      }
+      sp.push(...cs);
+    });
+    for (let i = sp.length - 1; i > 0; i--) { const j = rnd(0, i); [sp[i], sp[j]] = [sp[j], sp[i]]; }      // le joueur peut tomber n'importe où
     return sp;
   },
-  capOfTiles(T, W, H) {      // combien de bots la plus grande terre peut-elle accueillir ?
+  capOfTiles(T, W, H) {      // combien de bots les terres peuvent-elles accueillir ? (îles comprises)
     const seen = new Uint8Array(W * H); let best = 0;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const k0 = y * W + x; if (seen[k0] || T[y][x].t === 1 || T[y][x].t === 5 || T[y][x].t === 6) continue;
@@ -166,9 +195,9 @@ const GameMap = {
         const c = q[i], cx = c % W, cy = (c / W) | 0;
         for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) { const nx = cx + dx, ny = cy + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const nk = ny * W + nx; if (!seen[nk] && T[ny][nx].t !== 1 && T[ny][nx].t !== 5 && T[ny][nx].t !== 6) { seen[nk] = 1; q.push(nk); } }
       }
-      best = Math.max(best, q.length);
+      if (q.length >= 150) best += q.length;      // toutes les îles comptent
     }
-    return Math.max(1, Math.min(300, Math.floor(best / (W * H > 60000 ? 60 : 100)) - 1));
+    return Math.max(1, Math.min(400, Math.floor(best / 50) - 1));
   },
   claimable(x, y) { return this.inb(x, y) && this.tiles[y][x].t !== 1; },    // le terrain peut s'étendre sous les arbres et les rochers, pas sur l'eau
   nearWater(x, y) { return [[1,0],[-1,0],[0,1],[0,-1]].some(([dx, dy]) => this.inb(x + dx, y + dy) && this.tiles[y + dy][x + dx].t === 1); },

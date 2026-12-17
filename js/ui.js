@@ -200,12 +200,13 @@ function centerOn(x, y) {
 // Menu : pseudo et réglages gardés d'une partie à l'autre
 const refreshGems = () => { $('gems').textContent = '💎 ' + gemsAvail(); $('wins').textContent = '🏆 ' + Save.get('wins', 0); $('xpchip').textContent = '⭐ ' + xpAvail() + ' XP'; $('who').textContent = '👤 ' + (Save.get('name', '') || 'Invité'); };
 const LDESC = { facile: 'Facile : bots plus tranquilles, mais ils restent un peu agressifs.', normal: 'Normal : bots équilibrés, ils évitent les pays trop forts.', difficile: 'Difficile : IA tactique, bots plus forts. Ils visent le pays le plus faible, s’agrandissent vite et attaquent en supériorité.' };
-const BOTOPTS = [...Array(30).keys()].map(i => i + 1).concat([40, 50, 75, 100, 150, 200, 250, 300]);
-function fillBots(cap) {      // le nombre de bots proposé ne dépasse jamais ce que la carte peut accueillir : ce que tu choisis = ce que tu obtiens
-  const cur = +$('nb').value || 3, opts = BOTOPTS.filter(i => i <= cap), pick = opts.filter(i => i <= cur).pop() || opts[0];
+const BOTOPTS = [...Array(30).keys()].map(i => i + 1).concat([40, 50, 75, 100, 150, 200, 250, 300, 350, 400]);
+const recOf = m => m.id === 'mondegeant' ? null : Math.max(2, Math.round(m.cap * 0.4));      // nombre de bots le plus équilibré pour cette carte (sauf la carte du monde)
+function fillBots(cap, rec) {      // le nombre de bots proposé ne dépasse jamais ce que la carte peut accueillir : ce que tu choisis = ce que tu obtiens
+  const cur = +$('nb').value || 3, opts = BOTOPTS.filter(i => i <= cap), pick = opts.filter(i => i <= (rec || cur)).pop() || opts[0];
   $('nb').replaceChildren(...opts.map(i => new Option(i + (i === 1 ? ' bot' : ' bots'), i))); $('nb').value = pick;
 }
-fillBots(300);
+fillBots(400);
 const sc = Save.get('cfg', null); if (sc) { $('nb').value = sc.bots; $('lvl').value = sc.level; selMap = sc.map || 'continents'; }
 $('lvl').onchange = () => $('ldesc').textContent = LDESC[$('lvl').value]; $('lvl').onchange();
 refreshGems();
@@ -317,8 +318,8 @@ function buildMapCards() {
   MAPS.filter(m => m.cat === selCat).forEach((m, i) => {
     const card = document.createElement('div'), b = document.createElement('b');
     const cv = thumbs[m.id] || (thumbs[m.id] = Object.assign(document.createElement('canvas'), { width: m.w || 360, height: m.h || 220 }));
-    card.className = 'mc' + (m.id === selMap ? ' sel' : ''); b.textContent = m.name + (m.cap !== undefined ? ' · 🤖 max ' + m.cap : ''); card.append(cv, b); box.append(card);
-    card.onclick = () => { selMap = m.id; box.querySelectorAll('.mc').forEach(c => c.classList.remove('sel')); card.classList.add('sel'); fillBots(mapCap(m)); };
+    card.className = 'mc' + (m.id === selMap ? ' sel' : ''); b.textContent = m.name + (m.cap !== undefined ? ' · 🤖 max ' + m.cap + (recOf(m) ? ' · ⚖️ ' + recOf(m) : '') : ''); card.append(cv, b); box.append(card);
+    card.onclick = () => { selMap = m.id; box.querySelectorAll('.mc').forEach(c => c.classList.remove('sel')); card.classList.add('sel'); fillBots(mapCap(m), recOf(m)); };
     if (!cv.dataset.done) setTimeout(() => {
       const g = cv.getContext('2d');
       paintThumb(m, cv, b); cv.dataset.done = '1';
@@ -477,7 +478,7 @@ const mapCap = m => m.cap !== undefined ? m.cap : (m.cap = GameMap.capOfTiles(Ga
 function paintThumb(m, cv, label) {
   const W = m.w || 360, H = m.h || 220, T = GameMap.build(m); cv.width = W; cv.height = H;
   const g = cv.getContext('2d'); T.forEach((row, y) => row.forEach((t, x) => { g.fillStyle = tileColor(t, m.biome); g.fillRect(x, y, 1, 1); }));
-  m.cap = GameMap.capOfTiles(T, W, H); if (label) label.textContent = m.name + ' · 🤖 max ' + m.cap;
+  m.cap = GameMap.capOfTiles(T, W, H); if (label) label.textContent = m.name + ' · 🤖 max ' + m.cap + (recOf(m) ? ' · ⚖️ ' + recOf(m) : '');
   if (m.id === selMap) fillBots(m.cap);
 }
 // ===== ▶ Jeu : la carte change toutes les minutes ; seul ce mode donne XP, 💎 et 🏆 =====

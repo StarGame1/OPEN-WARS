@@ -357,7 +357,8 @@ function draw(ctx, hover) {
   for (const p of G.pops) { ctx.fillStyle = 'rgba(255,255,255,' + Math.min(0.8, p.t * 1.6) + ')'; ctx.fillRect(p.x * T, p.y * T, T, T); }   // petite lueur sur chaque case conquise
   G.blds.forEach(b => { if (b.cat === 'mport' || b.cat === 'fport') drawPier(ctx, b); });      // passerelle en bois sur l'eau, sous les bâtiments et les bateaux
   G.blds.forEach(b => { const sid = skinOf(b); if (sid) drawSkinned(ctx, b, G.players[b.owner].color, sid); else drawBuilding(ctx, b, G.players[b.owner].color); if (sa > 0) { ctx.globalAlpha = sa; ctx.drawImage(bldCap(b), (b.x - 1) * T, (b.y - 1) * T); ctx.globalAlpha = 1; } if (XMAS)  xmasDeco(ctx, b); });
-  G.boats.forEach(b => drawBoat(ctx, b));
+  { const cvk = (typeof canvas !== 'undefined' && canvas.width) ? canvas.getBoundingClientRect().width / canvas.width : 1; BOAT_S = Math.min(4, Math.max(1, 26 / (4 * T * (cvk || 1)))); }      // dézoomé (carte du monde) : les bateaux gardent une taille lisible
+  G.boats.forEach(b => drawBoat(ctx, b)); BOAT_S = 1;
   drawLabels(ctx);
   if (G.selected) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(G.selected.x * T, G.selected.y * T, T, T); }
   [...G.units].sort((a, b) => a.y - b.y).forEach(u => {
@@ -374,6 +375,7 @@ function draw(ctx, hover) {
   }
 }
 
+let BOAT_S = 1;
 function drawBoat(ctx, b) {
   const T = CFG.T, war = b.kind === 'war', L = war ? 4 : b.spec.w, Hh = war ? 1 : b.spec.h, col = G.players[b.owner].color;
   let ox = 0, oy = 0;
@@ -381,7 +383,7 @@ function drawBoat(ctx, b) {
     const vert = b.port._pier.vert, tryS = vert ? [[3, 0], [-3, 0], [2, 0], [-2, 0]] : [[0, 1], [0, -1]];      // passerelle verticale : le bateau (4 de long) se met à côté ; horizontale : une rangée plus bas
     for (const [dx, dy] of tryS) { const cx = Math.round(b.x) + dx, cy = Math.round(b.y) + dy; if (GameMap.inb(cx, cy) && GameMap.tiles[cy][cx].t === 1 && (!vert || (GameMap.tiles[cy][cx + Math.sign(dx)] || {}).t === 1)) { ox = dx; oy = dy; break; } }
   }
-  ctx.save(); ctx.translate((b.x + ox + 0.5) * T, (b.y + oy + 0.5) * T); ctx.scale(b.dir || 1, 1);
+  ctx.save(); ctx.translate((b.x + ox + 0.5) * T, (b.y + oy + 0.5) * T); ctx.scale((b.dir || 1) * BOAT_S, BOAT_S);
   const w = L * T, p = (pts, f) => { ctx.fillStyle = f; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x * T, y * T) : ctx.moveTo(x * T, y * T)); ctx.closePath(); ctx.fill(); };
   const h = L / 2;
   ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(-w / 2, 0.45 * T, w, 0.12 * T);                 // écume

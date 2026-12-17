@@ -13,7 +13,7 @@ const CFG = {
   trainTime: 4, upgradeCost: 100, maxLevel: 5, batchPerLevel: 3
 };
 // 10 couleurs (c = remplissage, d = bordure foncée). Elles sont mélangées à chaque partie : tu changes de couleur à chaque fois.
-const PALETTE = Array.from({ length: 301 }, (_, i) => { const h = (i * 137.508) % 360, l = 40 + (i * 7) % 24, sa = 62 + (i * 13) % 30; return { c: 'hsl(' + h + ',' + sa + '%,' + l + '%)', d: 'hsl(' + h + ',85%,20%)' }; });   // 301 couleurs distinctes (300 bots max)
+const PALETTE = Array.from({ length: 401 }, (_, i) => { const h = (i * 137.508) % 360, l = 40 + (i * 7) % 24, sa = 62 + (i * 13) % 30; return { c: 'hsl(' + h + ',' + sa + '%,' + l + '%)', d: 'hsl(' + h + ',85%,20%)' }; });   // 301 couleurs distinctes (300 bots max)
 // Noms des pays des bots (tirés au hasard à chaque partie)
 const NAMES = ['Valoria', 'Nordheim', 'Kazakar', 'Soléa', 'Drakmor', 'Aurelia', 'Tundria', 'Zephyra', 'Ombria', 'Karthagos',
   'Lumeria', 'Pyrenox', 'Ostrava', 'Velmar', 'Ishtara', 'Brumland', 'Sablia', 'Corvania', 'Eldoria', 'Mythria',
