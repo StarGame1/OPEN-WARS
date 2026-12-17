@@ -42,3 +42,4 @@ js/ui.js          interface, menus, tutoriel
 - Nouvelles textures pixel art, passerelle en bois de 3 cases devant chaque port, galerie de bateaux avec vagues, écran Recherche avec images.
 - Château 4×4, port militaire = fort médiéval 2×2, bateaux de guerre et de pêche en style médiéval (voiliers, caravelle, galion).
 - Nouveaux arbres (feuillage arrondi, tronc ombré) : on peut construire dessus, l'arbre disparaît.
+- Style OpenFront : grosses cases, mer avec profondeur, noms des pays avec nombre de soldats, classement par territoire, interface sombre arrondie.

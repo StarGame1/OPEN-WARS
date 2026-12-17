@@ -129,11 +129,12 @@ newGame(); requestAnimationFrame(loop);
 
 // Zoom (boutons + pincement)
 const wrap = document.querySelector('.wrap');
-let cw = CFG.W * CFG.T * 0.75, pd = 0;
+const PPT = 26;      // taille d'une case à l'écran (en pixels) : grosses cases bien visibles, comme OpenFront
+let cw = CFG.W * PPT, pd = 0;
 function setZoom(f) {      // le zoom garde le même point au centre de l'écran (plus de saut en haut à gauche)
   const w0 = canvas.getBoundingClientRect().width || cw, ar = canvas.height / canvas.width;
   const cx = (wrap.scrollLeft + wrap.clientWidth / 2) / w0, cy = (wrap.scrollTop + wrap.clientHeight / 2) / (w0 * ar);
-  cw = Math.min(6000, Math.max(400, cw * f)); canvas.style.width = cw + 'px';
+  cw = Math.min(CFG.W * 72, Math.max(CFG.W * 7, cw * f)); canvas.style.width = cw + 'px';
   wrap.scrollLeft = cx * cw - wrap.clientWidth / 2; wrap.scrollTop = cy * cw * ar - wrap.clientHeight / 2;
 }
 $('zi').onclick = () => setZoom(1.25); $('zo').onclick = () => setZoom(0.8); setZoom(1);
@@ -248,12 +249,18 @@ function updateRank() {
   const now = performance.now(); if (now - rkT < 500) return; rkT = now;
   $('xp').textContent = xpAvail() + (G.xp ? ' (+' + G.xp + ')' : '');
   const SC = {}; for (const u of G.units) if (u.type === 'soldier') SC[u.owner] = (SC[u.owner] || 0) + 1;
-  const rk = G.players.filter(q => q.alive).map(q => ({ q, s: SC[q.id] || 0 })).sort((a, b) => (b.q.gold + b.s * 25) - (a.q.gold + a.s * 25));
+  if (G.landGen !== G.gen) { G.landGen = G.gen; let n = 0; for (let y = 0; y < CFG.H; y++) for (let x = 0; x < CFG.W; x++) if (GameMap.tiles[y][x].t !== 1) n++; G.landN = n || 1; }
+  const TC = new Int32Array(G.players.length); for (let k = 0; k < G.terr.length; k++) { const o = G.terr[k]; if (o >= 0) TC[o]++; }
+  const rk = G.players.filter(q => q.alive).map(q => ({ q, s: SC[q.id] || 0, t: TC[q.id] / G.landN * 100 })).sort((a, b) => b.t - a.t || b.s - a.s);      // classement par territoire, comme OpenFront
   const me = rk.findIndex(r => r.q.id === 0), rows = rk.slice(0, 5).map((r, i) => [i + 1, r]);
   if (me >= 5) rows.push([me + 1, rk[me]]);
-  $('rank').replaceChildren(...rows.map(([n, r]) => {
-    const d = document.createElement('div'); d.textContent = '#' + n + ' ' + r.q.name + ' 💰' + Math.floor(r.q.gold) + ' 🪖' + r.s;
-    d.style.borderLeft = '4px solid ' + r.q.color; d.style.paddingLeft = '4px'; if (r.q.id === 0) d.style.color = '#ffd34d'; return d;
+  const head = document.createElement('div'); head.className = 'rk h'; head.innerHTML = '<span>#</span><span>Pays</span><span>Terre</span><span>🪖</span><span>💰</span>';
+  $('rank').replaceChildren(head, ...rows.map(([n, r]) => {
+    const d = document.createElement('div'); d.className = 'rk' + (r.q.id === 0 ? ' me' : '');
+    const f = (v, t) => { const s = document.createElement('span'); s.textContent = v; if (t) s.title = t; return s; };
+    const nm = f(r.q.name); nm.style.borderLeft = '4px solid ' + r.q.color; nm.style.paddingLeft = '5px';
+    d.append(f(n), nm, f((r.t < 10 ? r.t.toFixed(1) : Math.round(r.t)) + '%'), f(r.s), f(Math.floor(r.q.gold) >= 10000 ? (r.q.gold / 1000).toFixed(0) + 'k' : Math.floor(r.q.gold)));
+    return d;
   }));
 }
 
@@ -332,7 +339,7 @@ $('hammer').onclick = () => { if (G.over) return; if (G.tool && sheetMode !== 'b
 $('pnj').onclick = () => { if (!G.over) openSheet('pnj'); };
 function sizeCanvas() {       // chaque carte a sa taille
   const w = CFG.W * CFG.T, h = CFG.H * CFG.T;
-  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; cw = w * 0.75; canvas.style.width = cw + 'px'; }
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; cw = CFG.W * PPT; canvas.style.width = cw + 'px'; }
 }
 
 // ===== 🧪 Recherche : dépense ton XP pour débloquer les niveaux supérieurs =====

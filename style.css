@@ -162,3 +162,24 @@ body.noel #home .logo svg{filter:drop-shadow(0 0 12px #ffd34d)}
 
 #bsheet .bbox{box-sizing:border-box}.brow{box-sizing:border-box;min-width:0}.brow>div{min-width:0}.brow .bicon canvas,.rrow .ricon canvas{border:0!important;box-shadow:none!important;outline:0!important}
 .brow>div:not(.bicon){white-space:normal!important;overflow-wrap:anywhere;word-break:normal;min-width:0;max-width:100%}.brow em,.brow small{white-space:normal!important;display:block}
+
+/* ===== 🎖️ interface façon OpenFront : panneaux sombres arrondis, classement par territoire ===== */
+body{background:#0f141c}
+header{background:linear-gradient(#1a2230,#141a25);border-bottom:1px solid #2a3446}
+h1{color:#cfe3ff}.stats{background:#0d1219;border:1px solid #2a3446;border-radius:999px;padding:3px 12px}
+button{background:#1f2937;border:1px solid #3b4a63;border-radius:10px;color:#e8eef8}button:hover{background:#2a3a52}
+button.on{background:#1d4ed8;border-color:#7aa7ff}
+header button{border-radius:999px}
+.bar{background:#121823!important;border-top:1px solid #2a3446!important}
+.bar button{border-radius:12px;font-weight:600;background:#1f2937;box-shadow:0 2px 0 #0b0f16}.bar button#hammer{background:#1d4ed8;border-color:#7aa7ff}.bar button#cas{background:#7c3aed;border-color:#c4a8ff}.bar button#war{background:#b91c1c;border-color:#ff9a9a}.bar button#del.on{background:#b91c1c}
+.stage{background:#0b2a55}
+#rank{background:rgba(10,16,26,.78);border:1px solid #2a3446;border-radius:10px;padding:5px 6px;font-size:11px;max-width:none;width:min(230px,58vw);backdrop-filter:blur(2px)}
+#rank .rk{display:grid;grid-template-columns:18px 1fr 44px 28px 34px;gap:3px;align-items:center;padding:1px 0;white-space:nowrap}
+#rank .rk span:nth-child(n+3){text-align:right}#rank .rk span:nth-child(2){overflow:hidden;text-overflow:ellipsis}
+#rank .rk.h{color:#8ea2c4;border-bottom:1px solid #2a3446;margin-bottom:2px;font-size:10px}#rank .rk.me{color:#ffd34d;font-weight:700}
+#sendbar{top:auto!important;bottom:8px;background:rgba(10,16,26,.82)!important;border:1px solid #2a3446;border-radius:999px;padding:4px 12px!important;font-size:13px!important;opacity:1!important}
+#sendbar input{width:130px;accent-color:#ef4444}
+.help{color:#7f93b3;font-size:11px}
+#panel{background:#121823;border:1px solid #2a3446;border-radius:12px}
+#rank,#sendbar{z-index:6}
+#rank{width:min(190px,50vw)!important;font-size:10px!important}#rank .rk{grid-template-columns:14px 1fr 38px 22px 30px}

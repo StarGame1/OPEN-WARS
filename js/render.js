@@ -23,15 +23,25 @@ function drawTree(g, x, y, T, snow) {      // arbre de 2 cases : feuillage arron
   P(5, 5, 3, 2, pal[0]); P(4, 7, 2, 1, pal[0]); P(8, 4, 2, 1, pal[0]);                                   // reflets
   if (r > .55) { P(11, 8, 2, 2, '#e8483a'); P(11, 8, 1, 1, '#ff9a8a'); }                                // quelques pommes
 }
+let depthA = null;
+function calcDepth() {      // profondeur de l'eau (distance à la côte) : mer claire près du rivage, plus foncée au large, comme OpenFront
+  const { W, H } = CFG, d = new Uint8Array(W * H).fill(255), q = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (GameMap.tiles[y][x].t !== 1) { d[y * W + x] = 0; q.push(y * W + x); }
+  for (let i = 0; i < q.length; i++) { const k = q[i], x = k % W, y = (k / W) | 0; if (d[k] >= 9) continue; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const nk = ny * W + nx; if (d[nk] === 255) { d[nk] = d[k] + 1; q.push(nk); } } }
+  depthA = d;
+}
+const WCOL = ['#7cc4f0', '#5eaee8', '#4a9ae0', '#3c88d4', '#3077c4', '#2767b4', '#2058a2', '#1b4d94', '#184486', '#163f7c'];
 function drawTile(g, x, y) {
-  const T = CFG.T, tl = GameMap.tiles[y][x];
-  g.fillStyle = tileColor(tl, GameMap.def.biome); g.fillRect(x * T, y * T, T, T);
-  g.fillStyle = 'rgba(0,0,0,.1)'; g.fillRect(x * T, y * T, T, 1); g.fillRect(x * T, y * T, 1, T);
+  const T = CFG.T, tl = GameMap.tiles[y][x], h = tHash(x + 7, y + 3);
+  if (tl.t === 1) { const d = depthA ? Math.min(9, depthA[y * CFG.W + x]) : 5; g.fillStyle = WCOL[d]; }
+  else g.fillStyle = tileColor(tl, GameMap.def.biome);
+  g.fillRect(x * T, y * T, T, T);
+  g.fillStyle = h < .5 ? 'rgba(255,255,255,' + (0.035 * (1 - h * 2)) + ')' : 'rgba(0,0,0,' + (0.045 * (h * 2 - 1)) + ')'; g.fillRect(x * T, y * T, T, T);      // légère variation de teinte par case, sans quadrillage
   if (tl.t === 6) drawTree(g, x, y, T, GameMap.def.biome === 'snow');
 }
 function buildGround() {
   const { W, H, T } = CFG; groundC = groundC || mkCanvas(); groundC.width = W * T; groundC.height = H * T;
-  const g = groundC.getContext('2d');
+  const g = groundC.getContext('2d'); calcDepth();
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) drawTile(g, x, y);
 }
 function refreshTile(x, y) {      // un arbre vient d'être coupé : on redessine seulement les cases touchées (pas toute la carte)
@@ -44,7 +54,7 @@ function refreshTile(x, y) {      // un arbre vient d'être coupé : on redessin
 function buildTerr() {
   const { W, H, T } = CFG, own = G.terr; terrC = terrC || mkCanvas(); terrC.width = W * T; terrC.height = H * T;   // on réutilise la même image
   const g = terrC.getContext('2d'), bw = Math.max(2, Math.round(T / 5)); let last = -2; G.b0 = [];
-  g.globalAlpha = 0.22;
+  g.globalAlpha = 0.42;
   for (let k = 0; k < W * H; k++) { const o = own[k]; if (o < 0) continue; if (o !== last) { g.fillStyle = G.players[o].color; last = o; } g.fillRect((k % W) * T, ((k / W) | 0) * T, T, T); }
   g.globalAlpha = 1; last = -2;
   for (let k = 0; k < W * H; k++) {          // bordure foncée de chaque pays
@@ -56,16 +66,9 @@ function buildTerr() {
     if (o !== last) { g.fillStyle = G.players[o].dark; last = o; }
     if (L) g.fillRect(X, Y, bw, T); if (R) g.fillRect(X + T - bw, Y, bw, T); if (U) g.fillRect(X, Y, T, bw); if (D) g.fillRect(X, Y + T - bw, T, bw);
   }
-  const S = G.players.map(() => ({ x: 0, y: 0, n: 0 }));      // noms des pays, un peu transparents
-  for (let k = 0; k < W * H; k++) if (own[k] >= 0) { const s = S[own[k]]; s.x += k % W; s.y += (k / W) | 0; s.n++; }
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.globalAlpha = 0.6;
-  S.forEach((s, i) => {
-    if (s.n < 8) return;
-    const px = Math.max(8, Math.min(44, Math.sqrt(s.n) * T * 0.42)), cx = (s.x / s.n + 0.5) * T, cy = (s.y / s.n + 0.5) * T;
-    g.font = 'bold ' + px + 'px system-ui, sans-serif'; g.lineWidth = px / 5;
-    g.strokeStyle = G.players[i].dark; g.strokeText(G.players[i].name, cx, cy);
-    g.fillStyle = '#fff'; g.fillText(G.players[i].name, cx, cy);
-  });
+  const S = G.players.map(() => ({ x: 0, y: 0, n: 0, top: 1e9 }));      // centre de chaque pays, pour écrire son nom dessus (dessiné à chaque image avec le nombre de soldats)
+  for (let k = 0; k < W * H; k++) if (own[k] >= 0) { const s = S[own[k]]; s.x += k % W; s.y += (k / W) | 0; s.n++; if (((k / W) | 0) < s.top) s.top = (k / W) | 0; }
+  G.lab = S.map((s, i) => s.n < 8 ? null : { cx: (s.x / s.n + 0.5) * T, cy: s.n < 500 ? (s.top - 1.6) * T : (s.y / s.n + 0.5) * T, px: Math.max(7, Math.min(26, Math.sqrt(s.n) * T * 0.2)), up: s.n < 500 });      // petits pays : le nom est au-dessus (il ne cache pas le château)
   g.globalAlpha = 1;
 }
 
@@ -181,6 +184,7 @@ function draw(ctx, hover) {
   G.blds.forEach(b => { if (b.cat === 'mport' || b.cat === 'fport') drawPier(ctx, b); });      // passerelle en bois sur l'eau, sous les bâtiments et les bateaux
   G.blds.forEach(b => drawBuilding(ctx, b, G.players[b.owner].color));
   G.boats.forEach(b => drawBoat(ctx, b));
+  drawLabels(ctx);
   if (G.selected) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(G.selected.x * T, G.selected.y * T, T, T); }
   [...G.units].sort((a, b) => a.y - b.y).forEach(u => {
     drawUnit(ctx, u, G.players[u.owner].color);
@@ -297,4 +301,18 @@ function drawFishShip(ctx, T, col, lv, L, fishing) {      // bateaux de pêche m
   else if (lv === 1) { mast(0, -10); sq(0, -9, 6, 4); P(-5, -3, 5, 2, '#7a8a5a'); P(-4, -3, 1, 1, OL); P(-1, -3, 1, 1, OL); P(-h + 6, -2, 3, 2, OL); P(-h + 7, -1, 1, 1, '#c9a227'); P(1, -12, 1, 2, OL); P(2, -12, 3, 2, col); }
   else { mast(-4, -9); mast(4, -12); sq(-4, -8, 5, 3); sq(4, -11, 7, 4); P(2, -16, 5, 2, OL); P(3, -15, 3, 1, '#7a5230'); P(4, -19, 1, 3, OL); P(5, -19, 4, 2, col); P(-9, -3, 6, 2, '#7a8a5a'); for (let k = -9; k < -3; k += 2) P(k, -3, 1, 1, OL); fish(-h + 8, -3); P(h - 5, -4, 1, 4, OL); }
   if (fishing) { P(-3, 4, 1, 3, 'rgba(120,80,40,.9)'); P(-3, 7, 8, 1, 'rgba(255,255,255,.55)'); P(-1, 6, 5, 1, 'rgba(255,255,255,.35)'); fish(0, 8); fish(3, 9); }      // filet dans l'eau avec des poissons
+}
+
+let tcT = 0, tcA = [];
+function drawLabels(ctx) {      // nom du pays + nombre de soldats, façon OpenFront
+  if (!G.lab) return;
+  if (G.time - tcT > 0.4 || tcT > G.time) { tcT = G.time; tcA = G.players.map(() => 0); for (const u of G.units) if (u.type === 'soldier') tcA[u.owner]++; }
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.globalAlpha = 0.85;
+  G.lab.forEach((l, i) => {
+    if (!l || !G.players[i] || !G.players[i].alive) return;
+    const p = G.players[i], px = l.px;
+    ctx.font = 'bold ' + px + 'px system-ui, sans-serif'; ctx.lineWidth = px / 4.5; ctx.strokeStyle = p.dark; ctx.strokeText(p.name, l.cx, l.cy - px * 0.55); ctx.fillStyle = '#fff'; ctx.fillText(p.name, l.cx, l.cy - px * 0.55);
+    const f2 = px * 0.82; ctx.font = 'bold ' + f2 + 'px system-ui, sans-serif'; ctx.lineWidth = f2 / 4.5; const t = '⚔ ' + (tcA[i] || 0); ctx.strokeText(t, l.cx, l.cy + px * 0.5); ctx.fillStyle = '#ffe9a0'; ctx.fillText(t, l.cx, l.cy + px * 0.5);
+  });
+  ctx.restore();
 }
