@@ -10,10 +10,8 @@
 <body>
 <header>
   <h1>⚔️ My Army</h1>
-  <div class="stats">💰 <b id="gold">0</b><small id="inc"></small> &nbsp; 👷 <b id="pop">0</b> &nbsp; 🪖 <b id="army">0</b> &nbsp; ⭐ <b id="xp">0</b></div>
-  <button id="zo">−</button><button id="zi">＋</button>
-  <button id="mute">🔊</button>
-  <button id="menu">🏳️ Abandonner</button>
+  <div class="stats"><span class="st" title="Or">💰 <b id="gold">0</b><small id="inc"></small></span><span class="st" title="Villageois">👷 <b id="pop">0</b></span><span class="st" title="Soldats">🪖 <b id="army">0</b></span><span class="st" title="XP">⭐ <b id="xp">0</b></span></div>
+  <div class="hbtns"><button id="zo" title="Dézoomer">−</button><button id="zi" title="Zoomer">＋</button><button id="mute" title="Son">🔊</button><button id="menu">🏳️ Abandonner</button></div>
 </header>
 <div class="bar">
   <button id="hammer">🔨 Construire</button>
@@ -86,7 +84,9 @@
   <button id="asave" class="big g">Enregistrer</button>
 </div>
 
-<div id="tdlg"><span id="dav">🧑‍✈️</span><span id="dtx"></span><button id="dnext">Suivant ▶</button><button id="dskip" title="Passer le tutoriel">✕</button></div>
+<div id="tdlg"><div id="dtop"><span id="dstep"></span><div id="dbar"><i></i></div><button id="dskip" title="Passer le tutoriel">Passer ✕</button></div>
+<div id="dmain"><span id="dav">🎯</span><div id="dbody"><b id="dtt"></b><div id="dtx"></div></div></div>
+<div id="dto"></div><button id="dnext">Suivant ▶</button></div>
 
 <div id="research">
   <h2>🧪 Recherche</h2><div id="rxp" class="chip">⭐ 0 XP</div>

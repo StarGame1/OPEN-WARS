@@ -186,3 +186,38 @@ header button{border-radius:999px}
 
 #gsnow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4;display:none}
 #gsnow i{position:absolute;top:-30px;color:#fff;opacity:.9;font-style:normal;animation:fall linear infinite;text-shadow:0 0 3px #4a7ab0}
+
+/* ===== 🔵 bandeau du haut bleu foncé + VRAIS boutons 3D ===== */
+header{background:linear-gradient(#12327a,#0a1f52)!important;border-bottom:3px solid #050f2c!important;box-shadow:0 3px 10px #0008;gap:6px;flex-wrap:wrap}
+h1{color:#fff!important;text-shadow:0 2px 0 #050f2c}
+.stats{display:flex;gap:6px;background:none!important;border:0!important;padding:0!important}
+.stats .st{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(#061638,#0a1f52);border:2px solid #2f5bc4;border-radius:10px;padding:2px 9px;font-size:15px;box-shadow:inset 0 2px 4px #0008}
+.stats .st b{color:#ffe27a}.stats small{color:#7dffa0;font-size:11px}
+.hbtns{display:flex;gap:6px;align-items:center}
+header button,.bar button,#tdlg button{border-radius:12px!important;font-weight:800;color:#fff;text-shadow:0 1px 0 #0007;border:2px solid #050f2c!important;border-bottom-width:5px!important;background:linear-gradient(#5b95ff,#2a5fe0)!important;box-shadow:inset 0 2px 0 #ffffff66,0 2px 6px #0007!important;transition:transform .05s}
+header button:active,.bar button:active,#tdlg button:active{transform:translateY(3px);border-bottom-width:2px!important;box-shadow:inset 0 2px 0 #ffffff44!important}
+header button:hover,.bar button:hover{filter:brightness(1.1)}
+header #zo,header #zi,header #mute{min-width:42px;height:38px;font-size:20px;padding:0 8px;background:linear-gradient(#6fa0ff,#2f63e6)!important}
+header #mute{background:linear-gradient(#5fd68a,#1f9d55)!important}
+header #menu{background:linear-gradient(#ff7a7a,#d42a2a)!important;height:38px}
+.bar{background:linear-gradient(#0f2a66,#0a1f52)!important;border-top:3px solid #050f2c!important}
+.bar button#hammer{background:linear-gradient(#5b95ff,#2a5fe0)!important}
+.bar button#pnj{background:linear-gradient(#5fd68a,#1f9d55)!important}
+.bar button#del{background:linear-gradient(#9aa6bd,#5b667f)!important}.bar button#del.on{background:linear-gradient(#ff7a7a,#d42a2a)!important}
+.bar button#cas{background:linear-gradient(#b48aff,#7a3df0)!important}
+.bar button#war{background:linear-gradient(#ff7a7a,#d42a2a)!important}
+.bar button.on{outline:3px solid #ffe27a}
+.bar button.hl,header button.hl,.tab.hl,.it.hl{outline:3px solid #ffe27a;animation:pulse 1s infinite}
+/* ===== 🎓 tutoriel plus clair ===== */
+#tdlg{display:none;flex-direction:column;align-items:stretch!important;gap:8px!important;background:linear-gradient(#10264f,#0a1a3c)!important;border:3px solid #ffd34d!important;font-size:15px;top:calc(56px + env(safe-area-inset-top,0px))!important;padding:10px 12px!important}
+#tdlg[style*="block"],#tdlg[style*="flex"]{display:flex!important}
+#dtop{display:flex;align-items:center;gap:8px;font-size:12px;color:#ffd34d;font-weight:800}
+#dbar{flex:1;height:8px;border-radius:6px;background:#050f2c;overflow:hidden}#dbar i{display:block;height:100%;background:linear-gradient(90deg,#5fd68a,#ffe27a);border-radius:6px;transition:width .3s}
+#dskip{padding:3px 9px!important;font-size:12px!important;background:linear-gradient(#9aa6bd,#5b667f)!important}
+#dmain{display:flex;gap:10px;align-items:flex-start}#dav{font-size:38px;line-height:1}
+#dtt{font-size:18px;color:#fff;display:block;margin-bottom:3px}#dtx{white-space:pre-line;line-height:1.4;color:#dbe6ff;font-size:15px}
+#dto{background:#ffd34d22;border:2px dashed #ffd34d;border-radius:10px;padding:8px 10px;color:#fff;font-weight:700;line-height:1.4}#dto.fait{background:#1f9d5533;border-color:#5fd68a;border-style:solid;color:#b8ffd0}
+#dnext{align-self:flex-end;font-size:16px!important;padding:8px 18px!important;background:linear-gradient(#5fd68a,#1f9d55)!important}#dnext:disabled{filter:grayscale(.8);opacity:.45}
+#tdlg{z-index:9!important;padding:8px 10px!important;gap:6px!important;top:auto}
+#dav{font-size:28px!important}#dtt{font-size:16px!important}#dtx{font-size:13px!important}#dto{font-size:13px;padding:6px 9px}
+#dnext{font-size:14px!important;padding:6px 14px!important}

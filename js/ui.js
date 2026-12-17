@@ -275,21 +275,21 @@ function startTutorial() {
   CFG.bots = 1; CFG.level = 'facile'; CFG.map = 'tuto'; CFG.free = false;
   start(); G.tuto = true; G.players[0].gold = 150; playing = true;
   TS = [
-    { t: 'Bienvenue à My Army ! Je vais t’apprendre à jouer.' },
-    { t: 'Le but du jeu : agrandir ta base et détruire toutes les bases adverses pour gagner la partie.' },
-    { t: 'Récompenses : quand tu détruis une base, tu gagnes 1 💎. Quand tu gagnes une partie, tu gagnes 6 💎.' },
-    { t: 'Voici ton territoire : la zone colorée avec un bord foncé. Tu ne peux construire que dedans. Touche 🔨 Construire, choisis 🌾 Fermes, puis « Ferme du pauvre » (30 or) et touche une case libre.', hl: '#hammer', gold: 150, ok: () => nCat(0, 'farm') >= 1 },
-    { t: 'Bien ! Une ferme rapporte de l’or toutes les 6 secondes. Maintenant 🔨 → 🏭 Usines → « Usine du pauvre » (100 or) : elle rapporte beaucoup plus. Au début : 3 fermes et 1 usine maximum.', hl: '#hammer', gold: 250, ok: () => nCat(0, 'fact') >= 1 },
-    { t: 'Les villageois ont besoin de maisons. 🔨 → 🏠 Maisons → « Maison du pauvre » (30 or) : elle offre 1 villageois gratuit et 1 place. Les maisons plus chères ont plus de places et sont plus belles !', hl: '#hammer', gold: 100, ok: () => nCat(0, 'house') >= 1 },
-    { t: 'Les murs ralentissent l’ennemi : il doit les détruire pour passer. 🔨 → 🧱 Murs → « Mur en bois mal fait » (30 or), puis touche une case.', hl: '#hammer', gold: 100, ok: () => nCat(0, 'wall') >= 1 },
-    { t: 'Pour avoir des soldats, construis un centre de formation : 🔨 → 🛖 Formation → « Centre de formation Noob » (100 or). Chaque centre débloque un type de soldat et ne se construit qu’une seule fois.', hl: '#hammer', gold: 250, ok: () => hasCenter(0, 0) },
-    { t: 'Les PNJ : touche 👥 PNJ → Villageois → « Villageois » (10 or). Il rapporte de l’or toutes les 4 secondes. Le nombre de villageois est limité par tes maisons.', hl: '#pnj', gold: 100, ok: () => count(0, 'civilian') >= 2 },
-    { t: 'Les soldats : 👥 PNJ → Soldats → « Noob » (10 or). Dégâts : Noob 1, Apprenti 2, Soldat 3, Pro 4, Général 5 (un seul à la fois, mais s’il meurt tu peux en recruter un autre). Il faut le centre de formation de chaque type.', hl: '#pnj', gold: 100, ok: () => count(0, 'soldier') >= 2 },
-    { t: 'Deux villageois spéciaux : le Fermier (50 or) entretient tes fermes (+10% d’or), le Médecin (200 or) soigne tes soldats blessés.' },
-    { t: 'Ton château a des niveaux. Touche ⬆️ Château : plus de fermes et d’usines possibles, et plus de soldats (5 / 15 / 30 / 60 / 200 soldats selon le niveau, 5 niveaux en tout).', hl: '#cas', gold: 250, ok: () => G.players[0].castle >= 2 },
-    { t: 'Pour agrandir ton territoire : appuie 2 fois sur une case libre à côté de ton territoire. Un bouton ⚔️ rouge apparaît : touche-le (+10×10 cases pour 20 or). Sur un pays voisin, il attaque sa frontière.', gold: 60, ok: () => ownCount() > stepBase },
-    { t: 'Pour attaquer : appuie 1 fois sur la carte pour envoyer ton armée à cet endroit. Le curseur en haut règle le pourcentage envoyé. Essaie !', ok: () => G.sent > 0 },
-    { t: 'Tutoriel terminé ! Tu vas revenir au menu. Agrandis-toi, forme une armée et détruis les bases pour gagner des 💎. Bonne chance !' }
+    { e: '👋', h: 'Bienvenue !', t: 'Dans My Army, tu construis un village, tu fais une armée et tu prends les pays des autres. Ce tutoriel dure 2 minutes.' },
+    { e: '🏆', h: 'Le but du jeu', t: 'Détruis toutes les bases ennemies pour gagner.\n💎 1 base détruite = 1 diamant · 🏆 partie gagnée = 6 diamants.' },
+    { e: '🗺️', h: 'Ton territoire', t: 'Ta zone est colorée avec un bord foncé. Tu peux construire seulement à l’intérieur.\nTu peux bouger la carte avec ton doigt et zoomer avec ＋ et −.' },
+    { e: '🌾', h: 'Étape 1 : une ferme', t: 'Une ferme te donne de l’or toute seule, toutes les 6 secondes. L’or sert à tout acheter.', do: '👉 Touche 🔨 Construire → 🌾 Fermes → « Ferme du pauvre », puis touche une case de ton territoire.', hl: '#hammer', tab: '🌾 Fermes', item: 'Ferme du pauvre', gold: 150, ok: () => nCat(0, 'farm') >= 1 },
+    { e: '🏭', h: 'Étape 2 : une usine', t: 'Une usine rapporte beaucoup plus d’or qu’une ferme. Au début tu peux avoir 3 fermes et 1 usine.', do: '👉 Touche 🔨 Construire → 🏭 Usines → « Usine du pauvre », puis touche une case.', hl: '#hammer', tab: '🏭 Usines', item: 'Usine du pauvre', gold: 250, ok: () => nCat(0, 'fact') >= 1 },
+    { e: '🏠', h: 'Étape 3 : une maison', t: 'Les villageois habitent dans des maisons. Plus la maison est chère, plus elle a de places (et plus elle est belle !).', do: '👉 Touche 🔨 Construire → 🏠 Maisons → « Maison du pauvre », puis touche une case.', hl: '#hammer', tab: '🏠 Maisons', item: 'Maison du pauvre', gold: 100, ok: () => nCat(0, 'house') >= 1 },
+    { e: '🧱', h: 'Étape 4 : un mur', t: 'Un mur ralentit l’ennemi : il doit le casser pour passer.', do: '👉 Touche 🔨 Construire → 🧱 Murs → « Mur en bois mal fait », puis touche une case.', hl: '#hammer', tab: '🧱 Murs', item: 'Mur en bois', gold: 100, ok: () => nCat(0, 'wall') >= 1 },
+    { e: '🛖', h: 'Étape 5 : former des soldats', t: 'Pour avoir des soldats, il faut un centre de formation. Chaque centre débloque un type de soldat et ne se construit qu’une fois.', do: '👉 Touche 🔨 Construire → 🛖 Formation → « Centre de formation Noob », puis touche une case.', hl: '#hammer', tab: '🛖 Formation', item: 'Centre de formation Noob', gold: 250, ok: () => hasCenter(0, 0) },
+    { e: '👷', h: 'Étape 6 : un villageois', t: 'Un villageois rapporte de l’or toutes les 4 secondes. Tu en as autant que tes maisons le permettent.', do: '👉 Touche 👥 PNJ → 👷 Villageois → « Villageois ».', hl: '#pnj', tab: '👷 Villageois', item: 'Villageois', gold: 100, ok: () => count(0, 'civilian') >= 2 },
+    { e: '🪖', h: 'Étape 7 : un soldat', t: 'Les soldats se battent pour toi. Dégâts : Noob 1 · Apprenti 2 · Soldat 3 · Pro 4 · Général 5.', do: '👉 Touche 👥 PNJ → 🪖 Soldats → « Noob ».', hl: '#pnj', tab: '🪖 Soldats', item: 'Noob', gold: 100, ok: () => count(0, 'soldier') >= 2 },
+    { e: '🧑‍🌾', h: 'Deux villageois spéciaux', t: 'Le Fermier (50 or) rend tes fermes plus riches (+10 %).\nLe Médecin (200 or) soigne tes soldats blessés.' },
+    { e: '🏰', h: 'Étape 8 : le château', t: 'Ton château a 5 niveaux. Plus il monte, plus tu peux avoir de soldats (5 · 15 · 30 · 60 · 200) et de bâtiments.', do: '👉 Touche le bouton violet ⬆️ Château en bas.', hl: '#cas', gold: 250, ok: () => G.players[0].castle >= 2 },
+    { e: '➕', h: 'Étape 9 : agrandir ton territoire', t: 'Tu peux prendre de la place sur la carte : +10×10 cases pour 20 or.', do: '👉 Appuie 2 fois sur une case libre juste à côté de ton territoire, puis touche le bouton rouge ⚔️.', gold: 60, ok: () => ownCount() > stepBase },
+    { e: '⚔️', h: 'Étape 10 : attaquer', t: 'Le curseur en bas règle le pourcentage de ton armée envoyée.', do: '👉 Appuie 1 fois sur la carte : ton armée y va.', ok: () => G.sent > 0 },
+    { e: '🎉', h: 'Bravo, c’est fini !', t: 'Tu vas revenir au menu (+100 XP la 1re fois).\nAgrandis-toi, forme une armée et détruis les bases pour gagner des 💎. Bonne chance !' }
   ];
   si = 0; showStep();
 }
@@ -299,13 +299,20 @@ function showStep() {
   if (s.hl) document.querySelectorAll(s.hl).forEach(e => e.classList.add('hl'));
   if (s.gold) G.players[0].gold = Math.max(G.players[0].gold, s.gold);
   stepBase = ownCount();
-  $('dtx').textContent = s.t; $('dnext').disabled = !!s.ok; $('dnext').textContent = si === TS.length - 1 ? 'Terminer ✔' : 'Suivant ▶';
-  show('tdlg');
+  $('dav').textContent = s.e || '🎯'; $('dtt').textContent = s.h || ''; $('dtx').textContent = s.t;
+  $('dstep').textContent = 'Étape ' + (si + 1) + ' / ' + TS.length; $('dbar').firstChild.style.width = Math.round((si + 1) / TS.length * 100) + '%';
+  $('dto').textContent = s.do || ''; $('dto').style.display = s.do ? 'block' : 'none'; $('dto').classList.remove('fait');
+  $('dnext').disabled = !!s.ok; $('dnext').textContent = si === TS.length - 1 ? 'Terminer ✔' : 'Suivant ▶';
+  show('tdlg'); $('tdlg').style.top = (document.querySelector('header').getBoundingClientRect().bottom + 6) + 'px';
 }
 function tutoTick() {
   if (!G.tuto) return;
   const s = TS[si];
-  if (s.ok && !s.done && s.ok()) { s.done = true; $('dnext').disabled = false; toast('✅ Bien joué !'); }
+  if (s.ok && !s.done && s.ok()) { s.done = true; $('dnext').disabled = false; $('dto').textContent = '✅ Bien joué ! Touche « Suivant ».'; $('dto').classList.add('fait'); document.querySelectorAll('.hl').forEach(e => e.classList.remove('hl')); toast('✅ Bien joué !'); }
+  if (s.ok && !s.done && (s.tab || s.item) && $('sheet').style.display !== 'none') {      // dans le menu 🔨 / 👥 : on fait briller le bon onglet et le bon bouton
+    $('sheet').querySelectorAll('.tab').forEach(t => t.classList.toggle('hl', !!s.tab && t.textContent === s.tab));
+    $('sheet').querySelectorAll('.it').forEach(b => b.classList.toggle('hl', !!s.item && b.firstChild && b.firstChild.textContent.startsWith(s.item) && !b.classList.contains('lock')));
+  }
 }
 function endTutorial() { if (!Save.get('tuto', false)) Save.set('xp', Save.get('xp', 0) + 100); Save.set('tuto', true); goHome(); }     // fin du tuto : +100 XP la 1re fois, retour au menu
 $('dnext').onclick = () => { if (si < TS.length - 1) { si++; showStep(); } else endTutorial(); };
@@ -422,8 +429,5 @@ $('del').onclick = () => {
 // ===== 🎄 Noël : le menu est décoré du 1er au 31 décembre, puis la décoration disparaît toute seule (et revient chaque année) =====
 if (new Date().getMonth() === 11) {
   document.body.classList.add('noel');
-  const snow = document.createElement('div'); snow.id = 'snow';
-  for (let i = 0; i < 36; i++) { const f = document.createElement('i'); f.textContent = i % 5 ? '❄' : '❅'; f.style.left = Math.random() * 100 + '%'; f.style.fontSize = 10 + Math.random() * 16 + 'px'; f.style.animationDuration = 6 + Math.random() * 9 + 's'; f.style.animationDelay = -Math.random() * 12 + 's'; snow.append(f); }
-  $('home').prepend(snow);
 }
 

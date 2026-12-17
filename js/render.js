@@ -26,6 +26,8 @@ function drawTree(g, x, y, T, snow) {      // SAPIN DE NOËL de 2 cases : branch
 const SNOW = { every: 600, fall: 180, melt: 300, layer: null, q: -1, caps: {}, hh: null, flakes: null, on: false, lastGen: -1 };
 function snowK() {      // 0 = pas de neige, 1 = tout est blanc
   if (!G || G.time === undefined) return 0;
+  if (SNOW.lastT !== undefined && G.time < SNOW.lastT - 1) G.snowStart = undefined;      // nouvelle partie : on repart de zéro
+  SNOW.lastT = G.time;
   if (G.snowStart === undefined) { G.snowStart = -1e9; G.snowNext = SNOW.every; }
   if (G.time >= G.snowNext) { G.snowStart = G.snowNext; G.snowNext += SNOW.every; }
   const e = G.time - G.snowStart;
@@ -33,10 +35,11 @@ function snowK() {      // 0 = pas de neige, 1 = tout est blanc
 }
 function snowing() { return G && G.snowStart !== undefined && G.time - G.snowStart >= 0 && G.time - G.snowStart < SNOW.fall; }
 function snowNow() { G.snowStart = G.time; }      // (outil créatif) lance la neige tout de suite
-function capSprite(key, w, h, paint) {      // petit calque blanc posé sur les bords du HAUT de ce qui est dessiné (toits, tours, branches)
+function capSprite(key, w, h, paint, raw) {      // petit calque blanc posé sur les bords du HAUT de ce qui est dessiné (toits, tours, branches)
   if (SNOW.caps[key]) return SNOW.caps[key];
   const T = CFG.T, c = mkCanvas(), W = (w + 2) * T, H = (h + 2) * T; c.width = W; c.height = H;
   const g = c.getContext('2d'); g.imageSmoothingEnabled = false; paint(g); const im = g.getImageData(0, 0, W, H), d = im.data, o = g.createImageData(W, H), od = o.data, dep = Math.max(2, Math.round(T * 0.22));
+  if (raw) return SNOW.caps[key] = c;
   for (let x = 0; x < W; x++) { let rem = 0; for (let y = 0; y < H; y++) { const i = (y * W + x) * 4; if (d[i + 3] > 200) { if (y === 0 || d[i - W * 4 + 3] <= 200) rem = dep; if (rem > 0) { od[i] = rem === 1 ? 214 : 255; od[i + 1] = rem === 1 ? 230 : 255; od[i + 2] = 255; od[i + 3] = 255; rem--; } } else rem = 0; } }
   g.clearRect(0, 0, W, H); g.putImageData(o, 0, 0); return SNOW.caps[key] = c;
 }
@@ -53,12 +56,36 @@ function buildSnow(k) {      // calque de neige au sol : la neige fond à des mo
   }
   g.globalAlpha = 1;
 }
+
+// ===== 🎄 Décorations de Noël sur les bâtiments (en décembre) : guirlande clignotante, couronne sur la porte, cadeaux, mini-sapins =====
+const XMAS = new Date().getMonth() === 11, XLIGHT = ['#ff4b4b', '#ffd84a', '#4ab3ff', '#5fe07a'];
+function lightsSprite(b, ph) {      // petites lumières accrochées juste sous le bord du toit (2 phases pour le clignotement)
+  const w = b.w || 1, h = b.h || 1; return capSprite('L' + ph + b.type + '|' + w + 'x' + h, w, h, g => {
+    const T = CFG.T; drawBuilding(g, { ...b, x: 1, y: 1, hp: 1, max: 1 }, '#c1121f'); const W = (w + 2) * T, H = (h + 2) * T, im = g.getImageData(0, 0, W, H), d = im.data, out = g.createImageData(W, H), od = out.data, dep = Math.max(2, Math.round(T * 0.22));
+    for (let x = 1; x < W - 1; x += 2) { let y = 0; while (y < H && d[(y * W + x) * 4 + 3] <= 200) y++; if (y >= H) continue; const yy = Math.min(H - 1, y + dep); const i = (yy * W + x) * 4; if (d[i + 3] > 200) { const c = XLIGHT[((x >> 1) + ph) % 4]; od[i] = parseInt(c.slice(1, 3), 16); od[i + 1] = parseInt(c.slice(3, 5), 16); od[i + 2] = parseInt(c.slice(5, 7), 16); od[i + 3] = 255; } }
+    g.clearRect(0, 0, W, H); g.putImageData(out, 0, 0); }, true);
+}
+function xmasDeco(ctx, b) {
+  const T = CFG.T, x = b.x * T, y = b.y * T, u = T / 16, w = b.w || 1, h = b.h || 1, W = 16 * w, HH = 16 * h, it = ITEMS[b.type], cat = b.cat, ph = ((performance.now() / 700) | 0) % 4;
+  const R = (a, c, ww, hh, f) => { ctx.fillStyle = f; ctx.fillRect(x + a * u, y + c * u, ww * u, hh * u); };
+  ctx.drawImage(lightsSprite(b, ph), (b.x - 1) * T, (b.y - 1) * T);
+  const wreath = (cx, cy, r) => { R(cx - r, cy - r + 1, r * 2, r * 2 - 2, '#14562a'); R(cx - r + 1, cy - r, r * 2 - 2, r * 2, '#2f8f45'); R(cx - r + 2, cy - r + 2, r * 2 - 4, r * 2 - 4, '#0c1c10'); R(cx - 1, cy + r - 1, 2, 2, '#e8483a'); R(cx - r + 1, cy - 1, 1, 1, '#ffd84a'); R(cx + r - 2, cy - 2, 1, 1, '#ffd84a'); };
+  const gift = (gx, gy, c) => { R(gx, gy, 4, 4, '#2b1a0d'); R(gx + 0.5, gy + 0.5, 3, 3, c); R(gx + 1.5, gy + 0.5, 1, 3, '#ffe680'); R(gx + 0.5, gy + 1.5, 3, 1, '#ffe680'); };
+  const tree = (tx, ty) => { R(tx + 2, ty + 6, 2, 2, '#5a3418'); R(tx + 1, ty + 4, 4, 2, '#1f7a35'); R(tx, ty + 5, 6, 1, '#1f7a35'); R(tx + 1.5, ty + 2, 3, 2, '#2f9a45'); R(tx + 2.5, ty, 1, 2.5, '#2f9a45'); R(tx + 2, ty - 1, 2, 1, '#ffd84a'); R(tx + 1, ty + 4, 1, 1, '#ff4b4b'); R(tx + 4, ty + 5, 1, 1, '#ffd84a'); R(tx + 3, ty + 3, 1, 1, '#4ab3ff'); };
+  if (cat === 'house') { wreath(W / 2, HH - 6, 3); gift(2, HH - 5, '#d6362f'); if (w * h > 1) gift(W - 6, HH - 5, '#3b82c4'); if (w * h > 2) tree(W - 11, HH - 8); }
+  else if (cat === 'farm') { gift(1.5, HH - 5, '#d6362f'); if (w > 1) gift(W - 5.5, HH - 5, '#3a9a4a'); }
+  else if (cat === 'fact' || cat === 'train') { wreath(W / 2, HH - 6, 3); gift(1.5, HH - 5, '#8a4ad6'); if (w > 1) tree(W - 8, HH - 8); }
+  else if (cat === 'wall') { R(W / 2 - 1.5, 3, 3, 3, '#e8483a'); R(W / 2 - 0.5, 4, 1, 1, '#ffd84a'); }
+  else if (b.type === 'base') { wreath(W / 2, HH - 10, 4); tree(-3, HH - 9); tree(W - 3, HH - 9); gift(W / 2 - 9, HH - 5, '#d6362f'); gift(W / 2 + 5, HH - 5, '#3b82c4'); }
+  else if (cat === 'mport') { wreath(W / 2, HH - 10, 4); tree(-3, HH - 9); gift(W - 4, HH - 5, '#d6362f'); }
+  else if (cat === 'fport') { gift(1.5, HH - 5, '#d6362f'); }
+}
 function snowFlakes(on) {
   if (!SNOW.flakes) { const d = document.createElement('div'); d.id = 'gsnow'; for (let i = 0; i < 46; i++) { const f = document.createElement('i'); f.textContent = i % 4 ? '❄' : '❅'; f.style.left = Math.random() * 100 + '%'; f.style.fontSize = 10 + Math.random() * 16 + 'px'; f.style.animationDuration = 4 + Math.random() * 6 + 's'; f.style.animationDelay = -Math.random() * 8 + 's'; d.append(f); } document.body.append(d); SNOW.flakes = d; }
   SNOW.flakes.style.display = on ? 'block' : 'none';
 }
 function snowDraw(ctx, k) {      // appelé par draw() : retourne le coefficient pour les toits
-  const sn = snowing(); if (sn !== SNOW.on) { SNOW.on = sn; snowFlakes(sn); if (typeof toast === 'function' && playing) toast(sn ? '❄️ Il neige ! La neige recouvre tout…' : '☀️ La neige arrête de tomber et commence à fondre'); }
+  const sn = snowing() && playing; if (sn !== SNOW.on) { SNOW.on = sn; snowFlakes(sn); if (typeof toast === 'function' && playing) toast(sn ? '❄️ Il neige ! La neige recouvre tout…' : '☀️ La neige arrête de tomber et commence à fondre'); }
   if (k <= 0.01) { SNOW.q = -1; return 0; }
   const q = Math.round(k * 30); if (q !== SNOW.q || SNOW.lastGen !== G.gen) { SNOW.q = q; SNOW.lastGen = G.gen; buildSnow(q / 30); }
   ctx.drawImage(SNOW.layer, 0, 0); return Math.min(1, k * 1.3);
@@ -223,7 +250,7 @@ function draw(ctx, hover) {
   }
   for (const p of G.pops) { ctx.fillStyle = 'rgba(255,255,255,' + Math.min(0.8, p.t * 1.6) + ')'; ctx.fillRect(p.x * T, p.y * T, T, T); }   // petite lueur sur chaque case conquise
   G.blds.forEach(b => { if (b.cat === 'mport' || b.cat === 'fport') drawPier(ctx, b); });      // passerelle en bois sur l'eau, sous les bâtiments et les bateaux
-  G.blds.forEach(b => { drawBuilding(ctx, b, G.players[b.owner].color); if (sa > 0) { ctx.globalAlpha = sa; ctx.drawImage(bldCap(b), (b.x - 1) * T, (b.y - 1) * T); ctx.globalAlpha = 1; } });
+  G.blds.forEach(b => { drawBuilding(ctx, b, G.players[b.owner].color); if (sa > 0) { ctx.globalAlpha = sa; ctx.drawImage(bldCap(b), (b.x - 1) * T, (b.y - 1) * T); ctx.globalAlpha = 1; } if (XMAS) xmasDeco(ctx, b); });
   G.boats.forEach(b => drawBoat(ctx, b));
   drawLabels(ctx);
   if (G.selected) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(G.selected.x * T, G.selected.y * T, T, T); }
