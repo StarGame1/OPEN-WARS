@@ -13,6 +13,15 @@ const SKSPR = {
   santa: ['..rrrr..w.', '.rrrrrrww.', '.wwwwwww.g', '.wssssswg.', '.wsesesw.g', 'bwwwwwwwwg', 'brrrrrrrby', '.rkkykkrs.', '.rrrrrrr..', '.rrw..wrr.', '.kk....kk.'],
   elf:   ['....y.....', '...ggg....', '..ggggg...', '.bbbbbbb..', 'sssssssss.', '..sksks...', '..gRRRg...', 'sgggggggs.', '.gkykkg...', '..rw..rw..', '.ky....yk.']
 };
+SKSPR.ninja = ['...kkkk...', '..kkkkkk..', '..kssssk..', '..kesesk..', '..rrrrrrrg', '.kkkbbkkkg', 'skkkkkkkkg', '.kkkbbkkyg', '..kkkkkk..', '..kk..kk..', '.rkk..kkr.'];
+SKSPR.pirate = ['..kkkkkk..', '.kkkwwkkk.', 'kkkkkkkkkk', '..ssssss..', '..skesss..', '..nnnnnn..', '.wbwbwbw.g', 'swbwbwbwsg', '.kkkkkkk.y', '..nn..nn..', '.kk....kk.'];
+SKSPR.knight = ['....bb....', '...bbbb...', '..YYYYYY..', '..YkkkkY..', '..YYYYYY..', '.dyyyyyyd.', 'syyYddYyyg', 'syyyyyyyyg', '.dyyyyyyd.', '..yy..yy..', '.dd....dd.'];
+SKSPR.king = ['..y.yy.y..', '..yyyyyy..', '..ssssss..', '..sesess..', '..wwwwww.r', '.pwwwwwwpy', 'sppwppwppy', 'sppppppppy', '.pppppppp.', '.ppp..ppp.', '.kk....kk.'];
+SKSPR.viking = ['w........w', 'ww.gggg.ww', '.wggggggw.', '..ssssss..', '..sesess..', '..rrrrrr..', '.nnnbbnnn.', 'snnnbbnnng', '.nnnnnnnng', '..dd..dd..', '.kk....kk.'];
+SKSPR.zombie = ['..hhhhhh..', '..zzzzzz..', '..zrzzrz..', '..zzmmzz..', '..zzzzzz..', '.ttttttt..', 'zzttbbttzz', '.tttbbttt.', '.tt.tt.tt.', '..pp..pp..', '.kk....kk.'];
+const SKPALS = { viking: { w: '#f4efe0', g: '#9aa0a8', r: '#c4541c', n: '#7a4a22', d: '#5a3a1a', k: '#1a1a1a' }, zombie: { z: '#7fb069', r: '#d11f1f', m: '#2a3a22', h: '#3a2a1a', t: '#6b7080', p: '#4a5a78', k: '#1a1a1a' }, ninja: { k: '#1c1c24', r: '#d11f1f', g: '#dfe6ee', y: '#8b5a2b', e: '#ffffff' }, pirate: { k: '#1a1a1a', w: '#f4f4f4', n: '#6a4220', g: '#cfd6e0', y: '#ffd34d' }, knight: { y: '#e6b422', Y: '#fff1a0', d: '#b8860b', k: '#2a2a2a', g: '#e8eef5' }, king: { y: '#ffd34d', p: '#7b2fc9', w: '#ffffff', r: '#d11f1f', k: '#1a1a1a' } };
+const SOLDIER_SKINS = ['santa', 'ninja', 'pirate', 'knight', 'king', 'viking', 'zombie'];
+const soldierSkin = o => { for (const id of SOLDIER_SKINS) if (pskin(o, id)) return id; return ''; };
 const SKPAL = { r: '#d11f1f', R: '#d11f1f', w: '#ffffff', s: '#f1c27d', e: '#2a1a10', k: '#1a1a1a', y: '#ffd34d', g: '#cfd6e0', n: '#6a4220' };
 function skinUnit(ctx, u, color, which) {
   const T = CFG.T, ps = T / 8, key = 'sk' + which + color + T + (u.kind || 0), grid = SKSPR[which];
@@ -21,6 +30,7 @@ function skinUnit(ctx, u, color, which) {
     c = spriteCache[key] = document.createElement('canvas'); c.width = Math.ceil(10 * ps); c.height = Math.ceil(11 * ps);
     const g = c.getContext('2d'), pal = { ...SKPAL, b: color };
     if (which === 'santa') { pal.y = ['#b08d57', '#cd7f32', '#9aa0a8', '#ffd34d', '#ffffff'][u.kind || 0]; }
+    else if (SKPALS[which]) Object.assign(pal, SKPALS[which]);
     else { pal.g = '#1f9d3a'; pal.R = '#d11f1f'; pal.r = '#d11f1f'; pal.w = '#ffffff'; }
     grid.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; g.fillStyle = pal[ch] || '#f0f'; g.fillRect(i * ps, j * ps, ps + 0.4, ps + 0.4); }));
     g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(2 * ps, 10.6 * ps, 6 * ps, 0.4 * ps);
@@ -28,7 +38,7 @@ function skinUnit(ctx, u, color, which) {
   ctx.drawImage(c, u.x * T - ps, u.y * T - 3 * ps);
 }
 function drawUnit(ctx, u, color) {      // chaque sprite est dessiné une seule fois puis copié (indispensable avec des milliers d'unités)
-  const hat = G_SKINPREV ? (u.type === 'soldier' ? (G_SKINPREV === 'santa' ? 'santa' : '') : (G_SKINPREV === 'elf' ? 'elf' : '')) : (u.type === 'soldier' ? (pskin(u.owner, 'santa') ? 'santa' : '') : (pskin(u.owner, 'elf') ? 'elf' : ''));
+  const hat = G_SKINPREV ? (u.type === 'soldier' ? (SOLDIER_SKINS.includes(G_SKINPREV) ? G_SKINPREV : '') : (G_SKINPREV === 'elf' ? 'elf' : '')) : (u.type === 'soldier' ? soldierSkin(u.owner) : (pskin(u.owner, 'elf') ? 'elf' : ''));
   const name = (u.type === 'soldier' ? 'soldier' : 'civilian') + (u.f ? '_f' : ''), key = name + color + CFG.T + (u.type === 'soldier' ? u.kind : u.role) + hat;
   if (hat) return skinUnit(ctx, u, color, hat);
   let c = spriteCache[key];

@@ -525,7 +525,7 @@ function assaultCastle(id, tid, pct) {
 
 // Skins des bots : plus un skin coûte cher, plus il est rare (au-dessus de 55 💎 = rare : ~3 % de chance)
 const skinChance = price => price > 55 ? 0.03 : Math.max(0.05, 0.5 * (1 - price / 70));
-function botSkins() { let L; try { L = SKINS; } catch (e) { L = []; } return L.filter(s => Math.random() < skinChance(s.price)).map(s => s.id); }
+function botSkins() { let L; try { L = SKINS; } catch (e) { L = []; } const out = [], seen = new Set(); for (const s of L) if (Math.random() < skinChance(s.price)) { if (s.grp) { if (seen.has(s.grp)) continue; seen.add(s.grp); } out.push(s.id); } return out; }
 
 
 // ===== Alliances =====

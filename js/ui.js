@@ -232,19 +232,28 @@ $('asave').onclick = () => {
 
 
 const SKINS = [
-  { id: 'santa', e: '🎅', name: 'Père Noël', d: 'Tes soldats deviennent des Pères Noël : bonnet, grande barbe blanche, manteau rouge, ceinture et botte noire. La couleur de la boucle montre leur grade.', price: 25 },
+  { id: 'santa', e: '🎅', name: 'Père Noël', d: 'Tes soldats deviennent des Pères Noël : bonnet, grande barbe blanche, manteau rouge, ceinture et botte noire. La couleur de la boucle montre leur grade.', price: 25, grp: 's' },
   { id: 'elf', e: '🧝', name: 'Villageois Lutins', d: 'Tes villageois deviennent des lutins : chapeau vert pointu avec une clochette, oreilles pointues, tunique verte et collants rayés.', price: 15 },
   { id: 'ginger', e: '🍪', name: 'Maisons pain d’épice', d: 'Toit en glaçage à rayures de sucre d’orge, murs en biscuit, glaçage qui coule, bonbons et cannes en sucre.', price: 30 },
-  { id: 'gcastle', e: '🏰', name: 'Château en sucre', d: 'Un château de sucre rose et blanc, couvert de guirlandes, de boules et de lumières partout.', price: 40 }
+  { id: 'gcastle', e: '🏰', name: 'Château en sucre', d: 'Un château de sucre rose et blanc, couvert de guirlandes, de boules et de lumières partout.', price: 40 },
+  { id: 'ninja', e: '🥷', name: 'Soldats Ninjas', d: 'Tenue noire, cagoule, écharpe rouge et katana dans le dos. Silencieux et rapides (juste pour le style).', price: 20, grp: 's', shop: 'n' },
+  { id: 'pirate', e: '🏴‍☠️', name: 'Soldats Pirates', d: 'Tricorne à tête de mort, cache-œil, grande barbe, marinière aux couleurs de ton pays et sabre.', price: 25, grp: 's', shop: 'n' },
+  { id: 'knight', e: '🛡️', name: 'Chevaliers dorés', d: 'Armure dorée brillante, visière, plumet aux couleurs de ton pays et épée d’argent.', price: 35, grp: 's', shop: 'n' },
+  { id: 'king', e: '👑', name: 'Soldats Rois', d: 'Couronne en or, manteau violet bordé d’hermine, grande barbe blanche et sceptre. Très rare : un skin légendaire.', price: 60, grp: 's', shop: 'n' },
+  { id: 'viking', e: '🪓', name: 'Soldats Vikings', d: 'Casque à cornes, grande barbe rousse, tunique de fourrure aux couleurs de ton pays et hache de guerre.', price: 30, grp: 's', shop: 'n' },
+  { id: 'zombie', e: '🧟', name: 'Soldats Zombies', d: 'Peau verte, yeux rouges, vêtements en lambeaux et bras tendus. Fait peur à tes ennemis !', price: 20, grp: 's', shop: 'n' }
 ], SKIN_END = new Date(2027, 0, 6).getTime();      // fin de l'événement : 6 janvier 2027
 const saleOpen = () => Date.now() < SKIN_END;
+const skinSale = s => s.shop === 'n' || saleOpen();
+const equipOnly = ids => { const seen = new Set(), out = []; for (const id of ids) { const g = (SKINS.find(s => s.id === id) || {}).grp; if (g) { if (seen.has(g)) continue; seen.add(g); } out.push(id); } return out; };     // un seul skin de soldat à la fois
+function toggleSkin(id, on) { const a = Save.get('skinon', []).filter(z => z !== id); if (!on) { const g = (SKINS.find(s => s.id === id) || {}).grp; Save.set('skinon', [...(g ? a.filter(z => (SKINS.find(s => s.id === z) || {}).grp !== g) : a), id]); } else Save.set('skinon', a); }
 let shopTab = 'lim';
 function leftText() { const ms = SKIN_END - Date.now(); if (ms <= 0) return 'Terminé'; const d = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4); return '⏳ Fin dans ' + (d ? d + ' j ' : '') + hh + ' h ' + m + ' min'; }
 function skinIcon(s) {      // aperçu pixel art de chaque skin
   const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; const T0 = CFG.T; CFG.T = 8;
   g.fillStyle = s.id === 'gcastle' || s.id === 'ginger' ? '#5aa23c' : '#5aa23c'; g.fillRect(0, 0, 64, 64);
   try {
-    if (s.id === 'santa' || s.id === 'elf') { const t = document.createElement('canvas'); t.width = t.height = 16; const tg = t.getContext('2d'); G_SKINPREV = s.id; drawUnit(tg, s.id === 'santa' ? { type: 'soldier', kind: 3, x: 0.4, y: 0.5, f: false, owner: 0 } : { type: 'civilian', role: 'villager', x: 0.4, y: 0.5, f: false, owner: 0 }, '#c1121f'); G_SKINPREV = null; g.drawImage(t, 0, 0, 16, 16, 4, 2, 56, 56); }
+    if (s.grp === 's' || s.id === 'elf') { const t = document.createElement('canvas'); t.width = t.height = 16; const tg = t.getContext('2d'); G_SKINPREV = s.id; drawUnit(tg, s.grp === 's' ? { type: 'soldier', kind: 3, x: 0.4, y: 0.5, f: false, owner: 0 } : { type: 'civilian', role: 'villager', x: 0.4, y: 0.5, f: false, owner: 0 }, '#c1121f'); G_SKINPREV = null; g.drawImage(t, 0, 0, 16, 16, 4, 2, 56, 56); }
     else { const big = s.id === 'gcastle', w = big ? 4 : 2, it = { type: big ? 'base' : 'house3', cat: big ? 'base' : 'house', x: 1, y: 1, w, h: w, hp: 1, max: 1, owner: 0 }, t = document.createElement('canvas'); t.width = t.height = (w + 2) * 8; const tg = t.getContext('2d'); tg.drawImage(skinSprite(it, s.id, '#c1121f'), 0, 0); const k = 60 / ((w + 0.4) * 8); g.drawImage(t, 8 - 4, 8 - 4, (w + 2) * 8, (w + 2) * 8, 2 - 8 * k + 8 * k * 0.5, 2 - 8 * k + 8 * k * 0.5, (w + 2) * 8 * k, (w + 2) * 8 * k); }
   } catch (e) { console.warn(e); }
   CFG.T = T0; return cv;
@@ -253,16 +262,10 @@ function renderShop() {
   $('sgems').textContent = '💎 ' + gemsAvail(); $('xtimer').textContent = leftText();
   $('stab-n').classList.toggle('on', shopTab === 'n'); $('stab-l').classList.toggle('on', shopTab === 'lim'); $('xban').style.display = shopTab === 'lim' ? 'flex' : 'none';
   const box = $('skins'); box.textContent = '';
-  if (shopTab === 'n') {      // boutique normale : arrive au chapitre 2
-    [['🪖', 'Skins de soldats'], ['👷', 'Skins de villageois'], ['🏠', 'Skins de maisons'], ['💥', 'Skins de soldats spéciaux (1 seule utilisation)']].forEach(([e, n]) => {
-      const c = document.createElement('div'); c.className = 'sk lock'; c.innerHTML = '<div class="skic big">' + e + '</div><div class="skt"><b>' + n + '</b><small>🔒 Disponible dans le <b>chapitre 2</b></small></div><span class="ch2">CH. 2</span>'; box.append(c);
-    });
-    return;
-  }
-  const list = shopTab === 'eq' ? SKINS.filter(s => skinOwned(s.id)) : SKINS;
+  const list = shopTab === 'eq' ? SKINS.filter(s => skinOwned(s.id)) : SKINS.filter(s => (s.shop === 'n') === (shopTab === 'n'));
   if (shopTab === 'eq') {
     const n = document.createElement('p'); n.className = 'eqnote'; n.textContent = list.length ? 'Touche un skin pour l’équiper ou le retirer. Tu peux en équiper autant que tu veux.' : 'Tu n’as encore acheté aucun skin. Va les acheter dans la 🛒 Boutique !'; box.append(n);
-    if (list.length > 1) { const all = document.createElement('button'); all.className = 'eqall'; const allOn = list.every(s => skinOn(s.id)); all.textContent = allOn ? 'Tout retirer' : 'Tout équiper'; all.onclick = () => { Save.set('skinon', allOn ? [] : list.map(s => s.id)); renderShop(); }; box.append(all); }
+    if (list.length > 1) { const all = document.createElement('button'); all.className = 'eqall'; const allOn = equipOnly(list.map(s => s.id)).every(id => skinOn(id)); all.textContent = allOn ? 'Tout retirer' : 'Tout équiper'; all.onclick = () => { Save.set('skinon', allOn ? [] : equipOnly(list.map(s => s.id))); renderShop(); }; box.append(all); }
   }
   list.forEach(s => {
     const own = skinOwned(s.id), on = skinOn(s.id), c = document.createElement('div'); c.className = 'sk' + (on ? ' on' : '');
@@ -270,10 +273,13 @@ function renderShop() {
     const t = document.createElement('div'); t.className = 'skt'; t.innerHTML = '<b>' + s.e + ' ' + s.name + (s.price > 55 ? ' <em class="rare">RARE</em>' : '') + '</b><small>' + s.d + '</small>';
     const b = document.createElement('button');
     if (own && shopTab !== 'eq') { b.textContent = '✔ Acheté'; b.className = 'eq'; b.disabled = true; }
-    else if (own) { b.textContent = on ? '✔ Équipé' : 'Équiper'; b.className = on ? 'eq' : 'g'; b.onclick = () => { const a = Save.get('skinon', []); Save.set('skinon', on ? a.filter(z => z !== s.id) : [...a, s.id]); renderShop(); }; }
-    else if (!saleOpen()) { b.textContent = '⏳ Terminé'; b.disabled = true; }
+    else if (own) { b.textContent = on ? '✔ Équipé' : 'Équiper'; b.className = on ? 'eq' : 'g'; b.onclick = () => { toggleSkin(s.id, on); renderShop(); }; }
+    else if (!skinSale(s)) { b.textContent = '⏳ Terminé'; b.disabled = true; }
     else { b.innerHTML = 'Acheter · 💎 ' + s.price; if (gemsAvail() < s.price) b.classList.add('poor'); b.onclick = () => { if (gemsAvail() < s.price) { toast('💎 Il te faut ' + s.price + ' 💎 (tu en as ' + gemsAvail() + ')'); return; } Save.set('spent', Save.get('spent', 0) + s.price); Save.set('skins', [...Save.get('skins', []), s.id]); Save.set('skinon', [...Save.get('skinon', []), s.id]); sfx.built && sfx.built(); renderShop(); toast('🎉 ' + s.name + ' acheté et équipé !'); }; }
     c.append(ic, t, b); box.append(c);
+  });
+  if (shopTab === 'n') [['👷', 'Skins de villageois'], ['🏠', 'Skins de maisons'], ['💥', 'Skins de soldats spéciaux (1 seule utilisation)']].forEach(([e, n]) => {      // pas encore disponibles : chapitre 2
+    const c = document.createElement('div'); c.className = 'sk lock'; c.innerHTML = '<div class="skic big">' + e + '</div><div class="skt"><b>' + n + '</b><small>🔒 Disponible dans le <b>chapitre 2</b></small></div><span class="ch2">CH. 2</span>'; box.append(c);
   });
 }
 $('stab-n').onclick = () => { shopTab = 'n'; renderShop(); };
