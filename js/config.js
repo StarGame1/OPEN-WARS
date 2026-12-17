@@ -26,6 +26,9 @@ const Save = {
   get(k, d) { try { const v = localStorage.getItem('myarmy:' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('myarmy:' + k, JSON.stringify(v)); } catch (e) {} if (typeof Acct !== 'undefined') Acct.push(); }
 };
+const gemsAvail = () => Math.max(0, Save.get('gems', 0) - Save.get('spent', 0));
+const skinOwned = id => Save.get('skins', []).includes(id), skinOn = id => skinOwned(id) && Save.get('skinon', []).includes(id);
+const pskin = (o, id) => o === 0 ? skinOn(id) : !!(G.players && G.players[o] && G.players[o].sk && G.players[o].sk.includes(id));   // skins d'un pays : les tiens (équipés) ou ceux, au hasard, des bots
 const addGems = n => Save.set('gems', Save.get('gems', 0) + n);
 const addWin = () => Save.set('wins', Save.get('wins', 0) + 1);
 
@@ -40,11 +43,11 @@ function botNames(n) {
 // ===== Catalogue (thème médiéval : plus c'est cher, plus c'est beau) =====
 const ITEMS = {};
 const tiers = (cat, names, costs, f) => names.forEach((name, i) => { ITEMS[cat + (i + 1)] = { id: cat + (i + 1), cat, tier: i + 1, name, cost: costs[i], w: 1, ...f(i) }; });
-tiers('house', ['Maison du pauvre', 'Vieille maison', 'Maison médiévale', 'Maison standard', 'Belle maison'], [30, 60, 150, 250, 400], i => ({ cap: i + 1, hp: 60 + i * 30, w: [1, 1, 2, 3, 2][i], h: i === 4 ? 2 : 1 }));      // médiévale 2 blocs, standard 3 blocs, belle maison 2x2 (2 étages)
-tiers('farm', ['Ferme du pauvre', 'Vieille ferme', 'Ferme amateur', 'Ferme standard', 'Belle ferme'], [30, 70, 160, 250, 400], i => ({ rate: [2, 4, 6, 8, 12][i], hp: 50 + i * 20, w: [1, 2, 2, 3, 3][i], h: [1, 1, 2, 2, 3][i] }));      // champs de plus en plus grands
-tiers('fact', ['Usine du pauvre', 'Vieille usine', 'Usine amateur', 'Usine standard', 'Belle usine'], [100, 200, 300, 400, 500], i => ({ rate: [15, 25, 35, 45, 60][i], hp: 100 + i * 40, w: [1, 2, 2, 3, 3][i] }));      // usines de plus en plus longues
+tiers('house', ['Maison du pauvre', 'Vieille maison', 'Maison médiévale', 'Maison standard', 'Belle maison'], [30, 60, 150, 250, 400], i => ({ cap: i + 1, hp: 60 + i * 30, w: [2, 2, 2, 3, 3][i], h: [2, 2, 2, 2, 3][i] }));      // maisons : 2x2, 2x2, 2x2, 3x2, 3x3      // médiévale 2 blocs, standard 3 blocs, belle maison 2x2 (2 étages)
+tiers('farm', ['Ferme du pauvre', 'Vieille ferme', 'Ferme amateur', 'Ferme standard', 'Belle ferme'], [30, 70, 160, 250, 400], i => ({ rate: [2, 4, 6, 8, 12][i], hp: 50 + i * 20, w: [2, 2, 2, 3, 3][i], h: [2, 2, 2, 2, 3][i] }));      // fermes : 2x2, 2x2, 2x2, 3x2, 3x3      // champs de plus en plus grands
+tiers('fact', ['Usine du pauvre', 'Vieille usine', 'Usine amateur', 'Usine standard', 'Belle usine'], [100, 200, 300, 400, 500], i => ({ rate: [15, 25, 35, 45, 60][i], hp: 100 + i * 40, w: [2, 2, 2, 3, 3][i], h: [2, 2, 2, 2, 3][i] }));      // usines de plus en plus longues
 tiers('wall', ['Mur en bois mal fait', 'Mur en bois', 'Mur en pierre', 'Mur en pierre renforcé'], [30, 70, 150, 300], i => ({ hp: [40, 80, 100, 120][i] }));   // résistance 4, 8, 10, 12
-tiers('train', ['Centre de formation Noob', 'Centre de formation Apprenti', 'Centre de formation Soldat', 'Centre de formation Pro', 'Maison du Général'], [100, 200, 400, 600, 1000], i => ({ hp: [60, 120, 200, 300, 500][i], kind: i, once: true, w: [1, 2, 2, 3, 3][i] }));      // centres de formation de plus en plus larges
+tiers('train', ['Centre de formation Noob', 'Centre de formation Apprenti', 'Centre de formation Soldat', 'Centre de formation Pro', 'Maison du Général'], [100, 200, 400, 600, 1000], i => ({ hp: [60, 120, 200, 300, 500][i], kind: i, once: true, w: [2, 2, 2, 3, 3][i], h: [2, 2, 2, 2, 3][i] }));      // centres de formation de plus en plus larges
 const SOLDIERS = [
   { name: 'Noob', cost: 10, dmg: 1, hp: 12 }, { name: 'Apprenti', cost: 40, dmg: 2, hp: 20 }, { name: 'Soldat', cost: 100, dmg: 3, hp: 30 },
   { name: 'Soldat pro', cost: 300, dmg: 4, hp: 45 }, { name: 'Général', cost: 1000, dmg: 5, hp: 80, unique: true }];
@@ -66,7 +69,7 @@ chain('vil', ['vil_farmer', 'vil_doctor'], [150, 400], i => VILLAGERS[i + 1].nam
 
 // ===== Ports et bateaux (thème médiéval) =====
 ITEMS.mport1 = { id: 'mport1', cat: 'mport', tier: 1, name: 'Fort portuaire médiéval', cost: 400, hp: 400, w: 2, h: 2, coast: true };      // fort de 4 blocs (2x2)
-ITEMS.fport1 = { id: 'fport1', cat: 'fport', tier: 1, name: 'Port de pêche en bois', cost: 150, hp: 120, w: 1, coast: true };
+ITEMS.fport1 = { id: 'fport1', cat: 'fport', tier: 1, name: 'Port de pêche en bois', cost: 150, hp: 120, w: 2, h: 2, comp: true, coast: true };
 const BOATS = [      // bateaux militaires : 4 blocs de long ; capacité 5 soldats, +3 par niveau
   { name: 'Voilier en bois', cost: 100, cap: 5 }, { name: 'Caravelle', cost: 250, cap: 8 }, { name: 'Galion', cost: 500, cap: 11 },
   { name: 'Frégate', cost: 900, cap: 14 }, { name: 'Vaisseau amiral', cost: 1500, cap: 17 }];

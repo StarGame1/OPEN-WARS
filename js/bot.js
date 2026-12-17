@@ -27,13 +27,13 @@ function botThink(p) {
     const nb = neighborsOf(id);
     if (nb.length) { nb.sort((a, b) => count(a, 'soldier') - count(b, 'soldier')); if (attackBorder(id, nb[0], 0.6)) return; }
   }
-  const foe = G.units.find(u => u.owner !== id && u.type === 'soldier' && Math.hypot(u.x - p.base.x, u.y - p.base.y) < 9);
+  const foe = G.units.find(u => u.owner !== id && !allied(id, u.owner) && u.type === 'soldier' && Math.hypot(u.x - p.base.x, u.y - p.base.y) < 9);
   if (foe && sold) { sendArmy(id, Math.round(foe.x), Math.round(foe.y), 1); return; }
   let idle = 0; for (const u of G.units) if (u.owner === id && u.type === 'soldier' && !u.field && !u.d) idle++;
   if (idle >= Math.min(p.attackAt, 3 + L.tactic * 2) && G.time > L.grace) {
     // facile : attaque le plus proche avec 60% de l'armée | normal : évite les pays forts | difficile : vise le plus faible, attaque en supériorité
     const SC = {}; for (const u of G.units) if (u.type === 'soldier') SC[u.owner] = (SC[u.owner] || 0) + 1;
-    const targets = G.players.filter(o => o.alive && o.id !== id);
+    const targets = G.players.filter(o => o.alive && o.id !== id && !allied(id, o.id));
     if (!targets.length) return;
     const w = [0, 2, 6][L.tactic], score = o => Math.hypot(o.base.x - p.base.x, o.base.y - p.base.y) + (SC[o.id] || 0) * w;
     let best = targets[0], bs = score(best); for (const o of targets) { const s = score(o); if (s < bs) { bs = s; best = o; } }

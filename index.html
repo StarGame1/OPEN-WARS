@@ -29,11 +29,12 @@
   <div id="sendbar">⚔️ <input id="pct" type="range" min="10" max="100" value="100" step="10"><b id="pctv">100%</b></div>
 </div>
 <p class="help">2 appuis sur la carte : bouton ⚔️ (étendre +10×10 cases pour 20💰 ou attaquer un voisin) • 1 appui : envoyer l’armée • Pince pour zoomer</p>
-<button id="swd">⚔️</button>
+<div id="amenu"></div>
 <div id="limit"><div class="box"><p id="limtx"></p><button id="limok">OK</button></div></div>
 <div id="msg"></div><div id="toast"></div>
 
 <div id="home">
+  <div id="chap"><b>★</b> CHAPITRE 1</div>
   <div class="top"><span id="who" class="chip">👤</span><span id="xpchip" class="chip">⭐ 0 XP</span><span id="gems" class="chip">💎 0</span><span id="wins" class="chip">🏆 0</span></div>
   <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
   <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e3a8a"/><stop offset="1" stop-color="#0b1330"/></linearGradient></defs>
@@ -45,13 +46,13 @@
   <g fill="#d4a017"><circle cx="64" cy="66" r="7"/><circle cx="136" cy="66" r="7"/></g>
   <path d="M74 42 L80 22 L92 34 L100 18 L108 34 L120 22 L126 42 Z" fill="#ffd34d" stroke="#8a6200" stroke-width="3" stroke-linejoin="round"/>
 </svg>
-<h2>MY ARMY</h2><span id="vtest">🚧 VERSION BÊTA</span><p>Conquiers le monde, carré par carré</p></div>
+<h2>MY ARMY</h2><span id="vtest">🚧 VERSION BÊTA 1.26</span><p>Conquiers le monde, carré par carré</p></div>
   <button id="go" class="big g">▶ Jeu</button>
   <button id="bfree" class="big">🎮 Mode libre</button>
   <button id="btuto" class="big">📖 Tutoriel</button>
-  <button id="bboard" class="big">🏆 Classement</button>
   <button id="bres" class="big">🧪 Recherche</button>
   <button id="bshop" class="big">🛒 Boutique</button>
+  <button id="bequip" class="big">🎽 Équiper</button>
 </div>
 
 <div id="ranked">
@@ -98,14 +99,10 @@
 </div>
 
 <div id="shop">
-  <h2>🛒 Boutique</h2><div id="sgems" class="chip">💎 0</div>
-  <p>Bientôt : dépense tes 💎 ici !</p>
-  <div class="cards">
-    <div class="card">🪖 Soldats personnalisés<br><small>🔒 Bientôt</small></div>
-    <div class="card">👷 Villageois personnalisés<br><small>🔒 Bientôt</small></div>
-    <div class="card">🏠 Maisons personnalisées<br><small>🔒 Bientôt</small></div>
-    <div class="card">💥 Soldats spéciaux (1 seule utilisation)<br><small>🔒 Bientôt</small></div>
-  </div>
+  <h2 id="shoptitle">🛒 Boutique</h2><div id="sgems" class="chip">💎 0</div>
+  <div id="stabs"><button id="stab-n">🏪 Normale</button><button id="stab-l">🎄 Édition limitée</button></div>
+  <div id="xban"><b>🎄 ÉVÉNEMENT DE NOËL</b><span id="xtimer"></span></div>
+  <div id="skins"></div>
   <button id="sclose">← Retour</button>
 </div>
 

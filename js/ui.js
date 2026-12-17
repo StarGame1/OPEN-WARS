@@ -19,7 +19,7 @@ $('pct').oninput = () => $('pctv').textContent = $('pct').value + '%';
 addEventListener('keydown', e => { if (e.key === 'Escape') { if (G.tool) setTool(G.tool); G.selected = null; G.selBoat = null; showPanel(); } });
 
 canvas.onmousemove = e => hover = tileAt(e);
-canvas.oncontextmenu = e => { e.preventDefault(); if (!G.over) { const t = tileAt(e); sendArmy(0, t.x, t.y, pct()); } };
+canvas.oncontextmenu = e => { e.preventDefault(); if (!G.over) showSwd(e.clientX, e.clientY, tileAt(e)); };
 let lastTap = { t: 0, x: -9, y: -9 }, tapTimer = 0, swdTile = null, swdTimer = 0;
 canvas.onclick = e => {
   if (G.over) return;
@@ -40,7 +40,7 @@ canvas.onclick = e => {
   tapTimer = setTimeout(() => {                                          // 1 appui : caserne ou envoi de l'armée
     const b = G.grid[t.y]?.[t.x];
     if (b && b.owner === 0 && (b.cat === 'mport' || b.cat === 'fport')) { G.selected = b; G.selBoat = null; showPanel(); return; }      // toucher un port : galerie des bateaux
-    G.selected = null; G.selBoat = null; showPanel(); sendArmy(0, t.x, t.y, pct());
+    G.selected = null; G.selBoat = null; showPanel();      // 1 appui : on ne déplace plus les soldats (ils se baladent) ; pour agir : 2 appuis
   }, 320);
 };
 
@@ -123,7 +123,8 @@ $('back').onclick = () => { $('config').style.display = 'none'; $('home').style.
 $('play').onclick = () => {
   CFG.bots = +$('nb').value; CFG.level = $('lvl').value; CFG.map = selMap; CFG.free = true;
   Save.set('cfg', { bots: CFG.bots, level: CFG.level, map: CFG.map });
-  $('config').style.display = 'none'; start(); playing = true; toast('🎮 Mode libre : pas de récompenses'); if (G.players.length - 1 < CFG.bots) toast('Carte trop petite : ' + (G.players.length - 1) + ' bots maximum'); centerOn(G.players[0].base.x, G.players[0].base.y);
+  $('config').style.display = 'none';
+  connecting(() => { start(); playing = true; toast('🎮 Mode libre : pas de récompenses'); if (G.players.length - 1 < CFG.bots) toast('Carte trop petite : ' + (G.players.length - 1) + ' bots maximum'); centerOn(G.players[0].base.x, G.players[0].base.y); });
 };
 newGame(); requestAnimationFrame(loop);
 
@@ -157,28 +158,47 @@ $('war').onclick = () => {
 };
 
 
-// Bouton ⚔️ (carré rouge) qui apparaît là où tu as appuyé 2 fois : étendre sur terrain libre ou attaquer un voisin
+// Menu du double-appui : un rond coupé en deux — moitié ⚔️ épée · moitié ⛵ bateau (gris = impossible, rouge = possible)
 function showSwd(cx, cy, t) {
-  swdTile = t; const s = $('swd'); s.style.left = cx + 'px'; s.style.top = cy + 'px'; s.style.display = 'block';
-  clearTimeout(swdTimer); swdTimer = setTimeout(hideSwd, 4000);
+  swdTile = t; const m = $('amenu'), { W } = CFG, o = G.terr[t.y * W + t.x]; m.innerHTML = '';
+  const land = GameMap.passable(t.x, t.y), isAlly = land && o > 0 && allied(0, o), isFoe = land && o > 0 && !isAlly;
+  let name = !land ? '🌊 La mer' : o < 0 ? '🏞️ Terrain libre' : o === 0 ? '🏰 Ton pays' : '🚩 ' + G.players[o].name;
+  let swOk = false, swMsg = '', swFn = null;
+  if (!land) swMsg = 'Vise une case de terre';
+  else if (o === 0) swMsg = 'C’est déjà ton pays';
+  else if (isAlly) swMsg = 'C’est ton allié : pas d’attaque';
+  else if (o < 0) { swOk = nearOwn(0, t.x, t.y, 10); swMsg = swOk ? '' : 'Trop loin de ton territoire'; swFn = () => { const n = grabLand(0, t.x, t.y, 0.1); toast(n ? '⚔️ ' + n + ' soldats vont récolter le terrain' : 'Pas de soldat libre'); }; }
+  else { swOk = neighborsOf(0).includes(o); swMsg = swOk ? '' : 'Pas de frontière commune : utilise le bateau'; swFn = () => { const n = assaultCastle(0, o, pct()); toast(n ? '⚔️ ' + n + ' soldats attaquent le château !' : 'Pas de soldat libre'); if (n) helpAllies(o); }; }
+  let boOk = false, boMsg = 'Vise une case de terre près de l’eau', boFn = null;
+  if (land && o !== 0 && !isAlly && waterNear(t.x, t.y, 5)) {
+    const boats = warBoats(0), free = boats.filter(z => z.ph === 'idle' && !z.cargo.length);
+    boOk = free.some(z => boatCan(z, t.x, t.y));
+    boMsg = boOk ? '' : !boats.length ? 'Achète un bateau dans un port' : !free.length ? 'Tes bateaux sont en mer' : 'Pas de route par la mer';
+    boFn = () => { const r = launchBoat(0, t.x, t.y, pct()); toast(typeof r === 'number' ? '⛵ Le bateau part avec ' + r + ' soldats !' : r); if (typeof r === 'number' && o > 0) helpAllies(o); };
+  } else if (land && o === 0) boMsg = 'C’est déjà ton pays';
+  else if (isAlly) boMsg = 'C’est ton allié : pas d’attaque';
+  else if (land) boMsg = 'Pas d’eau à moins de 5 cases';
+  const head = document.createElement('div'); head.className = 'ah'; head.textContent = name; if (isAlly) { const bd = document.createElement('span'); bd.className = 'allyi'; bd.textContent = '🤝'; head.append(bd); } m.append(head);
+  const ring = document.createElement('div'); ring.className = 'ring'; m.append(ring);
+  const mk = (cls, ic, lab, ok, msg, fn) => { const b = document.createElement('button'); b.className = cls + (ok ? ' on' : ' off'); b.innerHTML = '<i>' + ic + '</i><span>' + lab + '</span>'; b.onclick = ev => { ev.stopPropagation(); if (!ok || !fn) { toast(msg || 'Impossible ici'); return; } hideSwd(); fn(); }; ring.append(b); };
+  mk('sw', '⚔️', 'Épée', swOk, swMsg, swFn); mk('bo', '⛵', 'Bateau', boOk, boMsg, boFn);
+  const hub = document.createElement('button'); hub.className = 'hub';
+  if (isAlly) { hub.classList.add('trait'); hub.innerHTML = '<i>⚔️</i><span>Traître</span>'; hub.onclick = ev => { ev.stopPropagation(); hideSwd(); breakAlliance(0, o); }; }
+  else if (isFoe) { hub.classList.add('ally'); hub.innerHTML = '<i>🤝</i><span>Alliance</span>'; hub.onclick = ev => { ev.stopPropagation(); hideSwd(); proposeAlliance(0, o); }; }
+  else hub.style.display = 'none';
+  ring.append(hub);
+  m.style.display = 'flex'; const r = m.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+  m.style.left = Math.max(8, Math.min(vw - r.width - 8, cx - r.width / 2)) + 'px'; m.style.top = Math.max(8, Math.min(vh - r.height - 70, cy - r.height / 2)) + 'px';
+  clearTimeout(swdTimer); swdTimer = setTimeout(hideSwd, 7000);
 }
-function hideSwd() { $('swd').style.display = 'none'; }
-$('swd').onclick = () => {
-  hideSwd(); if (G.over || !swdTile) return;
-  const { x, y } = swdTile;
-  if (!GameMap.passable(x, y)) return toast('C’est la mer : impossible');
-  const o = G.terr[y * CFG.W + x];
-  if (o === 0) return toast('C’est déjà ton territoire');
-  if (o > 0) { const got = attackBorder(0, o, pct()); return toast(got ? '⚔️ ' + got + ' soldats envoyés prendre le terrain' : 'Pas de soldat libre ou pas de frontière commune'); }
-  toast(expandAt(0, x, y) ? (sfx.expand(), '+10×10 cases de terrain (−20 💰)') : 'Pas assez d’or ou terrain bloqué');
-};
+function hideSwd() { const m = $('amenu'); if (m) m.style.display = 'none'; }
 $('cas').onclick = () => { if (!G.over) toast(upgradeCastle(0) ? (sfx.gong(), 'Château amélioré !') : G.players[0].castle >= 5 ? 'Château au niveau max' : 'Pas assez d’or (' + CFG.castleCost[G.players[0].castle - 1] + ' 💰)'); };
 function centerOn(x, y) {
   const k = canvas.getBoundingClientRect().width / canvas.width;
   wrap.scrollLeft = x * CFG.T * k - wrap.clientWidth / 2; wrap.scrollTop = y * CFG.T * k - wrap.clientHeight / 2;
 }
 // Menu : pseudo et réglages gardés d'une partie à l'autre
-const refreshGems = () => { $('gems').textContent = '💎 ' + Save.get('gems', 0); $('wins').textContent = '🏆 ' + Save.get('wins', 0); $('xpchip').textContent = '⭐ ' + xpAvail() + ' XP'; $('who').textContent = '👤 ' + (Save.get('name', '') || 'Invité'); };
+const refreshGems = () => { $('gems').textContent = '💎 ' + gemsAvail(); $('wins').textContent = '🏆 ' + Save.get('wins', 0); $('xpchip').textContent = '⭐ ' + xpAvail() + ' XP'; $('who').textContent = '👤 ' + (Save.get('name', '') || 'Invité'); };
 const LDESC = { facile: 'Facile : bots plus tranquilles, mais ils restent un peu agressifs.', normal: 'Normal : bots équilibrés, ils évitent les pays trop forts.', difficile: 'Difficile : IA tactique, bots plus forts. Ils visent le pays le plus faible, s’agrandissent vite et attaquent en supériorité.' };
 const BOTOPTS = [...Array(30).keys()].map(i => i + 1).concat([40, 50, 75, 100, 150, 200, 250, 300]);
 function fillBots(cap) {      // le nombre de bots proposé ne dépasse jamais ce que la carte peut accueillir : ce que tu choisis = ce que tu obtiens
@@ -211,10 +231,59 @@ $('asave').onclick = () => {
 };
 
 
-$('bshop').onclick = () => { $('sgems').textContent = '💎 ' + Save.get('gems', 0); show('shop'); };
+const SKINS = [
+  { id: 'santa', e: '🎅', name: 'Père Noël', d: 'Tes soldats deviennent des Pères Noël : bonnet, grande barbe blanche, manteau rouge, ceinture et botte noire. La couleur de la boucle montre leur grade.', price: 25 },
+  { id: 'elf', e: '🧝', name: 'Villageois Lutins', d: 'Tes villageois deviennent des lutins : chapeau vert pointu avec une clochette, oreilles pointues, tunique verte et collants rayés.', price: 15 },
+  { id: 'ginger', e: '🍪', name: 'Maisons pain d’épice', d: 'Toit en glaçage à rayures de sucre d’orge, murs en biscuit, glaçage qui coule, bonbons et cannes en sucre.', price: 30 },
+  { id: 'gcastle', e: '🏰', name: 'Château en sucre', d: 'Un château de sucre rose et blanc, couvert de guirlandes, de boules et de lumières partout.', price: 40 }
+], SKIN_END = new Date(2027, 0, 6).getTime();      // fin de l'événement : 6 janvier 2027
+const saleOpen = () => Date.now() < SKIN_END;
+let shopTab = 'lim';
+function leftText() { const ms = SKIN_END - Date.now(); if (ms <= 0) return 'Terminé'; const d = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4); return '⏳ Fin dans ' + (d ? d + ' j ' : '') + hh + ' h ' + m + ' min'; }
+function skinIcon(s) {      // aperçu pixel art de chaque skin
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; const T0 = CFG.T; CFG.T = 8;
+  g.fillStyle = s.id === 'gcastle' || s.id === 'ginger' ? '#5aa23c' : '#5aa23c'; g.fillRect(0, 0, 64, 64);
+  try {
+    if (s.id === 'santa' || s.id === 'elf') { const t = document.createElement('canvas'); t.width = t.height = 16; const tg = t.getContext('2d'); G_SKINPREV = s.id; drawUnit(tg, s.id === 'santa' ? { type: 'soldier', kind: 3, x: 0.4, y: 0.5, f: false, owner: 0 } : { type: 'civilian', role: 'villager', x: 0.4, y: 0.5, f: false, owner: 0 }, '#c1121f'); G_SKINPREV = null; g.drawImage(t, 0, 0, 16, 16, 4, 2, 56, 56); }
+    else { const big = s.id === 'gcastle', w = big ? 4 : 2, it = { type: big ? 'base' : 'house3', cat: big ? 'base' : 'house', x: 1, y: 1, w, h: w, hp: 1, max: 1, owner: 0 }, t = document.createElement('canvas'); t.width = t.height = (w + 2) * 8; const tg = t.getContext('2d'); tg.drawImage(skinSprite(it, s.id, '#c1121f'), 0, 0); const k = 60 / ((w + 0.4) * 8); g.drawImage(t, 8 - 4, 8 - 4, (w + 2) * 8, (w + 2) * 8, 2 - 8 * k + 8 * k * 0.5, 2 - 8 * k + 8 * k * 0.5, (w + 2) * 8 * k, (w + 2) * 8 * k); }
+  } catch (e) { console.warn(e); }
+  CFG.T = T0; return cv;
+}
+function renderShop() {
+  $('sgems').textContent = '💎 ' + gemsAvail(); $('xtimer').textContent = leftText();
+  $('stab-n').classList.toggle('on', shopTab === 'n'); $('stab-l').classList.toggle('on', shopTab === 'lim'); $('xban').style.display = shopTab === 'lim' ? 'flex' : 'none';
+  const box = $('skins'); box.textContent = '';
+  if (shopTab === 'n') {      // boutique normale : arrive au chapitre 2
+    [['🪖', 'Skins de soldats'], ['👷', 'Skins de villageois'], ['🏠', 'Skins de maisons'], ['💥', 'Skins de soldats spéciaux (1 seule utilisation)']].forEach(([e, n]) => {
+      const c = document.createElement('div'); c.className = 'sk lock'; c.innerHTML = '<div class="skic big">' + e + '</div><div class="skt"><b>' + n + '</b><small>🔒 Disponible dans le <b>chapitre 2</b></small></div><span class="ch2">CH. 2</span>'; box.append(c);
+    });
+    return;
+  }
+  const list = shopTab === 'eq' ? SKINS.filter(s => skinOwned(s.id)) : SKINS;
+  if (shopTab === 'eq') {
+    const n = document.createElement('p'); n.className = 'eqnote'; n.textContent = list.length ? 'Touche un skin pour l’équiper ou le retirer. Tu peux en équiper autant que tu veux.' : 'Tu n’as encore acheté aucun skin. Va les acheter dans la 🛒 Boutique !'; box.append(n);
+    if (list.length > 1) { const all = document.createElement('button'); all.className = 'eqall'; const allOn = list.every(s => skinOn(s.id)); all.textContent = allOn ? 'Tout retirer' : 'Tout équiper'; all.onclick = () => { Save.set('skinon', allOn ? [] : list.map(s => s.id)); renderShop(); }; box.append(all); }
+  }
+  list.forEach(s => {
+    const own = skinOwned(s.id), on = skinOn(s.id), c = document.createElement('div'); c.className = 'sk' + (on ? ' on' : '');
+    const ic = skinIcon(s); ic.className = 'skic';
+    const t = document.createElement('div'); t.className = 'skt'; t.innerHTML = '<b>' + s.e + ' ' + s.name + (s.price > 55 ? ' <em class="rare">RARE</em>' : '') + '</b><small>' + s.d + '</small>';
+    const b = document.createElement('button');
+    if (own && shopTab !== 'eq') { b.textContent = '✔ Acheté'; b.className = 'eq'; b.disabled = true; }
+    else if (own) { b.textContent = on ? '✔ Équipé' : 'Équiper'; b.className = on ? 'eq' : 'g'; b.onclick = () => { const a = Save.get('skinon', []); Save.set('skinon', on ? a.filter(z => z !== s.id) : [...a, s.id]); renderShop(); }; }
+    else if (!saleOpen()) { b.textContent = '⏳ Terminé'; b.disabled = true; }
+    else { b.innerHTML = 'Acheter · 💎 ' + s.price; if (gemsAvail() < s.price) b.classList.add('poor'); b.onclick = () => { if (gemsAvail() < s.price) { toast('💎 Il te faut ' + s.price + ' 💎 (tu en as ' + gemsAvail() + ')'); return; } Save.set('spent', Save.get('spent', 0) + s.price); Save.set('skins', [...Save.get('skins', []), s.id]); Save.set('skinon', [...Save.get('skinon', []), s.id]); sfx.built && sfx.built(); renderShop(); toast('🎉 ' + s.name + ' acheté et équipé !'); }; }
+    c.append(ic, t, b); box.append(c);
+  });
+}
+$('stab-n').onclick = () => { shopTab = 'n'; renderShop(); };
+$('stab-l').onclick = () => { shopTab = 'lim'; renderShop(); };
+let shopTimer = null;
+$('bequip').onclick = () => { $('shop').classList.add('eqonly'); $('shoptitle').textContent = '🎽 Équiper'; shopTab = 'eq'; renderShop(); show('shop'); };
+$('bshop').onclick = () => { $('shop').classList.remove('eqonly'); $('shoptitle').textContent = '🛒 Boutique'; if (shopTab === 'eq') shopTab = 'lim'; renderShop(); show('shop'); clearInterval(shopTimer); shopTimer = setInterval(() => { if ($('shop').style.display === 'none') return clearInterval(shopTimer); $('xtimer').textContent = leftText(); }, 20000); };
 $('sclose').onclick = () => hide('shop');
 $('bclose').onclick = () => hide('board');
-$('bboard').onclick = async () => {
+if ($('bboard')) $('bboard').onclick = async () => {
   show('board'); const box = $('brows'); box.textContent = 'Chargement…';
   const rows = await Acct.top().catch(() => null);
   if (!rows) { box.textContent = Acct.ready ? 'Classement indisponible pour le moment.' : 'Le classement en ligne demande une connexion claude.ai (version hébergée sur claude.ai).'; return; }
@@ -255,13 +324,14 @@ function updateRank() {
   const me = rk.findIndex(r => r.q.id === 0), rows = rk.slice(0, 5).map((r, i) => [i + 1, r]);
   if (me >= 5) rows.push([me + 1, rk[me]]);
   const head = document.createElement('div'); head.className = 'rk h'; head.innerHTML = '<span>#</span><span>Pays</span><span>Terre</span><span>🪖</span><span>💰</span>';
+  const goal = document.createElement('div'); goal.className = 'rk goal'; goal.textContent = '🎯 Gagne avec 60 % de la carte';
   $('rank').replaceChildren(head, ...rows.map(([n, r]) => {
     const d = document.createElement('div'); d.className = 'rk' + (r.q.id === 0 ? ' me' : '');
     const f = (v, t) => { const s = document.createElement('span'); s.textContent = v; if (t) s.title = t; return s; };
-    const nm = f(r.q.name); nm.style.borderLeft = '4px solid ' + r.q.color; nm.style.paddingLeft = '5px';
+    const nm = f(r.q.name); nm.style.borderLeft = '4px solid ' + r.q.color; nm.style.paddingLeft = '5px'; if (r.q.id !== 0 && allied(0, r.q.id)) { const al = document.createElement('b'); al.className = 'allyi'; const s = Math.ceil(allyLeft(0, r.q.id)); al.textContent = '🤝' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); nm.append(al); }
     d.append(f(n), nm, f((r.t < 10 ? r.t.toFixed(1) : Math.round(r.t)) + '%'), f(r.s), f(Math.floor(r.q.gold) >= 10000 ? (r.q.gold / 1000).toFixed(0) + 'k' : Math.floor(r.q.gold)));
     return d;
-  }));
+  }), goal);
 }
 
 CFG.username = Save.get('name', '') || undefined;
@@ -287,8 +357,8 @@ function startTutorial() {
     { e: '🪖', h: 'Étape 7 : un soldat', t: 'Les soldats se battent pour toi. Dégâts : Noob 1 · Apprenti 2 · Soldat 3 · Pro 4 · Général 5.', do: '👉 Touche 👥 PNJ → 🪖 Soldats → « Noob ».', hl: '#pnj', tab: '🪖 Soldats', item: 'Noob', gold: 100, ok: () => count(0, 'soldier') >= 2 },
     { e: '🧑‍🌾', h: 'Deux villageois spéciaux', t: 'Le Fermier (50 or) rend tes fermes plus riches (+10 %).\nLe Médecin (200 or) soigne tes soldats blessés.' },
     { e: '🏰', h: 'Étape 8 : le château', t: 'Ton château a 5 niveaux. Plus il monte, plus tu peux avoir de soldats (5 · 15 · 30 · 60 · 200) et de bâtiments.', do: '👉 Touche le bouton violet ⬆️ Château en bas.', hl: '#cas', gold: 250, ok: () => G.players[0].castle >= 2 },
-    { e: '➕', h: 'Étape 9 : agrandir ton territoire', t: 'Tu peux prendre de la place sur la carte : +10×10 cases pour 20 or.', do: '👉 Appuie 2 fois sur une case libre juste à côté de ton territoire, puis touche le bouton rouge ⚔️.', gold: 60, ok: () => ownCount() > stepBase },
-    { e: '⚔️', h: 'Étape 10 : attaquer', t: 'Le curseur en bas règle le pourcentage de ton armée envoyée.', do: '👉 Appuie 1 fois sur la carte : ton armée y va.', ok: () => G.sent > 0 },
+    { e: '➕', h: 'Étape 9 : agrandir ton territoire', t: 'Tu peux prendre de la place sur la carte : +10×10 cases pour 20 or.', do: '👉 Appuie 2 fois sur une case libre juste à côté de ton territoire, puis touche ⚔️ (la moitié épée du rond) : tes soldats vont récolter le terrain.', gold: 60, ok: () => ownCount() > stepBase },
+    { e: '⚔️', h: 'Étape 10 : attaquer', t: 'Le curseur en bas règle le pourcentage de ton armée envoyée.', do: '👉 Appuie 2 fois sur un pays ennemi voisin, puis touche ⚔️ rouge : tes soldats attaquent son château. (Pays loin : moitié ⛵ bateau.)', ok: () => G.sent > 0 },
     { e: '🎉', h: 'Bravo, c’est fini !', t: 'Tu vas revenir au menu (+100 XP la 1re fois).\nAgrandis-toi, forme une armée et détruis les bases pour gagner des 💎. Bonne chance !' }
   ];
   si = 0; showStep();
@@ -407,7 +477,7 @@ setInterval(() => { if ($('ranked').style.display === 'flex') showRanked(); }, 1
 $('rback').onclick = () => { hide('ranked'); show('home'); };
 $('rplay').onclick = () => {
   CFG.free = false; CFG.bots = 30; CFG.level = 'normal'; CFG.map = rankedId(); hide('ranked');
-  start(); playing = true; centerOn(G.players[0].base.x, G.players[0].base.y);
+  connecting(() => { start(); playing = true; centerOn(G.players[0].base.x, G.players[0].base.y); });
 };
 // ===== Alerte quand ton pays est attaqué, son on/off, clic =====
 let lastAlert = -99;
@@ -431,3 +501,36 @@ if (new Date().getMonth() === 11) {
   document.body.classList.add('noel');
 }
 
+
+
+// ===== Enveloppe de demande d'alliance (dure 20 s) =====
+const envBox = document.createElement('div'); envBox.id = 'env'; document.body.append(envBox);
+let envShown = null;
+function updateEnv() {
+  const e = playing && !G.over ? G.env : null;
+  if (!e) { envBox.style.display = 'none'; envShown = null; return; }
+  if (envShown !== e) {
+    envShown = e; const nm = G.players[e.other].name;
+    envBox.innerHTML = '<div class="envl"><div class="envi"><b></b></div><div class="envt"><u>' + (e.kind === 'ask' ? 'Demande d’alliance' : 'Renouveler l’alliance ?') + '</u><small>' + (e.kind === 'ask' ? nm + ' te propose une alliance' : 'Ton alliance avec ' + nm + ' va se terminer') + '</small></div></div><div class="envbar"><i></i></div><div class="envb"><button class="y">✔ Oui</button><button class="n">✖ Non</button></div>';
+    envBox.querySelector('.y').onclick = () => answerEnv(true); envBox.querySelector('.n').onclick = () => answerEnv(false);
+    envBox.style.display = 'block';
+  }
+  envBox.querySelector('.envbar i').style.width = Math.max(0, (e.until - G.time) / 20 * 100) + '%';
+}
+setInterval(updateEnv, 150);
+
+
+// ===== Écran « Connexion à la carte… » : 4 à 8 s (au hasard) avant de jouer =====
+const conBox = document.createElement('div'); conBox.id = 'conmap';
+conBox.innerHTML = '<div class="cmt">🗺️ Connexion à la carte…</div><div class="cmb"><i></i></div><div class="cms"></div>';
+document.body.append(conBox);
+let conTimer = null;
+function connecting(go) {
+  const dur = 4000 + Math.random() * 4000, t0 = performance.now(), bar = conBox.querySelector('i'), st = conBox.querySelector('.cms');
+  const steps = ['Recherche des serveurs…', 'Chargement de la carte…', 'Placement des pays…', 'Arrivée des bots…', 'Presque prêt !'];
+  conBox.style.display = 'flex'; bar.style.width = '0%'; clearInterval(conTimer);
+  conTimer = setInterval(() => {
+    const k = Math.min(1, (performance.now() - t0) / dur); bar.style.width = (k * 100) + '%'; st.textContent = steps[Math.min(steps.length - 1, Math.floor(k * steps.length))];
+    if (k >= 1) { clearInterval(conTimer); conBox.style.display = 'none'; go(); }
+  }, 80);
+}
