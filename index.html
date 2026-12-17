@@ -35,6 +35,7 @@
 
 <div id="home">
   <div id="chap"><b>★</b> CHAPITRE 1</div>
+  <button id="bset" title="Réglages">⚙️</button>
   <div class="top"><span id="who" class="chip">👤</span><span id="xpchip" class="chip">⭐ 0 XP</span><span id="gems" class="chip">💎 0</span><span id="wins" class="chip">🏆 0</span></div>
   <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
   <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e3a8a"/><stop offset="1" stop-color="#0b1330"/></linearGradient></defs>
@@ -46,13 +47,29 @@
   <g fill="#d4a017"><circle cx="64" cy="66" r="7"/><circle cx="136" cy="66" r="7"/></g>
   <path d="M74 42 L80 22 L92 34 L100 18 L108 34 L120 22 L126 42 Z" fill="#ffd34d" stroke="#8a6200" stroke-width="3" stroke-linejoin="round"/>
 </svg>
-<h2>MY ARMY</h2><span id="vtest">🚧 VERSION BÊTA 1.28</span><p>Conquiers le monde, carré par carré</p></div>
+<h2>MY ARMY</h2><span id="vtest">VERSION 2.0</span><p>Conquiers le monde, carré par carré</p></div>
   <button id="go" class="big g">▶ Jeu</button>
   <button id="bfree" class="big">🎮 Mode libre</button>
   <button id="btuto" class="big">📖 Tutoriel</button>
   <button id="bres" class="big">🧪 Recherche</button>
   <button id="bshop" class="big">🛒 Boutique</button>
   <button id="bequip" class="big">🎽 Équiper</button>
+</div>
+
+<div id="langpick">
+  <h2>🌍 Language · Langue · Idioma</h2>
+  <button class="big" data-lang="fr">🇫🇷 Français</button>
+  <button class="big" data-lang="en">🇬🇧 English</button>
+  <button class="big" data-lang="es">🇪🇸 Español</button>
+</div>
+
+<div id="settings">
+  <h2>⚙️ Réglages</h2>
+  <p>Langue</p>
+  <div id="slang"><button data-lang="fr">🇫🇷 Français</button><button data-lang="en">🇬🇧 English</button><button data-lang="es">🇪🇸 Español</button></div>
+  <p>Volume du jeu</p>
+  <div id="svol"><span>🔈</span><input id="vol" type="range" min="0" max="100" step="5" value="100"><b id="volv">100%</b></div>
+  <button id="setclose" class="big">← Retour</button>
 </div>
 
 <div id="ranked">
@@ -127,6 +144,8 @@
 <script src="js/bot.js"></script>
 <script src="js/render.js"></script>
 <script src="js/account.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/cine.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>

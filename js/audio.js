@@ -1,11 +1,11 @@
 // Bruitages synthétisés (aucun fichier) : épées, marteaux, trompettes, bêlements… thème médiéval, un peu rigolo.
 // Le son est "débloqué" au premier toucher (les navigateurs l'exigent) et passe par un volume général + compresseur.
 const sfx = (() => {
-  let ac = null, master = null, muted = false, lastHit = 0, lastCoin = 0;
+  let ac = null, master = null, vol = 1, muted = false, lastHit = 0, lastCoin = 0;
   const AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
   const ctx = () => {
     if (!AC || muted) return null;
-    if (!ac) { ac = new AC(); master = ac.createGain(); master.gain.value = 2.2; const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination); }
+    if (!ac) { ac = new AC(); master = ac.createGain(); master.gain.value = 2.2 * vol; const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination); }
     if (ac.state !== 'running') ac.resume();
     return ac;
   };
@@ -33,6 +33,7 @@ const sfx = (() => {
       const play = () => { let t = 0; song.forEach(([f, b]) => { tone(f, b * q * 0.9, 'triangle', 0.09, 0, t); tone(f * 2, b * q * 0.5, 'sine', 0.025, 0, t); t += b * q; }); this._mt = setTimeout(play, (tot + 1.2) * 1000); };
       play();
     },
+    setVol(v) { vol = Math.max(0, Math.min(1, v)); if (master) master.gain.value = 2.2 * vol; },
     toggle() { muted = !muted; if (!muted) { ctx(); setTimeout(() => this.ding(), 60); } return muted; },
     unlock() { const c = ctx(); if (!c || ac._u) return; ac._u = 1; const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); },
     hit() { const n = performance.now(); if (n - lastHit < 110) return; lastHit = n; noise(0.07, 0.2, 2500); tone(1700 + Math.random() * 900, 0.12, 'triangle', 0.14, 800); },   // clang d'épée

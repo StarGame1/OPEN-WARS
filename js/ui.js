@@ -227,7 +227,8 @@ $('who').onclick = openAccount;
 $('asave').onclick = () => {
   const n = $('aname').value.trim().slice(0, 14); if (!n) return toast('Choisis un pseudo');
   const first = !Save.get('name', ''); Save.set('name', n); CFG.username = n; hide('account'); refreshGems();
-  if (first && !Save.get('tuto', false)) startTutorial();
+  if (first && !Save.get('cine', false)) playCinematic(() => { if (!Save.get('tuto', false)) startTutorial(); });      // 1re connexion : cinématique, puis tutoriel
+  else if (first && !Save.get('tuto', false)) startTutorial();
 };
 
 
@@ -349,7 +350,8 @@ function updateRank() {
 }
 
 CFG.username = Save.get('name', '') || undefined;
-Acct.init().finally(() => { if (!Save.get('name', '')) openAccount(); refreshGems(); });
+const afterLang = () => { if (!Save.get('name', '')) openAccount(); else if (!Save.get('cine', false)) playCinematic(() => show('home')); };      // tout le monde voit la cinématique une fois (même les anciens joueurs)
+Acct.init().finally(() => { if (!Save.get('lang', '')) { show('langpick'); } else afterLang(); refreshGems(); });
 
 // ===== Tutoriel guidé : une vraie partie sur une île, le bot reste passif pendant que tu apprends =====
 let TS = [], si = 0, stepBase = 0;
@@ -551,3 +553,14 @@ function connecting(go) {
 
 $('sup').onclick = () => $('shop').scrollTo({ top: 0, behavior: 'smooth' });
 $('sdown').onclick = () => $('shop').scrollTo({ top: $('shop').scrollHeight, behavior: 'smooth' });
+
+
+// ===== Réglages : langue + volume ; choix de la langue au premier lancement =====
+const showSettings = () => { document.querySelectorAll('#slang button').forEach(b => b.classList.toggle('on', b.dataset.lang === LANG)); $('vol').value = Math.round(Save.get('vol', 1) * 100); $('volv').textContent = $('vol').value + '%'; show('settings'); };
+function applyLang(l) { Save.set('lang', l); setLang(l); document.querySelectorAll('#slang button').forEach(b => b.classList.toggle('on', b.dataset.lang === l)); refreshGems(); }
+document.querySelectorAll('#langpick button').forEach(b => b.onclick = () => { applyLang(b.dataset.lang); hide('langpick'); afterLang(); });
+document.querySelectorAll('#slang button').forEach(b => b.onclick = () => applyLang(b.dataset.lang));
+$('bset').onclick = showSettings; $('setclose').onclick = () => hide('settings');
+$('vol').oninput = () => { const v = +$('vol').value / 100; Save.set('vol', v); sfx.setVol(v); $('volv').textContent = $('vol').value + '%'; };
+sfx.setVol(Save.get('vol', 1));
+setLang(Save.get('lang', 'fr'));

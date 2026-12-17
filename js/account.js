@@ -4,6 +4,7 @@ const Acct = {
   ready: false, uid: null, ref: null, db: null, timer: 0,
   async init() {
     try {
+      if (Save.get('sim', false)) return;      // (test privé : on simule un nouveau joueur sans toucher au compte)
       if (!window.claude || !claude.use) return;
       const guard = p => Promise.race([p, new Promise(r => setTimeout(() => r(null), 6000))]);
       const [db, user] = await Promise.all([guard(claude.use('db')), guard(claude.use('user'))]);
