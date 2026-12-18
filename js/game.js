@@ -98,7 +98,6 @@ function recruit(id, kind) {    // soldats : il faut le centre de formation corr
   if (!isOpen(id, resOfKind(kind))) return LOCKMSG;
   if (!c) return '🔒 Construis d’abord : ' + ITEMS['train' + (kind + 1)].name;
   if (p.gold < k.cost) return 'Pas assez d’or (' + k.cost + ' 💰)';
-  if (!G.tuto && G.time < (p.recT || 0)) return '⏳ Un soldat est mort : attends encore ' + Math.ceil(p.recT - G.time) + ' s pour recruter';
   if (count(id, 'soldier') >= CFG.armyMax[p.castle - 1]) return 'Armée au maximum (' + CFG.armyMax[p.castle - 1] + ') : améliore ton château ⬆️';
   if (k.unique && G.units.some(u => u.owner === id && u.type === 'soldier' && u.kind === kind)) return 'Tu as déjà un Général (s’il meurt, tu pourras en recruter un autre)';
   const s = spawnPos(c); p.gold -= k.cost; addUnit(id, 'soldier', s.x, s.y, { kind }); if (id === 0) sfx.recruit(kind); return true;
@@ -133,7 +132,7 @@ function hit(t, dmg, by) {
   if (by !== undefined && by !== t.owner) { const o = G.players[t.owner]; if (o) o.hitT = G.time; if (by === 0 || t.owner === 0) sfx.hit(); }   // pays attaqué → bordure rouge qui clignote
   if (t.hp > 0 || t.dead) return;
   t.dead = true;
-  if (!t.cat) { if (t.type === 'soldier' && !G.tuto) { const q = G.players[t.owner]; if (G.time >= (q.recT || 0)) { q.grp0 = G.time; q.grpN = 1; } else q.grpN++; q.recT = q.grp0 + (q.grpN > 1 ? 5 : 3); } if (by === 0 && t.type === 'soldier') addXp(2); const i = G.units.indexOf(t); if (i >= 0) G.units.splice(i, 1); return; }   // une unité meurt (si c'est le Général, on pourra en recruter un autre)
+  if (!t.cat) { if (by === 0 && t.type === 'soldier') addXp(2); const i = G.units.indexOf(t); if (i >= 0) G.units.splice(i, 1); return; }   // une unité meurt (si c'est le Général, on pourra en recruter un autre)
   G.blds.splice(G.blds.indexOf(t), 1); cellsOf(t).forEach(([cx, cy]) => G.grid[cy][cx] = null);
   if (G.selected === t) G.selected = null;
   if (t.type === 'base') eliminate(t.owner, by);
