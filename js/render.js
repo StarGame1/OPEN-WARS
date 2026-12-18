@@ -152,18 +152,52 @@ function drawTile(g, x, y) {
   else g.fillStyle = tileColor(tl, GameMap.def.biome);
   g.fillRect(x * T, y * T, T, T);
   g.fillStyle = h < .5 ? 'rgba(255,255,255,' + (0.035 * (1 - h * 2)) + ')' : 'rgba(0,0,0,' + (0.045 * (h * 2 - 1)) + ')'; g.fillRect(x * T, y * T, T, T);      // légère variation de teinte par case, sans quadrillage
+  if (tl.t === 4 || tl.t === 5) drawRelief(g, x, y, T, tl, h);
+  else if (tl.t !== 1) { const sh = (isMt(x - 1, y) ? 1 : 0) + (isMt(x, y - 1) ? 1 : 0) + (isMt(x - 1, y - 1) ? 1 : 0); if (sh) { g.fillStyle = 'rgba(20,20,40,' + (0.07 * sh) + ')'; g.fillRect(x * T, y * T, T, T); } }      // ombre portée de la montagne (lumière au nord-ouest)
   if (tl.t === 6) drawTree(g, x, y, T, GameMap.def.biome === 'snow');
 }
+// ===== Relief des montagnes (purement visuel) : ombres, hauteur, pics avec face éclairée / face sombre et neige au sommet =====
+let mtHc = null;
+const isMt = (x, y) => { const t = GameMap.tiles[y]?.[x]; return !!t && (t.t === 4 || t.t === 5); };
+function mtHeight(x, y) {      // hauteur d'une case : plus elle est entourée de montagne, plus elle est haute (0 à 1)
+  if (!isMt(x, y)) return 0; const W = CFG.W; if (!mtHc || mtHc.length !== W * CFG.H) mtHc = new Float32Array(W * CFG.H).fill(-1);
+  const k = y * W + x; if (mtHc[k] >= 0) return mtHc[k];
+  let n = 0; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (isMt(x + i, y + j)) n++;
+  return mtHc[k] = n / 25;
+}
+function drawRelief(g, x, y, T, tl, h) {
+  const X = x * T, Y = y * T, hv = mtHeight(x, y), slope = (mtHeight(x + 1, y + 1) - mtHeight(x - 1, y - 1)) * 1.6 + (mtHeight(x + 1, y) - mtHeight(x - 1, y)) * 0.8;
+  g.fillStyle = 'rgba(255,255,255,' + (0.04 + hv * 0.22) + ')'; g.fillRect(X, Y, T, T);      // plus haut = plus clair
+  if (slope > 0.02) g.fillStyle = 'rgba(255,255,255,' + Math.min(0.28, slope * 0.6) + ')'; else g.fillStyle = 'rgba(15,15,35,' + Math.min(0.32, -slope * 0.7 + 0.04) + ')';
+  g.fillRect(X, Y, T, T);      // face tournée vers la lumière = claire, face à l'ombre = sombre
+}
+const peakBase = (x, y) => isMt(x, y) && mtHeight(x, y) > 0.28 && tHash(x * 3 + 11, y * 5 + 2) < 0.24;
+const isPeak = (x, y) => peakBase(x, y) && !peakBase(x - 1, y) && !peakBase(x - 2, y) && !peakBase(x, y - 1) && !peakBase(x - 1, y - 1) && !peakBase(x + 1, y - 1);
+function drawPeak(g, x, y, T) {      // un vrai pic qui dépasse un peu sur les cases voisines : face éclairée à gauche, face sombre à droite, neige en haut
+  const hv = mtHeight(x, y), h2 = tHash(x * 5 + 3, y * 7 + 1), tl = GameMap.tiles[y][x];
+  const cx = (x + 0.5 + (h2 - 0.5) * 0.5) * T, by = (y + 0.95) * T, w = T * (1.0 + hv * 0.9 + h2 * 0.3), ph = T * (1.2 + hv * 1.3 + h2 * 0.5), ax = cx + (h2 - 0.5) * T * 0.3, ay = by - ph;
+  g.fillStyle = 'rgba(0,0,20,0.20)'; g.beginPath(); g.ellipse(cx + w * 0.35, by, w * 0.85, T * 0.2, 0, 0, 6.283); g.fill();      // ombre au sol
+  g.fillStyle = 'rgba(95,95,110,0.55)'; g.beginPath(); g.moveTo(cx - w, by); g.lineTo(ax - w * 0.12, ay + ph * 0.45); g.lineTo(ax, ay); g.lineTo(ax + w * 0.14, ay + ph * 0.4); g.lineTo(cx + w, by); g.closePath(); g.fill();
+  g.fillStyle = 'rgba(255,255,255,0.32)'; g.beginPath(); g.moveTo(cx - w, by); g.lineTo(ax - w * 0.12, ay + ph * 0.45); g.lineTo(ax, ay); g.lineTo(ax + w * 0.1, by); g.closePath(); g.fill();      // face éclairée
+  g.fillStyle = 'rgba(8,8,30,0.30)'; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax + w * 0.14, ay + ph * 0.4); g.lineTo(cx + w, by); g.lineTo(ax + w * 0.1, by); g.closePath(); g.fill();      // face dans l'ombre
+  if (hv > 0.5 || tl.t === 5) {      // neige au sommet
+    const sh = ph * 0.34; g.fillStyle = 'rgba(255,255,255,0.95)'; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax - w * 0.3, ay + sh); g.lineTo(ax - w * 0.14, ay + sh * 0.75); g.lineTo(ax, ay + sh * 1.05); g.lineTo(ax + w * 0.13, ay + sh * 0.78); g.lineTo(ax + w * 0.3, ay + sh * 0.95); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(120,140,185,0.45)'; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax + w * 0.3, ay + sh * 0.95); g.lineTo(ax + w * 0.13, ay + sh * 0.78); g.lineTo(ax, ay + sh * 1.05); g.closePath(); g.fill();
+  }
+}
+function drawPeaks(g, x0, y0, x1, y1) { const T = CFG.T; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (GameMap.inb(x, y) && isPeak(x, y)) drawPeak(g, x, y, T); }
 function buildGround() {
   const { W, H, T } = CFG; groundC = groundC || mkCanvas(); groundC.width = W * T; groundC.height = H * T;
-  const g = groundC.getContext('2d'); calcDepth();
+  const g = groundC.getContext('2d'); calcDepth(); mtHc = null;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) drawTile(g, x, y);
+  drawPeaks(g, 0, 0, W - 1, H - 1);
 }
 function refreshTile(x, y) {
   SNOW.q = -1;      // un arbre vient d'être coupé : on redessine seulement les cases touchées (pas toute la carte)
   if (!groundC) return; const g = groundC.getContext('2d');
   if (y > 0) drawTile(g, x, y - 1);
   drawTile(g, x, y);
+  drawPeaks(g, x - 2, y, x + 2, y + 4);
   if (GameMap.inb(x, y + 1) && GameMap.tiles[y + 1][x].t === 6) drawTree(g, x, y + 1, CFG.T, GameMap.def.biome === 'snow');
   if (y > 1 && GameMap.tiles[y - 1][x].t === 6) drawTree(g, x, y - 1, CFG.T, GameMap.def.biome === 'snow');
 }

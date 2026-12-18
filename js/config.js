@@ -2,13 +2,13 @@
 const CFG = {
   W: 180, H: 110, T: 16,
   startGold: 50, bots: 3, level: 'normal', map: 'tuto', free: false, maps: { continents: 0.46, archipel: 0.52, pangee: 0.38 }, startReach: 4,
-  levels: { facile: { think: 4, att: [10, 14], inc: 0.8, bonus: 0, border: 0.05, grace: 240, tactic: 0, grow: 0.2 }, normal: { think: 2.5, att: [6, 9], inc: 1, bonus: 0, border: 0.12, grace: 150, tactic: 1, grow: 0.35 }, difficile: { think: 1.5, att: [4, 6], inc: 1.3, bonus: 60, border: 0.25, grace: 90, tactic: 2, grow: 0.5 } },
+  levels: { facile: { think: 2, att: [10, 14], inc: 1, bonus: 0, border: 0.05, grace: 240, tactic: 0, grow: 0.2 }, normal: { think: 2, att: [6, 9], inc: 1, bonus: 0, border: 0.12, grace: 150, tactic: 1, grow: 0.35 }, difficile: { think: 1.5, att: [4, 6], inc: 1, bonus: 60, border: 0.25, grace: 90, tactic: 2, grow: 0.5 } },
   cost: { soldier: 10, civilian: 15, factory: 60, wall: 10, house: 40, barracks: 80, field: 30 },
   hp: { base: 600, factory: 120, wall: 60, house: 100, barracks: 150, field: 50, soldier: 30, civilian: 10 },
   buildReach: 6,        // distance max autour de tes bâtiments pour construire
-  basePop: 3, popPerHouse: 3, maxArmy: 80, armyMax: [5, 15, 30, 60, 200], respawn: 10, portMax: [2, 4, 6, 8, 10], fportMax: [1, 2, 3, 4, 5],
-  baseIncome: 1, incomeCivilian: 0.5, 
-  soldierDmg: 4, hitEvery: 0.5, soldierSpeed: 4, fieldRate: 3, factoryRate: 10, extendCost: 20, extendTiles: 100, baseEvery: 4, buildEvery: 6,
+  basePop: 3, popPerHouse: 3, maxArmy: 80, armyMax: [10, 30, 60, 120, 400], respawn: 10, portMax: [2, 4, 6, 8, 10], fportMax: [1, 2, 3, 4, 5],
+  baseIncome: 0.5, incomeCivilian: 0.5, 
+  soldierDmg: 4, hitEvery: 0.5, soldierSpeed: 4, fieldRate: 3, factoryRate: 10, extendCost: 20, extendTiles: 100, baseEvery: 2, buildEvery: 6,
   fieldCost: [20, 30, 50], factoryCost: [60, 100, 150], castleCost: [150, 300, 2500, 20000], fieldMax: [3, 5, 7, 12, 20], factoryMax: [1, 2, 3, 5, 9], expandCost: 30, expandStep: 15, maxExpand: 30,
   trainTime: 4, upgradeCost: 100, maxLevel: 5, batchPerLevel: 3
 };

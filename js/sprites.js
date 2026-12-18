@@ -27,15 +27,16 @@ function skinUnit(ctx, u, color, which) {
   const T = CFG.T, ps = T / 8, key = 'sk' + which + color + T + (u.kind || 0), grid = SKSPR[which];
   let c = spriteCache[key];
   if (!c) {
-    c = spriteCache[key] = document.createElement('canvas'); c.width = Math.ceil(10 * ps); c.height = Math.ceil(11 * ps);
+    const cols = grid[0].length, rows = grid.length, f = rows > 11 ? 11 / rows : 1, q = ps * f;      // les sprites plus détaillés (plus de lignes) sont réduits pour garder la même taille à l'écran
+    c = spriteCache[key] = document.createElement('canvas'); c.width = Math.ceil(cols * q); c.height = Math.ceil(rows * q); c._o = [(8 * ps - cols * q) / 2, 8 * ps - rows * q];
     const g = c.getContext('2d'), pal = { ...SKPAL, b: color };
     if (which === 'santa') { pal.y = ['#b08d57', '#cd7f32', '#9aa0a8', '#ffd34d', '#ffffff'][u.kind || 0]; }
     else if (SKPALS[which]) Object.assign(pal, SKPALS[which]);
     else { pal.g = '#1f9d3a'; pal.R = '#d11f1f'; pal.r = '#d11f1f'; pal.w = '#ffffff'; }
-    grid.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; g.fillStyle = pal[ch] || '#f0f'; g.fillRect(i * ps, j * ps, ps + 0.4, ps + 0.4); }));
-    g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(2 * ps, 10.6 * ps, 6 * ps, 0.4 * ps);
+    grid.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; g.fillStyle = pal[ch] || '#f0f'; g.fillRect(i * q, j * q, q + 0.4, q + 0.4); }));
+    g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(cols * q * 0.2, rows * q - 0.4 * q, cols * q * 0.6, 0.4 * q);
   }
-  ctx.drawImage(c, u.x * T - ps, u.y * T - 3 * ps);
+  ctx.drawImage(c, u.x * T + c._o[0], u.y * T + c._o[1]);
 }
 function drawUnit(ctx, u, color) {      // chaque sprite est dessiné une seule fois puis copié (indispensable avec des milliers d'unités)
   const hat = G_SKINPREV ? (u.type === 'soldier' ? (SOLDIER_SKINS.includes(G_SKINPREV) ? G_SKINPREV : '') : (G_SKINPREV === 'elf' ? 'elf' : '')) : (u.type === 'soldier' ? soldierSkin(u.owner) : (pskin(u.owner, 'elf') ? 'elf' : ''));

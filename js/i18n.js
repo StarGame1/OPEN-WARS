@@ -640,29 +640,29 @@ const I18N = {
 "A port is built on your territory, by the water 🌊",
 "Un puerto se construye en tu territorio, junto al agua 🌊"
 ],
-"Un villageois rapporte de l’or toutes les 4 secondes. Tu en as autant que tes maisons le permettent.": [
-"A villager brings gold every 4 seconds. You have as many as your houses allow.",
-"Un aldeano da oro cada 4 segundos. Tienes tantos como permitan tus casas."
+"Un villageois rapporte de l’or toutes les 2 secondes. Tu en as autant que tes maisons le permettent.": [
+"A villager brings gold every 2 seconds. You have as many as your houses allow.",
+"Un aldeano da oro cada 2 segundos. Tienes tantos como permitan tus casas."
 ],
 "Un villageois spécial qui t’aide à gagner plus d’or ou à soigner.": [
 "A special villager who helps you earn more gold or heal.",
 "Un aldeano especial que te ayuda a ganar más oro o a curar."
 ],
-"Une ferme produit de l’or toute seule, toutes les 6 secondes.": [
-"A farm makes gold by itself, every 6 seconds.",
-"Una granja produce oro sola, cada 6 segundos."
+"Une ferme produit de l’or toute seule, toutes les 2 secondes.": [
+"A farm makes gold by itself, every 2 seconds.",
+"Una granja produce oro sola, cada 2 segundos."
 ],
-"Une ferme te donne de l’or toute seule, toutes les 6 secondes. L’or sert à tout acheter.": [
-"A farm gives you gold by itself, every 6 seconds. Gold buys everything.",
-"Una granja te da oro sola, cada 6 segundos. El oro sirve para comprarlo todo."
+"Une ferme te donne de l’or toute seule, toutes les 2 secondes. L’or sert à tout acheter.": [
+"A farm gives you gold by itself, every 2 seconds. Gold buys everything.",
+"Una granja te da oro sola, cada 2 segundos. El oro sirve para comprarlo todo."
 ],
 "Une maison fait vivre des villageois : plus elle est grande, plus il y en a, et ils te rapportent de l’or.": [
 "A house shelters villagers: the bigger it is, the more there are, and they bring you gold.",
 "Una casa aloja aldeanos: cuanto más grande, más hay, y te dan oro."
 ],
-"Une usine produit beaucoup d’or toutes les 6 secondes.": [
-"A factory makes lots of gold every 6 seconds.",
-"Una fábrica produce mucho oro cada 6 segundos."
+"Une usine produit beaucoup d’or toutes les 4 secondes.": [
+"A factory makes lots of gold every 4 seconds.",
+"Una fábrica produce mucho oro cada 4 segundos."
 ],
 "Une usine rapporte beaucoup plus d’or qu’une ferme. Au début tu peux avoir 3 fermes et 1 usine.": [
 "A factory earns much more gold than a farm. At the start you can have 3 farms and 1 factory.",

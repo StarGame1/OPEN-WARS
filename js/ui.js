@@ -167,7 +167,7 @@ function showSwd(cx, cy, t) {
   if (!land) swMsg = 'Vise une case de terre';
   else if (o === 0) swMsg = 'C’est déjà ton pays';
   else if (isAlly) swMsg = 'C’est ton allié : pas d’attaque';
-  else if (o < 0) { swOk = nearOwn(0, t.x, t.y, 10); swMsg = swOk ? '' : 'Trop loin de ton territoire'; swFn = () => { const n = grabLand(0, t.x, t.y, 0.1); toast(n ? '⚔️ ' + n + ' soldats vont récolter le terrain' : 'Pas de soldat libre'); }; }
+  else if (o < 0) { swOk = nearOwn(0, t.x, t.y, 10); swMsg = swOk ? '' : 'Trop loin de ton territoire'; swFn = () => { const n = grabLand(0, t.x, t.y, 0.1); toast(n > 0 ? '⚔️ ' + n + ' soldat' + (n > 1 ? 's vont' : ' va') + ' récolter le terrain' : n < 0 ? '🚫 Impossible d’atteindre ce terrain libre (mer, montagne…) : essaie un autre endroit' : 'Pas de soldat libre'); }; }
   else { swOk = neighborsOf(0).includes(o); swMsg = swOk ? '' : 'Pas de frontière commune : utilise le bateau'; swFn = () => { const n = assaultCastle(0, o, pct()); toast(n ? '⚔️ ' + n + ' soldats attaquent le château !' : 'Pas de soldat libre'); if (n) helpAllies(o); }; }
   let boOk = false, boMsg = 'Vise une case de terre près de l’eau', boFn = null;
   if (land && o !== 0 && !isAlly && waterNear(t.x, t.y, 5)) {
@@ -275,7 +275,7 @@ function renderShop() {
     return;
   }
   if (shopTab === 'n' && shopCat) { const bk = document.createElement('button'); bk.className = 'eqall'; bk.textContent = '◀ Retour au catalogue'; bk.onclick = () => { shopCat = null; renderShop(); }; box.append(bk); const t = document.createElement('p'); t.className = 'eqnote'; t.textContent = '🪖 Skins de soldats'; box.append(t); }
-  const list = shopTab === 'eq' ? SKINS.filter(s => skinOwned(s.id)) : SKINS.filter(s => (s.shop === 'n') === (shopTab === 'n') && (shopTab !== 'n' || s.grp === shopCat));
+  const list = shopTab === 'eq' ? SKINS.filter(s => skinOwned(s.id)) : SKINS.filter(s => s.shop !== 'r' && (s.shop === 'n') === (shopTab === 'n') && (shopTab !== 'n' || s.grp === shopCat));
   if (shopTab === 'eq') {
     const n = document.createElement('p'); n.className = 'eqnote'; n.textContent = list.length ? 'Touche un skin pour l’équiper ou le retirer. Tu peux en équiper autant que tu veux.' : 'Tu n’as encore acheté aucun skin. Va les acheter dans la 🛒 Boutique !'; box.append(n);
     if (list.length > 1) { const all = document.createElement('button'); all.className = 'eqall'; const allOn = equipOnly(list.map(s => s.id)).every(id => skinOn(id)); all.textContent = allOn ? 'Tout retirer' : 'Tout équiper'; all.onclick = () => { Save.set('skinon', allOn ? [] : equipOnly(list.map(s => s.id))); renderShop(); }; box.append(all); }
@@ -344,7 +344,7 @@ function updateRank() {
   $('rank').replaceChildren(head, ...rows.map(([n, r]) => {
     const d = document.createElement('div'); d.className = 'rk' + (r.q.id === 0 ? ' me' : '');
     const f = (v, t) => { const s = document.createElement('span'); s.textContent = v; if (t) s.title = t; return s; };
-    const nm = f(r.q.name); nm.style.borderLeft = '4px solid ' + r.q.color; nm.style.paddingLeft = '5px'; if (r.q.id !== 0 && allied(0, r.q.id)) { const al = document.createElement('b'); al.className = 'allyi'; const s = Math.ceil(allyLeft(0, r.q.id)); al.textContent = '🤝' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); nm.append(al); }
+    const nm = f(r.q.name); nm.style.borderLeft = '4px solid ' + r.q.color; nm.style.paddingLeft = '5px'; if (r.q.id !== 0 && r.q.strat && r.q.strat !== 'equilibre') { const sb = document.createElement('b'); sb.className = 'allyi'; sb.textContent = { eco: '🐷', depensier: '💸', riche: '💰', puissant: '⚔️' }[r.q.strat]; sb.title = r.q.strat; nm.append(sb); } if (r.q.id !== 0 && r.q.adv !== undefined && Math.abs(r.q.adv - 1) > 0.15) { const rs = document.createElement('b'); rs.className = 'allyi'; rs.textContent = r.q.adv > 1 ? '🧪▲' : '🧪▼'; rs.title = r.q.adv > 1 ? 'Plus avancé que toi en recherche' : 'Moins avancé que toi en recherche'; nm.append(rs); } if (r.q.id !== 0 && allied(0, r.q.id)) { const al = document.createElement('b'); al.className = 'allyi'; const s = Math.ceil(allyLeft(0, r.q.id)); al.textContent = '🤝' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); nm.append(al); }
     d.append(f(n), nm, f((r.t < 10 ? r.t.toFixed(1) : Math.round(r.t)) + '%'), f(r.s), f(Math.floor(r.q.gold) >= 10000 ? (r.q.gold / 1000).toFixed(0) + 'k' : Math.floor(r.q.gold)));
     return d;
   }), goal);
@@ -365,12 +365,12 @@ function startTutorial() {
     { e: '👋', h: 'Bienvenue !', t: 'Dans My Army, tu construis un village, tu fais une armée et tu prends les pays des autres. Ce tutoriel dure 2 minutes.' },
     { e: '🏆', h: 'Le but du jeu', t: 'Détruis toutes les bases ennemies pour gagner.\n💎 1 base détruite = 1 diamant · 🏆 partie gagnée = 6 diamants.' },
     { e: '🗺️', h: 'Ton territoire', t: 'Ta zone est colorée avec un bord foncé. Tu peux construire seulement à l’intérieur.\nTu peux bouger la carte avec ton doigt et zoomer avec ＋ et −.' },
-    { e: '🌾', h: 'Étape 1 : une ferme', t: 'Une ferme te donne de l’or toute seule, toutes les 6 secondes. L’or sert à tout acheter.', do: '👉 Touche 🔨 Construire → 🌾 Fermes → « Ferme du pauvre », puis touche une case de ton territoire.', hl: '#hammer', tab: '🌾 Fermes', item: 'Ferme du pauvre', gold: 150, ok: () => nCat(0, 'farm') >= 1 },
+    { e: '🌾', h: 'Étape 1 : une ferme', t: 'Une ferme te donne de l’or toute seule, toutes les 2 secondes. L’or sert à tout acheter.', do: '👉 Touche 🔨 Construire → 🌾 Fermes → « Ferme du pauvre », puis touche une case de ton territoire.', hl: '#hammer', tab: '🌾 Fermes', item: 'Ferme du pauvre', gold: 150, ok: () => nCat(0, 'farm') >= 1 },
     { e: '🏭', h: 'Étape 2 : une usine', t: 'Une usine rapporte beaucoup plus d’or qu’une ferme. Au début tu peux avoir 3 fermes et 1 usine.', do: '👉 Touche 🔨 Construire → 🏭 Usines → « Usine du pauvre », puis touche une case.', hl: '#hammer', tab: '🏭 Usines', item: 'Usine du pauvre', gold: 250, ok: () => nCat(0, 'fact') >= 1 },
     { e: '🏠', h: 'Étape 3 : une maison', t: 'Les villageois habitent dans des maisons. Plus la maison est chère, plus elle a de places (et plus elle est belle !).', do: '👉 Touche 🔨 Construire → 🏠 Maisons → « Maison du pauvre », puis touche une case.', hl: '#hammer', tab: '🏠 Maisons', item: 'Maison du pauvre', gold: 100, ok: () => nCat(0, 'house') >= 1 },
     { e: '🧱', h: 'Étape 4 : un mur', t: 'Un mur ralentit l’ennemi : il doit le casser pour passer.', do: '👉 Touche 🔨 Construire → 🧱 Murs → « Mur en bois mal fait », puis touche une case.', hl: '#hammer', tab: '🧱 Murs', item: 'Mur en bois', gold: 100, ok: () => nCat(0, 'wall') >= 1 },
     { e: '🛖', h: 'Étape 5 : former des soldats', t: 'Pour avoir des soldats, il faut un centre de formation. Chaque centre débloque un type de soldat et ne se construit qu’une fois.', do: '👉 Touche 🔨 Construire → 🛖 Formation → « Centre de formation Noob », puis touche une case.', hl: '#hammer', tab: '🛖 Formation', item: 'Centre de formation Noob', gold: 250, ok: () => hasCenter(0, 0) },
-    { e: '👷', h: 'Étape 6 : un villageois', t: 'Un villageois rapporte de l’or toutes les 4 secondes. Tu en as autant que tes maisons le permettent.', do: '👉 Touche 👥 PNJ → 👷 Villageois → « Villageois ».', hl: '#pnj', tab: '👷 Villageois', item: 'Villageois', gold: 100, ok: () => count(0, 'civilian') >= 2 },
+    { e: '👷', h: 'Étape 6 : un villageois', t: 'Un villageois rapporte de l’or toutes les 2 secondes. Tu en as autant que tes maisons le permettent.', do: '👉 Touche 👥 PNJ → 👷 Villageois → « Villageois ».', hl: '#pnj', tab: '👷 Villageois', item: 'Villageois', gold: 100, ok: () => count(0, 'civilian') >= 2 },
     { e: '🪖', h: 'Étape 7 : un soldat', t: 'Les soldats se battent pour toi. Dégâts : Noob 1 · Apprenti 2 · Soldat 3 · Pro 4 · Général 5.', do: '👉 Touche 👥 PNJ → 🪖 Soldats → « Noob ».', hl: '#pnj', tab: '🪖 Soldats', item: 'Noob', gold: 100, ok: () => count(0, 'soldier') >= 2 },
     { e: '🧑‍🌾', h: 'Deux villageois spéciaux', t: 'Le Fermier (50 or) rend tes fermes plus riches (+10 %).\nLe Médecin (200 or) soigne tes soldats blessés.' },
     { e: '🏰', h: 'Étape 8 : le château', t: 'Ton château a 5 niveaux. Plus il monte, plus tu peux avoir de soldats (5 · 15 · 30 · 60 · 200) et de bâtiments.', do: '👉 Touche le bouton violet ⬆️ Château en bas.', hl: '#cas', gold: 250, ok: () => G.players[0].castle >= 2 },
@@ -420,9 +420,9 @@ function renderSheet() {
   else { tab('🪖 Soldats', pCat === 'sol', () => { pCat = 'sol'; renderSheet(); }); tab('👷 Villageois', pCat === 'vil', () => { pCat = 'vil'; renderSheet(); }); [1, 5, 10].forEach(q => tab('×' + q, qty === q, () => { qty = q; renderSheet(); })); }
   tab('✕', false, closeSheet);
   const buy = (n, fn) => { let ok = 0, why; for (let i = 0; i < n; i++) { const r = fn(); if (r === true) ok++; else { why = r; break; } } toast(ok ? '✅ ' + ok + ' recruté(s)' : why); renderSheet(); };
-  if (sheetMode === 'build') Object.values(ITEMS).filter(i => i.cat === bCat).forEach(it => {
+  if (sheetMode === 'build') Object.values(ITEMS).filter(i => i.cat === bCat && !i.hide).forEach(it => {
     const built = it.once && G.blds.some(b => b.owner === 0 && b.type === it.id);
-    const stat = it.cat === 'house' ? 'capacité ' + it.cap + ((it.w || 1) * (it.h || 1) > 1 ? ' · ' + (it.w || 1) * (it.h || 1) + ' blocs' : '') : it.rate ? '+' + it.rate + ' or/s' : it.cat === 'wall' ? 'résistance ' + it.hp / 10 : it.coast ? 'au bord de l’eau · ' + (it.cat === 'mport' ? CFG.portMax[0] + ' max au départ' : CFG.fportMax[0] + ' max au départ') : 'débloque ' + SOLDIERS[it.kind].name + ' · 1 seul';
+    const stat = it.cat === 'house' ? 'capacité ' + it.cap + ((it.w || 1) * (it.h || 1) > 1 ? ' · ' + (it.w || 1) * (it.h || 1) + ' blocs' : '') : it.rate ? '+' + it.rate + ' or/s' : it.cat === 'wall' ? 'résistance ' + it.hp / 10 : it.coast ? 'au bord de l’eau · ' + (it.cat === 'mport' ? CFG.portMax[0] + ' max au départ' : CFG.fportMax[0] + ' max au départ') : it.info ? it.info : 'débloque ' + SOLDIERS[it.kind].name + ' · 1 seul';
     const open = isOpen(0, resOfItem(it.id));
     item(it.name, it.cost + ' 💰 · ' + stat + (built ? ' · ✔ construit' : '') + (open ? '' : ' · 🧪 recherche requise'), built || !open, () => { if (!open) return toast(LOCKMSG); G.tool = it.id; $('del').classList.remove('on'); $('hammer').classList.add('on'); closeSheet(); toast(it.name + ' : touche une case de ton territoire'); });
   });
@@ -440,7 +440,7 @@ function sizeCanvas() {       // chaque carte a sa taille
 // ===== 🧪 Recherche : dépense ton XP pour débloquer les niveaux supérieurs =====
 const RES_CATS = [['boat', '⛵ Bateaux'], ['house', '🏠 Maisons'], ['farm', '🌾 Fermes'], ['fact', '🏭 Usines'], ['wall', '🧱 Murs'], ['sol', '🪖 Soldats'], ['vil', '👷 Villageois']];
 let rCat = 'house';
-const WHAT = { house: 'Une maison fait vivre des villageois : plus elle est grande, plus il y en a, et ils te rapportent de l’or.', farm: 'Une ferme produit de l’or toute seule, toutes les 6 secondes.', fact: 'Une usine produit beaucoup d’or toutes les 6 secondes.', wall: 'Un mur arrête les ennemis. Plus il est solide, plus il résiste.', sol: 'Un centre de formation + un soldat plus fort, pour mieux combattre.', vil: 'Un villageois spécial qui t’aide à gagner plus d’or ou à soigner.', boat: 'Un bateau pour traverser l’eau (soldats) ou pêcher de l’or.' };
+const WHAT = { house: 'Une maison fait vivre des villageois : plus elle est grande, plus il y en a, et ils te rapportent de l’or.', farm: 'Une ferme produit de l’or toute seule, toutes les 2 secondes.', fact: 'Une usine produit beaucoup d’or toutes les 4 secondes.', wall: 'Un mur arrête les ennemis. Plus il est solide, plus il résiste.', sol: 'Un centre de formation + un soldat plus fort, pour mieux combattre.', vil: 'Un villageois spécial qui t’aide à gagner plus d’or ou à soigner.', boat: 'Un bateau pour traverser l’eau (soldats) ou pêcher de l’or.' };
 function resIcon(r) {      // petite image du bâtiment / soldat / villageois à gauche de la ligne
   const box = document.createElement('div'); box.className = 'ricon';
   try {
