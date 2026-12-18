@@ -195,13 +195,39 @@ function separate(u, dt) {      // les soldats ne se superposent pas : ils s'éc
     if (GameMap.passable(rx, ry) && !(b && b.owner !== u.owner && !allied(u.owner, b.owner))) { u.x = nx; u.y = ny; }
   }
 }
+// ----- contournement des lacs et des mers : si un soldat (ou canon, char…) est bloqué sur la plage en allant tout droit, il suit un vrai chemin autour de l'eau -----
+const PFC = new Map(); let pfT = -1, pfN = 0;
+function pathField(tx, ty) {      // champ de distance vers la cible (partagé entre tous les soldats qui vont au même endroit, gardé 8 s)
+  if (pfT !== G.time) { pfT = G.time; pfN = 0; }
+  const key = tx + ',' + ty, c = PFC.get(key);
+  if (c && G.time >= c.t && G.time - c.t < 8) return c.f;
+  if (pfN >= 2) return undefined;      // on ne calcule pas plus de 2 chemins à la fois (le soldat réessaiera à l'image suivante)
+  pfN++;
+  let f = null; for (let r = 0; r <= 3 && !f; r++) for (let dy = -r; dy <= r && !f; dy++) for (let dx = -r; dx <= r && !f; dx++) if (Math.max(Math.abs(dx), Math.abs(dy)) === r && GameMap.passable(tx + dx, ty + dy)) f = makeField(tx + dx, ty + dy);
+  if (PFC.size > 10) PFC.delete(PFC.keys().next().value);
+  PFC.set(key, { f, t: G.time }); return f;
+}
+function straightClear(x0, y0, x1, y1) { const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / 0.6); for (let i = 1; i <= n; i++) { const k = i / n; if (!GameMap.passable(Math.round(x0 + (x1 - x0) * k), Math.round(y0 + (y1 - y0) * k))) return false; } return true; }
+function stepPath(u, tx, ty, s, dt) {      // renvoie true s'il a avancé en suivant le chemin ; false = reprendre la marche directe
+  u.pmT = (u.pmT || 0) + dt; if (u.pmT > 25 || straightClear(u.x, u.y, tx, ty)) { u.pm = false; u.stk = 0; return false; }
+  const f = pathField(Math.round(tx), Math.round(ty)); if (f === undefined) return true;      // en attente de calcul : on ne bouge pas cette image
+  const W = CFG.W, cx = Math.round(u.x), cy = Math.round(u.y), here = f ? f[cy * W + cx] : -1;
+  if (!f || here < 0) { u.pm = false; u.stk = 0; u.nop = G.time + 3; return false; }      // la cible est inatteignable à pied (autre île…)
+  if (here === 0) { u.pm = false; u.stk = 0; return false; }
+  let best = null, bv = here; for (const [dx, dy] of DIRS) { const nx = cx + dx, ny = cy + dy; if (!GameMap.inb(nx, ny)) continue; const v = f[ny * W + nx]; if (v >= 0 && v < bv) { bv = v; best = [nx, ny]; } }
+  if (!best) { u.pm = false; u.stk = 0; return false; }
+  const ddx = best[0] - u.x, ddy = best[1] - u.y, dd = Math.hypot(ddx, ddy) || 1, st = Math.min(s, dd); u.x += ddx / dd * st; u.y += ddy / dd * st; return true;
+}
 function moveToward(u, tx, ty, speed, dt) {
   const dx = tx - u.x, dy = ty - u.y, d = Math.hypot(dx, dy), s = speed * dt;
   const land = (u.type === 'soldier' || u.type === 'civilian' || u.type === 'cannon' || u.type === 'tank') && GameMap.passable(Math.round(u.x), Math.round(u.y));      // soldats et villageois ne marchent jamais sur l'eau
+  if (land && u.pm && d > 0.5 && stepPath(u, tx, ty, s, dt)) return false;
   const ok = (x, y) => !land || GameMap.passable(Math.round(x), Math.round(y));
   const arrive = d <= s, nx = arrive ? tx : u.x + dx / d * s, ny = arrive ? ty : u.y + dy / d * s;
-  if (ok(nx, ny)) { u.x = nx; u.y = ny; return arrive; }
+  if (ok(nx, ny)) { u.x = nx; u.y = ny; if (u.stk) u.stk = Math.max(0, u.stk - dt); return arrive; }
+  const ox = u.x, oy = u.y;
   if (ok(nx, u.y)) u.x = nx; else if (ok(u.x, ny)) u.y = ny;      // on glisse le long du bord
+  if (land && d > 2.5 && Math.hypot(u.x - ox, u.y - oy) < s * 0.5) { u.stk = (u.stk || 0) + dt; if (u.stk > 0.5 && G.time >= (u.nop || 0)) { u.pm = true; u.pmT = 0; } }      // coincé sur la plage : on cherche un chemin
   return false;
 }
 function stepCivil(u, dt) {
