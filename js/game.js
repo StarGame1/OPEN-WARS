@@ -4,7 +4,7 @@ const DIRS = [[1,0],[-1,0],[0,1],[0,-1]];
 const fx = (b, text) => G.fx.push({ x: b.x + 0.5, y: b.y, text, t: 1 });   // petit "+or" qui monte
 
 function newGame() {
-  Object.assign(G, { al: {}, wait: [], env: null, envQ: [], grudge: {}, players: [], units: [], blds: [], time: 0, over: false, selected: null, tool: null, mark: null, fx: [], gems: 0, tuto: false, sent: 0, cells: new Map(), gens: [], cellT: 0, boats: [], selBoat: null, free: !!CFG.free, pend: [], rsv: new Set(), pops: [], b0: [], xp: 0, xpT: 0, res: new Set(Save.get('research', [])) });
+  Object.assign(G, { al: {}, wait: [], env: null, envQ: [], grudge: {}, players: [], units: [], blds: [], time: 0, over: false, selected: null, tool: null, mark: null, fx: [], gems: 0, tuto: false, sent: 0, cells: new Map(), gens: [], cellT: 0, boats: [], sqs: [], armies: [], sqT: 0, selBoat: null, free: !!CFG.free, pend: [], rsv: new Set(), pops: [], b0: [], xp: 0, xpT: 0, res: new Set(Save.get('research', [])) });
   const L = CFG.levels[CFG.level], sp = GameMap.generate(CFG.bots + 1), { W, H } = CFG, pal = shuffle(PALETTE), names = botNames(sp.length);
   G.grid = Array.from({ length: H }, () => Array(W).fill(null));
   G.terr = new Array(W * H).fill(-1); G.gen = (G.gen || 0) + 1; G.tv = 0;   // G.terr = propriétaire de chaque case
@@ -109,13 +109,17 @@ function upgradeCastle(id) {
 }
 
 // Carte de distance (BFS) : les murs sont "traversables" pour que les soldats les détruisent
+// 🧱 Les bâtiments (maisons, fermes, usines, centres…) bloquent le passage : on les contourne. Restent traversables : murs (les ennemis les cassent), tranchées, mitrailleuses et château (géré à part).
+const solidAt = (x, y) => { const b = G.grid[y] && G.grid[y][x]; return !!b && b.cat !== 'wall' && b.cat !== 'trench' && b.cat !== 'mg' && b.type !== 'base'; };
 function makeField(tx, ty) {
   if (!GameMap.passable(tx, ty)) return null;
   const { W, H } = CFG, f = new Int32Array(W * H).fill(-1);
+  const tb = G.grid[ty] && G.grid[ty][tx];
   f[ty * W + tx] = 0; const q = [ty * W + tx];
   for (let i = 0; i < q.length; i++) {
     const k = q[i], x = k % W, y = (k / W) | 0;
-    for (const [dx, dy] of DIRS) { const nx = x + dx, ny = y + dy; if (GameMap.passable(nx, ny) && f[ny * W + nx] < 0) { f[ny * W + nx] = f[k] + 1; q.push(ny * W + nx); } }
+    for (const [dx, dy] of DIRS) { const nx = x + dx, ny = y + dy; if (GameMap.passable(nx, ny) && f[ny * W + nx] < 0 && !(G.grid[ny][nx] && G.grid[ny][nx].type === 'base' && G.grid[ny][nx] !== tb) && (!solidAt(nx, ny) || G.grid[ny][nx] === tb)) {      // les châteaux sont contournés dès le calcul du chemin (sinon les soldats collés au château perdaient leur ordre)
+      f[ny * W + nx] = f[k] + 1; q.push(ny * W + nx); } }
   }
   return f;
 }
@@ -124,7 +128,7 @@ const isAtk = (id, o) => !!G.atk && G.atk[id + '>' + o] > G.time;
 function sendArmy(id, tx, ty, pct) {
   if (GameMap.inb(tx | 0, ty | 0)) markAtk(id, G.terr[(ty | 0) * CFG.W + (tx | 0)]);
   const f = makeField(tx, ty); if (!f) return;
-  const s = G.units.filter(u => u.owner === id && u.type === 'soldier');
+  const s = G.units.filter(u => u.owner === id && u.type === 'soldier' && !u.mar && !u.crew);
   s.slice(0, Math.ceil(s.length * pct)).forEach(u => u.field = f);
   if (id === 0) { G.mark = { x: tx, y: ty, t: 1 }; G.sent++; sfx.horn(); }
 }
@@ -194,8 +198,9 @@ function separate(u, dt) {      // les soldats ne se superposent pas : ils s'éc
     }
   }
   if (px || py) {
+    const pm = Math.hypot(px, py); if (pm > 0.5) { px *= 0.5 / pm; py *= 0.5 / pm; }      // foule dense (400+ soldats) : la poussée est plafonnée, sinon elle bloque la marche
     const nx = u.x + px * 6 * dt, ny = u.y + py * 6 * dt, rx = Math.round(nx), ry = Math.round(ny), b = G.grid[ry]?.[rx];
-    if (GameMap.passable(rx, ry) && !(b && b.owner !== u.owner && !allied(u.owner, b.owner))) { u.x = nx; u.y = ny; }
+    if (GameMap.passable(rx, ry) && !solidAt(rx, ry) && !(b && b.owner !== u.owner && !allied(u.owner, b.owner))) { u.x = nx; u.y = ny; }
   }
 }
 // ----- contournement des lacs et des mers : si un soldat (ou canon, char…) est bloqué sur la plage en allant tout droit, il suit un vrai chemin autour de l'eau -----
@@ -210,7 +215,7 @@ function pathField(tx, ty) {      // champ de distance vers la cible (partagé e
   if (PFC.size > 10) PFC.delete(PFC.keys().next().value);
   PFC.set(key, { f, t: G.time }); return f;
 }
-function straightClear(x0, y0, x1, y1) { const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / 0.6); for (let i = 1; i <= n; i++) { const k = i / n; if (!GameMap.passable(Math.round(x0 + (x1 - x0) * k), Math.round(y0 + (y1 - y0) * k))) return false; } return true; }
+function straightClear(x0, y0, x1, y1) { const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / 0.6); for (let i = 1; i <= n; i++) { const k = i / n; { const cx = Math.round(x0 + (x1 - x0) * k), cy = Math.round(y0 + (y1 - y0) * k); if (!GameMap.passable(cx, cy) || solidAt(cx, cy)) return false; } } return true; }
 function stepPath(u, tx, ty, s, dt) {      // renvoie true s'il a avancé en suivant le chemin ; false = reprendre la marche directe
   u.pmT = (u.pmT || 0) + dt; if (u.pmT > 25 || straightClear(u.x, u.y, tx, ty)) { u.pm = false; u.stk = 0; return false; }
   const f = pathField(Math.round(tx), Math.round(ty)); if (f === undefined) return true;      // en attente de calcul : on ne bouge pas cette image
@@ -225,7 +230,8 @@ function moveToward(u, tx, ty, speed, dt) {
   const dx = tx - u.x, dy = ty - u.y, d = Math.hypot(dx, dy), s = speed * dt;
   const land = (u.type === 'soldier' || u.type === 'civilian' || u.type === 'cannon' || u.type === 'tank') && GameMap.passable(Math.round(u.x), Math.round(u.y));      // soldats et villageois ne marchent jamais sur l'eau
   if (land && u.pm && d > 0.5 && stepPath(u, tx, ty, s, dt)) return false;
-  const ok = (x, y) => !land || GameMap.passable(Math.round(x), Math.round(y));
+  const inside = land && solidAt(Math.round(u.x), Math.round(u.y));      // déjà dans un bâtiment (posé juste là) : il peut en sortir
+  const ok = (x, y) => !land || (GameMap.passable(Math.round(x), Math.round(y)) && (inside || !solidAt(Math.round(x), Math.round(y))));
   const arrive = d <= s, nx = arrive ? tx : u.x + dx / d * s, ny = arrive ? ty : u.y + dy / d * s;
   if (ok(nx, ny)) { u.x = nx; u.y = ny; if (u.stk) u.stk = Math.max(0, u.stk - dt); return arrive; }
   const ox = u.x, oy = u.y;
@@ -288,12 +294,21 @@ function stepUnit(u, dt) {
     const b = G.grid[ty + dy]?.[tx + dx];
     if (b && b.owner !== u.owner && !allied(u.owner, b.owner) && b.type === 'base') { if (u.cd <= 0) { hit(b, dmg, u.owner); u.cd = CFG.hitEvery; } separate(u, dt); return; }
   }
+  if (u.sq && !u.field && squadStep(u, dt)) return;      // en colonne (marche ou patrouille)
   if (!u.field) { if (u.push) crawl(u, dt); else wander(u, dt); conquer(u, dt); separate(u, dt); return; }
+  if (u.fx || u.fy) {      // en formation mais coincé (la case décalée est dans l'eau, un mur, la foule…) : il lâche la formation et suit le chemin tout seul
+    u.fT = (u.fT || 0) + dt; if (u.fT >= 1.2) { if (u.fX !== undefined && Math.hypot(u.x - u.fX, u.y - u.fY) < 0.6) { u.fx = 0; u.fy = 0; } u.fX = u.x; u.fY = u.y; u.fT = 0; }
+  }
   let fx = u.fx || 0, fy = u.fy || 0, ax = tx, ay = ty; if (fx || fy) { ax = Math.round(u.x - fx); ay = Math.round(u.y - fy); if (!GameMap.inb(ax, ay) || !(u.field[ay * W + ax] >= 0)) { ax = tx; ay = ty; fx = 0; fy = 0; } }      // en formation : on suit le chemin avec le « centre » du groupe, et chacun garde sa place
   const here = u.field[ay * W + ax];
+  if (here !== undefined && here < 0) {      // posé sur une case que le chemin évite (contre/dans un château, poussé par la foule) : il en sort au lieu de perdre son ordre
+    let bx = -1, by = -1, bd = 1e9; for (let r = 1; r <= 4 && bd === 1e9; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const x = ax + i, y = ay + j; if (!GameMap.inb(x, y) || !(u.field[y * W + x] >= 0)) continue; const d = Math.hypot(x - u.x, y - u.y); if (d < bd) { bd = d; bx = x; by = y; } }
+    if (bx < 0) { u.field = null; return; }
+    moveToward(u, bx, by, CFG.soldierSpeed, dt); separate(u, dt); return;
+  }
   if (here === undefined || here <= 0) { u.field = null; return; }
   let best = null, bv = here;
-  for (const [dx, dy] of DIRS) { const nx = ax + dx, ny = ay + dy; if (!GameMap.inb(nx, ny)) continue; const v = u.field[ny * W + nx]; if (v >= 0 && v < bv && !(G.grid[ny][nx] && G.grid[ny][nx].type === 'base')) { bv = v; best = [nx, ny]; } }      // les soldats contournent les châteaux
+  for (const [dx, dy] of DIRS) { const nx = ax + dx, ny = ay + dy; if (!GameMap.inb(nx, ny)) continue; const v = u.field[ny * W + nx]; if (v >= 0 && v < bv && !(G.grid[ny][nx] && G.grid[ny][nx].type === 'base') && !solidAt(nx, ny)) { bv = v; best = [nx, ny]; } }      // les soldats contournent les châteaux et les bâtiments
   if (!best) { u.field = null; return; }
   const wb = G.grid[best[1]][best[0]];
   if (wb && wb.owner !== u.owner && !allied(u.owner, wb.owner) && wb.cat === 'wall') { if (u.cd <= 0) { hit(wb, dmg, u.owner); u.cd = CFG.hitEvery; } separate(u, dt); return; }   // un mur barre la route : on le casse
@@ -358,6 +373,7 @@ function update(dt) {
   }
   if (G.pops.length) G.pops = G.pops.filter(p => (p.t -= dt) > 0);
   updateBoats(dt);
+  stepSquads(dt);
   [...G.units].forEach(u => stepUnit(u, dt));
   if (G.mark && (G.mark.t -= dt) <= 0) G.mark = null;
   G.fx = G.fx.filter(f => (f.t -= dt) > 0);
@@ -410,7 +426,7 @@ function attackBorder(id, tid, pct) {    // envoie des soldats à la frontière 
   }
   if (best < 0) return 0;
   const f = makeField(best % W, (best / W) | 0); if (!f) return 0;
-  const s = G.units.filter(u => u.owner === id && u.type === 'soldier' && !u.d), n = Math.min(s.length, Math.ceil(s.length * pct));
+  const s = G.units.filter(u => u.owner === id && u.type === 'soldier' && !u.d && !u.mar && !u.crew), n = Math.min(s.length, Math.ceil(s.length * pct));
   s.slice(0, n).forEach(u => { u.field = f; u.push = true; });
   if (id === 0 && n) { G.mark = { x: best % W, y: (best / W) | 0, t: 1 }; G.sent++; sfx.horn(); }
   return n;
@@ -501,7 +517,7 @@ function updateBoats(dt) {
 function embark(id, boat, pct) {       // les soldats les plus proches montent à bord
   const pool = G.units.filter(u => u.owner === id && u.type === 'soldier').sort((a, c) => Math.hypot(a.x - boat.x, a.y - boat.y) - Math.hypot(c.x - boat.x, c.y - boat.y));
   const n = Math.min(boat.cap - boat.cargo.length, Math.ceil(pool.length * pct)), take = pool.slice(0, Math.max(0, n)); if (!take.length) return 0;
-  const set = new Set(take); take.forEach(u => { if (u.d && u.d.d === u) u.d.d = null; u.d = null; u.field = null; u.foe = null; });
+  const set = new Set(take); take.forEach(u => { if (u.d && u.d.d === u) u.d.d = null; u.d = null; u.field = null; u.foe = null; u.sq = null; u.mar = null; });
   G.units = G.units.filter(u => !set.has(u)); boat.cargo.push(...take); return take.length;
 }
 function planLanding(boat, tx, ty) {     // quelle case d'eau (même mer) touche la rive la plus proche de la cible ?
@@ -552,7 +568,7 @@ function grabLand(id, tx, ty, pct) {      // renvoie le nombre de soldats envoy�
     for (const [dx, dy] of DIRS) { const nx = x + dx, ny = y + dy; if (!GameMap.claimable(nx, ny)) continue; const nk = ny * W + nx; if (G.terr[nk] >= 0 || G.rsv.has(nk) || cand.has(nk)) continue; cand.set(nk, Math.hypot(nx - tx, ny - ty)); }
   }
   if (!cand.size) return -1;
-  const all = G.units.filter(u => u.owner === id && u.type === 'soldier' && !u.d && !u.crew && !u.dead);
+  const all = G.units.filter(u => u.owner === id && u.type === 'soldier' && !u.d && !u.crew && !u.dead && !u.mar);
   if (!all.length) return 0;
   const order = [...cand.entries()].sort((a, b) => a[1] - b[1]).slice(0, 400);      // le terrain libre le plus proche du clic d'abord (même si le tout premier est inatteignable : montagne, île…)
   let tries = 0;
@@ -586,7 +602,7 @@ function assaultCastle(id, tid, pct) {
   const b = G.players[tid].base; let f = null, tx = 0, ty = 0;
   for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1], [0, 2], [0, -2], [2, 0], [-2, 0]]) { f = makeField(b.x + dx, b.y + dy); if (f && !(G.grid[b.y + dy]?.[b.x + dx])) { tx = b.x + dx; ty = b.y + dy; break; } f = null; }
   if (!f) return 0;
-  const s = G.units.filter(u => u.owner === id && u.type === 'soldier' && !u.d && f[Math.round(u.y) * W + Math.round(u.x)] >= 0), n = Math.min(s.length, Math.ceil(s.length * pct));
+  const s = G.units.filter(u => u.owner === id && u.type === 'soldier' && !u.d && !u.mar && !u.crew && f[Math.round(u.y) * W + Math.round(u.x)] >= 0), n = Math.min(s.length, Math.ceil(s.length * pct));
   s.slice(0, n).forEach(u => { u.field = f; u.push = true; });
   if (id === 0 && n) { G.mark = { x: tx, y: ty, t: 1 }; G.sent++; sfx.horn(); }
   return n;
@@ -678,4 +694,192 @@ function checkLand(dt) {
     else { G.over = 'DÉFAITE 💀 (' + G.players[i].name + ' contrôle 60 % de la carte)'; sfx.lose(); }
     return;
   }
+}
+
+
+// ===== 🪖 Marche militaire : colonnes de 2 par 2 (groupes de 10 ou 20), canons derrière, patrouilles et repos en temps de paix =====
+// Un « escadron » (G.sqs) a un point-guide (ax, ay) et un cap (hx, hy) ; chaque soldat a sa place dans la colonne, par rapport au guide.
+//  • attaque : les soldats se rassemblent en colonnes (phase « rally »), puis tout le monde marche ensemble (phase « march ») ; à la frontière ennemie les colonnes se défont et la guerre commence
+//  • paix : des groupes de 10 se reposent, d'autres font des rondes dans leur pays
+const SQ = { on: false, peace: false, gap: 1.7, walk: 1.5, march: 3.4, cannon: 2.2 };
+function sqSpot(x, y) {      // case libre (passable, sans bâtiment) la plus proche
+  const rx = Math.round(x), ry = Math.round(y);
+  for (let r = 0; r <= 4; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
+    if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue; const cx = rx + i, cy = ry + j;
+    if (GameMap.inb(cx, cy) && GameMap.passable(cx, cy) && !G.grid[cy][cx]) return [cx, cy];
+  }
+  return [rx, ry];
+}
+function sqSlot(S, i, can) {      // place du soldat n°i (2 par rang) ou du canon n°i (derrière la colonne)
+  let lat, back;
+  if (can) { lat = 0; back = Math.ceil(S.units.length / 2) * SQ.gap + 1.2 + i * 3; } else { lat = ((i & 1) - 0.5) * SQ.gap; back = (i >> 1) * SQ.gap; }
+  return [S.ax - S.hx * back - S.hy * lat, S.ay - S.hy * back + S.hx * lat];
+}
+function sqTarget(S, i, can) {      // sa place dans la colonne ; si c'est de l'eau ou une montagne, on réduit la distance jusqu'à trouver de la terre (sinon le guide)
+  let p = sqSlot(S, i, can); if (GameMap.passable(Math.round(p[0]), Math.round(p[1]))) return p;
+  for (let k = 0.75; k > 0.05; k -= 0.25) { const q = [S.ax + (p[0] - S.ax) * k, S.ay + (p[1] - S.ay) * k]; if (GameMap.passable(Math.round(q[0]), Math.round(q[1]))) return q; }
+  return [S.ax, S.ay];
+}
+function sqFollow(u, x, y, sp, dt, max) {
+  const d = Math.hypot(x - u.x, y - u.y);
+  if (d < 0.08) { u.x = x; u.y = y; return d; }
+  moveToward(u, x, y, Math.min(max || 5.5, sp + d * 3), dt); return d;
+}
+function sqCannon(c, dt) {      // appelé par le canon (chap2) : il garde sa place derrière la colonne
+  const S = c.mar; if (!S || S.dead) { c.mar = null; return; }
+  const j = S.can.indexOf(c); if (j < 0) { c.mar = null; return; }
+  const [x, y] = sqTarget(S, j, true), ox = c.x, oy = c.y, d = sqFollow(c, x, y, S.spd + 0.3, dt, 2.8);
+  if (Math.abs(c.x - ox) > 0.001) c.face = c.x >= ox ? 1 : -1; c.mv = d > 0.15;
+}
+function sqNear(S, r) {      // part de la colonne qui est bien à sa place
+  let n = 0, t = 0;
+  S.units.forEach((u, i) => { const [x, y] = sqTarget(S, i); t++; if (Math.hypot(x - u.x, y - u.y) < r) n++; });
+  S.can.forEach((c, j) => { const [x, y] = sqTarget(S, j, true); t++; if (Math.hypot(x - c.x, y - c.y) < r + 1) n++; });
+  return t ? n / t : 1;
+}
+function sqRelease(S, cancel) {      // la colonne se défait : chacun repart avec l'ordre d'attaque (la guerre commence), ou rentre chez lui
+  const A = S.army; S.dead = true;
+  for (const u of S.units) { if (u.sq === S) { u.sq = null; u.mar = null; if (A && !cancel) { u.field = A.f; u.push = !!u.mp; } } }
+  for (const c of S.can) { if (c.mar === S) { c.mar = null; if (A && !cancel) c.field = A.f; } }
+}
+function makeArmy(id, got, f, tid, cannons) {
+  const W = CFG.W; if (got.length < 4) return false;
+  let cx = 0, cy = 0; for (const u of got) { cx += u.x; cy += u.y; } cx /= got.length; cy /= got.length;
+  let sx = Math.round(cx), sy = Math.round(cy);
+  if (!(f[sy * W + sx] >= 0)) { let ok = false; for (let r = 1; r <= 8 && !ok; r++) for (let j = -r; j <= r && !ok; j++) for (let i = -r; i <= r && !ok; i++) if (GameMap.inb(sx + i, sy + j) && f[(sy + j) * W + sx + i] >= 0) { sx += i; sy += j; ok = true; } if (!ok) return false; }
+  let ex = sx, ey = sy;
+  for (let k = 0; k < 7; k++) {      // on descend le chemin de 7 cases pour trouver l'endroit de rassemblement et le cap
+    const here = f[ey * W + ex]; let best = null, bv = here;
+    for (const [dx, dy] of DIRS) { const nx = ex + dx, ny = ey + dy; if (!GameMap.inb(nx, ny)) continue; const v = f[ny * W + nx]; if (v >= 0 && v < bv) { bv = v; best = [nx, ny]; } }
+    if (!best) break; ex = best[0]; ey = best[1];
+  }
+  let hx = ex - sx, hy = ey - sy; const hl = Math.hypot(hx, hy) || 1; if (hl < 0.01 || (!hx && !hy)) { hx = 1; hy = 0; } else { hx /= hl; hy /= hl; }
+  const n = got.length, sizes = []; let q = Math.floor(n / 20), r = n % 20;
+  if (!q) sizes.push(n); else { for (let i = 0; i < q; i++) sizes.push(20); if (r >= 10) sizes.push(r); else for (let i = 0; r > 0; i = (i + 1) % q, r--) sizes[i]++; }
+  const ns = sizes.length, cols = Math.min(ns, 4), maxCan = Math.ceil(cannons.length / ns), stride = Math.ceil(Math.max(...sizes) / 2) * SQ.gap + maxCan * 3 + 4, A = { id, tid, f, phase: 'rally', t0: G.time, squads: [], mk: 0 };
+  got.sort((a, b) => Math.hypot(a.x - ex, a.y - ey) - Math.hypot(b.x - ex, b.y - ey));
+  let at = 0;
+  for (let i = 0; i < ns; i++) {
+    const lat = ((i % cols) - (cols - 1) / 2) * 6.5, back = ((i / cols) | 0) * stride, [px, py] = sqSpot(ex - hy * lat - hx * back, ey + hx * lat - hy * back);
+    const S = { owner: id, army: A, units: got.slice(at, at + sizes[i]), can: [], ax: px, ay: py, hx, hy, spd: 0, wt: 0, dead: false }; at += sizes[i];
+    for (const u of S.units) { u.sq = S; u.mar = S; u.mp = !!u.push; u.field = null; u.push = false; u.lag = 0; u.cw = null; }
+    A.squads.push(S); G.sqs.push(S);
+  }
+  cannons.forEach((c, j) => { if (c.dead || c.mar) return; const S = A.squads[j % ns]; S.can.push(c); c.mar = S; c.field = null; });
+  G.armies.push(A); return true;
+}
+function withMarch(id, tid, order) {      // un ordre d'attaque : les soldats choisis se mettent en colonnes au lieu de partir en vrac
+  const prev = new Map(); for (const u of G.units) if (u.owner === id && u.type === 'soldier' && !u.dead) prev.set(u, u.field);
+  const res = order();
+  if (!SQ.on) return res;
+  if (!(tid >= 0 && tid !== id && G.players[tid] && !allied(id, tid))) return res;
+  const got = []; let f = null;
+  for (const [u, f0] of prev) if (u.field && u.field !== f0 && !u.mar && !u.crew && !u.dead) { got.push(u); f = u.field; }
+  if (got.length >= 4 && makeArmy(id, got, f, tid, typeof marchCannons === 'function' ? marchCannons(id) : [])) { if (id === 0) toast('🪖 Tes soldats se mettent en colonne…'); }
+  return res;
+}
+{
+  const _sa = sendArmy; sendArmy = (id, tx, ty, pct) => withMarch(id, GameMap.inb(tx | 0, ty | 0) ? G.terr[(ty | 0) * CFG.W + (tx | 0)] : -1, () => _sa(id, tx, ty, pct));
+  const _ab = attackBorder; attackBorder = (id, tid, pct) => withMarch(id, tid, () => _ab(id, tid, pct));
+  const _ac = assaultCastle; assaultCastle = (id, tid, pct) => withMarch(id, tid, () => _ac(id, tid, pct));
+}
+const sqRoom = (S, x, y) => !G.sqs.some(o => o !== S && !o.dead && !o.army && o.owner === (S ? S.owner : o.owner) && Math.hypot(o.ax - x, o.ay - y) < 4.5);      // pas collé à un autre groupe
+{
+  const _gl = grabLand;      // prendre du terrain libre : un groupe de soldats part en colonne jusqu'au bord
+  grabLand = (id, tx, ty, pct) => {
+    const prev = new Map(); for (const u of G.units) if (u.owner === id && u.type === 'soldier' && !u.dead) prev.set(u, u.field);
+    const ng = (G.grabs || []).length, res = _gl(id, tx, ty, pct), got = []; let f = null;
+    if (!SQ.on) return res;
+    for (const [u, f0] of prev) if (u.field && u.field !== f0 && !u.mar && !u.crew && !u.dead) { got.push(u); f = u.field; }
+    if (got.length >= 4 && makeArmy(id, got, f, -1, [])) { const A = G.armies[G.armies.length - 1]; if (G.grabs && G.grabs.length > ng) A.grab = G.grabs[G.grabs.length - 1]; }
+    return res;
+  };
+}
+function sqWaypoint(S) {      // une ronde : un point de son pays, en ligne droite libre
+  const W = CFG.W;
+  for (let t = 0; t < 14; t++) {
+    const a = Math.random() * 6.283, r = 6 + Math.random() * 9, x = Math.round(S.ax + Math.cos(a) * r), y = Math.round(S.ay + Math.sin(a) * r);
+    if (!GameMap.inb(x, y) || !GameMap.passable(x, y) || G.grid[y][x] || G.terr[y * W + x] !== S.owner || !straightClear(S.ax, S.ay, x, y) || !sqRoom(S, x, y)) continue;
+    return [x, y];
+  }
+  return null;
+}
+function formSquads(id) {      // les soldats libres d'un pays se regroupent par 10
+  const W = CFG.W, own = [];
+  for (const u of G.units) if (u.owner === id && u.type === 'soldier' && !u.dead && !u.sq && !u.mar && !u.field && !u.push && !u.crew && !u.hid && !u.trench && !u.defPos && !u.d) {
+    const x = Math.round(u.x), y = Math.round(u.y); if (GameMap.inb(x, y) && G.terr[y * W + x] === id) own.push(u);
+  }
+  const mine0 = G.sqs.filter(S => S.owner === id && !S.army && !S.dead), inSq = mine0.reduce((a, S) => a + S.units.length, 0), cap = Math.min(3, Math.floor((inSq + own.length) / 8));      // au repos : 3 groupes au maximum (moins si l'armée est petite), les autres soldats se promènent librement
+  if (own.length < 3) return;
+  for (const S of G.sqs) if (S.owner === id && !S.army && !S.dead && S.units.length < 10) {
+    while (S.units.length < 10 && own.length) {
+      let bi = -1, bd = 30; own.forEach((u, i) => { const d = Math.hypot(u.x - S.ax, u.y - S.ay); if (d < bd) { bd = d; bi = i; } });
+      if (bi < 0) break; const u = own.splice(bi, 1)[0]; u.sq = S; S.units.push(u);
+    }
+  }
+  while (own.length >= 4 && G.sqs.filter(S => S.owner === id && !S.army && !S.dead).length < cap) {
+    const seed = own.pop(); own.sort((a, b) => Math.hypot(a.x - seed.x, a.y - seed.y) - Math.hypot(b.x - seed.x, b.y - seed.y));
+    const grp = [seed]; while (grp.length < 10 && own.length && Math.hypot(own[0].x - seed.x, own[0].y - seed.y) < 30) grp.push(own.shift());
+    if (grp.length < 3) break;
+    let cx = 0, cy = 0; for (const u of grp) { cx += u.x; cy += u.y; } let [ax, ay] = sqSpot(cx / grp.length, cy / grp.length); const a = Math.random() * 6.283;
+    for (let t = 0; t < 14 && G.sqs.some(o => !o.dead && !o.army && o.owner === id && Math.hypot(o.ax - ax, o.ay - ay) < 4.5); t++) { const q = sqSpot(cx / grp.length + (Math.random() - 0.5) * 16, cy / grp.length + (Math.random() - 0.5) * 16); if (G.terr[q[1] * W + q[0]] === id) { ax = q[0]; ay = q[1]; } }
+    const S = { owner: id, army: null, units: grp, can: [], ax, ay, hx: Math.cos(a), hy: Math.sin(a), spd: 0, wt: 0, dead: false, role: Math.random() < 0.5 ? 'patrol' : 'rest', rt: 15 + Math.random() * 35, pn: 2 + rnd(0, 2), pw: null };
+    for (const u of grp) { u.sq = S; u.lag = 0; } G.sqs.push(S);
+  }
+}
+function stepSquads(dt) {
+  const W = CFG.W;
+  for (const A of G.armies) {
+    A.squads = A.squads.filter(S => !S.dead); if (!A.squads.length) { A.done = true; continue; }
+    if (A.grab) A.grab.t0 = Math.max(A.grab.t0, G.time - 10);      // la prise de terrain reste valable pendant la marche
+    if (A.tid >= 0 && (A.mk -= dt) <= 0) { A.mk = 5; markAtk(A.id, A.tid); }      // l'ordre de guerre reste valable pendant la marche
+    if (A.phase === 'rally') {
+      let n = 0, t = 0; for (const S of A.squads) { const k = S.units.length + S.can.length; n += sqNear(S, 2.4) * k; t += k; }
+      if ((t && n / t >= 0.85) || G.time - A.t0 > 30) { A.phase = 'march'; A.tm = G.time; }
+    }
+  }
+  G.armies = G.armies.filter(A => !A.done);
+  for (const S of G.sqs) {
+    if (S.dead) continue;
+    S.units = S.units.filter(u => !u.dead && u.sq === S && (S.army || !(u.field || u.push || u.hid || u.trench || u.crew)));
+    S.can = S.can.filter(c => { const ok = !c.dead && c.mar === S && c.crew && c.crew.length; if (!ok && c.mar === S) c.mar = null; return ok; });
+    if (!S.units.length && !S.can.length) { S.dead = true; continue; }
+    const A = S.army;
+    if (!A && S.units.length < 3) { for (const u of S.units) u.sq = null; S.dead = true; continue; }      // groupe trop petit : ils redeviennent libres
+    let sp = 0, goal = null;
+    if (A) {
+      if (A.phase !== 'march') { S.spd = 0; continue; }
+      if (A.tid >= 0 && allied(S.owner, A.tid)) { sqRelease(S, true); continue; }
+      let rx = Math.round(S.ax), ry = Math.round(S.ay), here = GameMap.inb(rx, ry) ? A.f[ry * W + rx] : -1;
+      if (!(here >= 0)) { let ok = false; for (let r = 1; r <= 4 && !ok; r++) for (let j = -r; j <= r && !ok; j++) for (let i = -r; i <= r && !ok; i++) if (GameMap.inb(rx + i, ry + j) && A.f[(ry + j) * W + rx + i] >= 0) { S.ax = rx + i; S.ay = ry + j; ok = true; } if (!ok) { sqRelease(S); continue; } rx = Math.round(S.ax); ry = Math.round(S.ay); here = A.f[ry * W + rx]; }
+      const o = G.terr[ry * W + rx];
+      if ((o >= 0 && o !== S.owner && !allied(S.owner, o)) || here <= 2 || G.time - A.tm > 160) { sqRelease(S); continue; }      // la frontière est passée : la guerre commence
+      let bv = here; for (const [dx, dy] of DIRS) { const nx = rx + dx, ny = ry + dy; if (!GameMap.inb(nx, ny)) continue; const v = A.f[ny * W + nx]; if (v >= 0 && v < bv && !(G.grid[ny][nx] && G.grid[ny][nx].type === 'base')) { bv = v; goal = [nx, ny]; } }
+      if (!goal) { sqRelease(S); continue; }
+      sp = S.can.length ? SQ.cannon : SQ.march;
+    } else {
+      S.rt -= dt;
+      if (S.role === 'patrol') {
+        if (!S.pw) { S.pw = sqWaypoint(S); if (!S.pw) { S.role = 'rest'; S.rt = 15 + Math.random() * 25; } }
+        if (S.pw) { if (Math.hypot(S.pw[0] - S.ax, S.pw[1] - S.ay) < 0.4) { S.pw = null; if (--S.pn <= 0) { S.role = 'rest'; S.rt = 20 + Math.random() * 30; S.pn = 2 + rnd(0, 2); } } else { goal = S.pw; sp = SQ.walk; } }
+      } else if (S.rt <= 0) { S.role = 'patrol'; S.rt = 0; }
+    }
+    if (goal) {
+      const near = sqNear(S, 3.2); if (near >= 0.7) S.wt = 0; else S.wt += dt;
+      const fac = near >= 0.7 ? 1 : S.wt > 5 ? 0.5 : 0, dx = goal[0] - S.ax, dy = goal[1] - S.ay, d = Math.hypot(dx, dy) || 1, st = sp * fac * dt;
+      if (d > 0.01) { const k = Math.min(1, 4 * dt), nx = S.hx + (dx / d - S.hx) * k, ny = S.hy + (dy / d - S.hy) * k, nl = Math.hypot(nx, ny) || 1; S.hx = nx / nl; S.hy = ny / nl; }
+      if (d <= st) { S.ax = goal[0]; S.ay = goal[1]; } else { S.ax += dx / d * st; S.ay += dy / d * st; }
+      S.spd = sp * fac;
+    } else S.spd = 0;
+  }
+  G.sqs = G.sqs.filter(S => !S.dead);
+  if ((G.sqT = (G.sqT || 0) - dt) <= 0) { G.sqT = 0.5; G.sqo = ((G.sqo || 0) + 1) % G.players.length; const p = G.players[G.sqo]; if (p && p.alive && SQ.peace) formSquads(G.sqo); }
+}
+function squadStep(u, dt) {      // appelé pour chaque soldat d'un escadron : il va à sa place dans la colonne
+  const S = u.sq;
+  if (!S || S.dead || (!S.army && (u.field || u.push || u.crew || u.hid || u.trench))) { u.sq = null; u.mar = null; return false; }
+  const i = S.units.indexOf(u); if (i < 0) { u.sq = null; u.mar = null; return false; }
+  const [x, y] = sqTarget(S, i), d = sqFollow(u, x, y, S.spd + 0.6, dt);
+  if (d > 12) { if ((u.lag += dt) > 8) { u.lag = 0; if (S.army) { u.field = S.army.f; u.push = !!u.mp; } u.sq = null; u.mar = null; return false; } } else u.lag = 0;
+  return true;
 }

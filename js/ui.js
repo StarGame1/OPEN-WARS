@@ -246,7 +246,7 @@ function skinIcon(s) {      // aperçu pixel art de chaque skin
   const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; const T0 = CFG.T; CFG.T = 8;
   g.fillStyle = s.id === 'gcastle' || s.id === 'ginger' ? '#5aa23c' : '#5aa23c'; g.fillRect(0, 0, 64, 64);
   try {
-    if (s.grp === 's' || s.id === 'elf') { const t = document.createElement('canvas'); t.width = t.height = 16; const tg = t.getContext('2d'); G_SKINPREV = s.id; drawUnit(tg, s.grp === 's' ? { type: 'soldier', kind: 3, x: 0.4, y: 0.5, f: false, owner: 0 } : { type: 'civilian', role: 'villager', x: 0.4, y: 0.5, f: false, owner: 0 }, '#c1121f'); G_SKINPREV = null; g.drawImage(t, 0, 0, 16, 16, 4, 2, 56, 56); }
+    if (s.grp === 's' || s.grp === 'v' || s.id === 'elf') { const t = document.createElement('canvas'); t.width = t.height = 16; const tg = t.getContext('2d'); G_SKINPREV = s.id; drawUnit(tg, s.grp === 's' ? { type: 'soldier', kind: 3, x: 0.4, y: 0.5, f: false, owner: 0 } : { type: 'civilian', role: 'villager', x: 0.4, y: 0.5, f: false, owner: 0 }, '#c1121f'); G_SKINPREV = null; g.drawImage(t, 0, 0, 16, 16, 4, 2, 56, 56); }
     else { const big = s.id === 'gcastle', w = big ? 4 : 2, it = { type: big ? 'base' : 'house3', cat: big ? 'base' : 'house', x: 1, y: 1, w, h: w, hp: 1, max: 1, owner: 0 }, t = document.createElement('canvas'); t.width = t.height = (w + 2) * 8; const tg = t.getContext('2d'); tg.drawImage(skinSprite(it, s.id, '#c1121f'), 0, 0); const k = 60 / ((w + 0.4) * 8); g.drawImage(t, 8 - 4, 8 - 4, (w + 2) * 8, (w + 2) * 8, 2 - 8 * k + 8 * k * 0.5, 2 - 8 * k + 8 * k * 0.5, (w + 2) * 8 * k, (w + 2) * 8 * k); }
   } catch (e) { console.warn(e); }
   CFG.T = T0; return cv;
@@ -256,16 +256,16 @@ function renderShop() {
   $('stab-n').classList.toggle('on', shopTab === 'n'); $('stab-l').classList.toggle('on', shopTab === 'lim'); $('xban').style.display = shopTab === 'lim' ? 'flex' : 'none';
   const box = $('skins'); box.textContent = '';
   if (shopTab === 'n' && !shopCat) {      // catalogue : on touche une catégorie pour voir ses skins
-    const cats = [['🪖', 'Skins de soldats', 's'], ['👷', 'Skins de villageois'], ['🏠', 'Skins de maisons'], ['💥', 'Skins de soldats spéciaux (1 seule utilisation)']];
+    const cats = [['🪖', 'Skins de soldats', 's'], ['👷', 'Skins de villageois', 'v'], ['🏠', 'Skins de maisons', 'h'], ['💥', 'Skins de soldats spéciaux (1 seule utilisation)']];
     cats.forEach(([e, n, k]) => {
       const c = document.createElement('div'); c.className = 'sk' + (k ? ' cat' : ' lock');
-      if (k) { const l = SKINS.filter(s => s.shop === 'n' && s.grp === k), nb = l.filter(s => skinOwned(s.id)).length; c.innerHTML = '<div class="skic big">' + e + '</div><div class="skt"><b>' + n + '</b><small>' + l.length + ' skins · ' + nb + ' acheté' + (nb > 1 ? 's' : '') + '</small></div><span class="ch2 go">VOIR ▶</span>'; c.onclick = () => { shopCat = k; renderShop(); $('shop').scrollTop = 0; }; }
+      if (k && SKINS.some(s => s.shop === 'n' && s.grp === k)) { const l = SKINS.filter(s => s.shop === 'n' && s.grp === k), nb = l.filter(s => skinOwned(s.id)).length; c.innerHTML = '<div class="skic big">' + e + '</div><div class="skt"><b>' + n + '</b><small>' + l.length + ' skins · ' + nb + ' acheté' + (nb > 1 ? 's' : '') + '</small></div><span class="ch2 go">VOIR ▶</span>'; c.onclick = () => { shopCat = k; renderShop(); $('shop').scrollTop = 0; }; }
       else c.innerHTML = '<div class="skic big">' + e + '</div><div class="skt"><b>' + n + '</b><small>🔒 Disponible dans le <b>chapitre 2</b></small></div><span class="ch2">CH. 2</span>';
       box.append(c);
     });
     return;
   }
-  if (shopTab === 'n' && shopCat) { const bk = document.createElement('button'); bk.className = 'eqall'; bk.textContent = '◀ Retour au catalogue'; bk.onclick = () => { shopCat = null; renderShop(); }; box.append(bk); const t = document.createElement('p'); t.className = 'eqnote'; t.textContent = '🪖 Skins de soldats'; box.append(t); }
+  if (shopTab === 'n' && shopCat) { const bk = document.createElement('button'); bk.className = 'eqall'; bk.textContent = '◀ Retour au catalogue'; bk.onclick = () => { shopCat = null; renderShop(); }; box.append(bk); const t = document.createElement('p'); t.className = 'eqnote'; t.textContent = ({ s: '🪖 Skins de soldats', v: '👷 Skins de villageois', h: '🏠 Skins de maisons' })[shopCat] || ''; box.append(t); }
   const list = shopTab === 'eq' ? SKINS.filter(s => skinOwned(s.id)) : SKINS.filter(s => s.shop !== 'r' && (s.shop === 'n') === (shopTab === 'n') && (shopTab !== 'n' || s.grp === shopCat));
   if (shopTab === 'eq') {
     const n = document.createElement('p'); n.className = 'eqnote'; n.textContent = list.length ? 'Touche un skin pour l’équiper ou le retirer. Tu peux en équiper autant que tu veux.' : 'Tu n’as encore acheté aucun skin. Va les acheter dans la 🛒 Boutique !'; box.append(n);

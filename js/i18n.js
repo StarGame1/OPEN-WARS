@@ -1466,6 +1466,21 @@ const I18N = {
 "📢 Actus": ["📢 News", "📢 Novedades"],
 "Actus": ["News", "Novedades"],
 ": fini le faux message « Pas de soldat libre » quand la case la plus proche est un rocher ou un sapin.": [": no more false “No free soldier” message when the nearest tile is a rock or a fir tree.", ": se acabó el falso mensaje «No hay soldado libre» cuando la casilla más cercana es una roca o un abeto."],
+  'Infirmières de 1914': ['1914 Nurses', 'Enfermeras de 1914'],
+  'Ouvriers d’usine': ['Factory workers', 'Obreros de fábrica'],
+  'Aviateurs': ['Aviators', 'Aviadores'],
+  'Maisons hôpital de campagne': ['Field hospital houses', 'Casas hospital de campaña'],
+  'Maisons camouflées': ['Camouflaged houses', 'Casas camufladas'],
+  'Maisons bombardées': ['Bombed houses', 'Casas bombardeadas'],
+  'Tes villageois deviennent des infirmières de la Croix-Rouge : voile blanc à croix rouge, grand tablier et brassards aux couleurs de ton pays.': ['Your villagers become Red Cross nurses: white veil with a red cross, big apron and armbands in your country’s colors.', 'Tus aldeanos se vuelven enfermeras de la Cruz Roja: velo blanco con cruz roja, gran delantal y brazaletes con los colores de tu país.'],
+  'Casquette plate, salopette bleue, visage noirci par la suie, marteau à la main et foulard aux couleurs de ton pays.': ['Flat cap, blue overalls, soot-blackened face, hammer in hand and a scarf in your country’s colors.', 'Gorra plana, mono azul, cara tiznada de hollín, martillo en la mano y pañuelo con los colores de tu país.'],
+  'Bonnet de cuir, grandes lunettes, blouson à col de fourrure, bottes hautes et longue écharpe aux couleurs de ton pays.': ['Leather cap, big goggles, fur-collar jacket, high boots and a long scarf in your country’s colors.', 'Gorro de cuero, grandes gafas, chaqueta con cuello de piel, botas altas y larga bufanda con los colores de tu país.'],
+  'Murs blanchis à la chaux, grande croix rouge sur le toit et fanion de la Croix-Rouge.': ['Whitewashed walls, a big red cross on the roof and a Red Cross pennant.', 'Paredes encaladas, gran cruz roja en el tejado y banderín de la Cruz Roja.'],
+  'Murs et toits peints en taches vertes et brunes, filet de camouflage et sacs de sable.': ['Walls and roofs painted in green and brown patches, camouflage net and sandbags.', 'Paredes y tejados pintados con manchas verdes y marrones, red de camuflaje y sacos de arena.'],
+  'Toit éventré, murs fissurés, suie, fumée et tas de gravats : la guerre est passée par là (juste pour le style).': ['Torn-open roof, cracked walls, soot, smoke and rubble: war has passed by (just for style).', 'Tejado destrozado, paredes agrietadas, hollín, humo y escombros: la guerra ha pasado por aquí (solo por estilo).'],
+  'Skins de villageois': ['Villager skins', 'Skins de aldeanos'],
+  'Skins de maisons': ['House skins', 'Skins de casas'],
+  'Tes soldats se mettent en colonne…': ['Your soldiers are forming up in columns…', 'Tus soldados se forman en columnas…'],
 };
 let LANG = 'fr';
 const I18S = new Set(['🛡️ protection ', ' soldats · tir à ', ' balles/s · ', ' blocs', '🔫 tir à ', '· protection ', ' · tir à ', ' cases · ', ' · capacité ', ' villageois · ', ' dégât · ', 'Traître', 'Étape', 'Valider', 'Un pays', 'ce pays', ' acheté', ' achetés', ' dégât', ' dégâts', ' est terminée', ' min', 'Pangée', 'Désert', 'Invité', 'Rivières', 'Créateur', 'Joueur', 'Océanie', 'Brésil', 'Égypte', 'Général', 'Médecin', 'Frégate', 'Facile', 'Normal', 'Difficile']);

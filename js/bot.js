@@ -21,7 +21,7 @@ function botNaval(p) {
   if (boats.length < 2 && p.gold >= BOATS[0].cost + 60) { let bi = 0; for (let i = BOATS.length - 1; i > 0; i--) if (isOpen(id, 'boat' + (i + 1)) && BOATS[i].cost <= p.gold * 0.6) { bi = i; break; } for (const pt of ports) if (buyBoat(id, pt, bi, false) === true) break; }      // il achète le meilleur bateau qu'il a appris
   if (G.time <= L.grace || !boats.length) return;
   if (!boats.some(b => b.ph === 'idle' && !b.cargo.length)) return;
-  let idle = 0; for (const u of G.units) if (u.owner === id && u.type === 'soldier' && !u.field && !u.d) idle++;
+  let idle = 0; for (const u of G.units) if (u.owner === id && u.type === 'soldier' && !u.field && !u.d && !u.mar) idle++;
   if (idle < 3) return;
   let best = null, bd = 1e9;
   for (let i = 0; i < 40; i++) {
@@ -91,7 +91,7 @@ function botThink(p) {
   }
   const foe = G.units.find(u => u.owner !== id && !allied(id, u.owner) && u.type === 'soldier' && Math.hypot(u.x - p.base.x, u.y - p.base.y) < 9 && hostile(id, u.owner));      // il ne réagit que si on l'attaque
   if (foe && sold && !window.DEFLINE) { sendArmy(id, Math.round(foe.x), Math.round(foe.y), 1); return; }      // (chapitre 2 : ils tiennent la ligne de défense au lieu de courir vers l'ennemi)
-  let idle = 0; for (const u of G.units) if (u.owner === id && u.type === 'soldier' && !u.field && !u.d) idle++;
+  let idle = 0; for (const u of G.units) if (u.owner === id && u.type === 'soldier' && !u.field && !u.d && !u.mar) idle++;
   if (idle >= Math.min(p.attackAt, 3 + L.tactic * 2) && G.time > L.grace && botWar(p)) {
     // facile : attaque le plus proche avec 60% de l'armée | normal : évite les pays forts | difficile : vise le plus faible, attaque en supériorité
     const SC = {}; for (const u of G.units) if (u.type === 'soldier') SC[u.owner] = (SC[u.owner] || 0) + 1;
