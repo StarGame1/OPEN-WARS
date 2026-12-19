@@ -21,6 +21,7 @@ const Acct = {
         Save.set('xp', Math.max(d.xp || 0, Save.get('xp', 0)));
         Save.set('spent', Math.max(d.spent || 0, Save.get('spent', 0)));
         Save.set('skins', [...new Set([...(d.skins || []), ...Save.get('skins', [])])]);
+        Save.set('codes', [...new Set([...(d.codes || []), ...Save.get('codes', [])])]);      // codes bonus déjà utilisés (valables une seule fois, même sur un autre appareil)
         Save.set('research', [...new Set([...(d.research || []), ...Save.get('research', [])])]);
         if (d.cfg && d.cfg.bots) Save.set('cfg', d.cfg);
       }
@@ -31,7 +32,7 @@ const Acct = {
   async flush() {
     try {
       const name = Save.get('name', ''), wins = Save.get('wins', 0);
-      await this.ref.set({ name, gems: Save.get('gems', 0), wins, xp: Save.get('xp', 0), research: Save.get('research', []), spent: Save.get('spent', 0), skins: Save.get('skins', []), cfg: Save.get('cfg', {}), at: Date.now() });
+      await this.ref.set({ name, gems: Save.get('gems', 0), wins, xp: Save.get('xp', 0), research: Save.get('research', []), spent: Save.get('spent', 0), skins: Save.get('skins', []), codes: Save.get('codes', []), cfg: Save.get('cfg', {}), at: Date.now() });
       if (wins > 0 && name) await this.db.doc('leaderboard/' + this.uid).set({ name, wins });
     } catch (e) { console.warn('sync', e); }
   },

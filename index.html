@@ -19,7 +19,6 @@
   <button id="del" title="Supprimer une construction">🗑️</button>
   <span class="sep"></span>
   <button id="cas">⬆️ Château</button>
-  <button id="war">🏰 Assiéger un pays</button>
 </div>
 <div id="panel"></div>
 <div id="sheet"></div>
@@ -36,6 +35,7 @@
 <div id="home">
   <div id="chap"><b>★</b> CHAPITRE 1</div>
   <button id="bset" title="Réglages">⚙️</button>
+  <button id="bnews" title="Actus"><span>📢</span><i id="newsdot">!</i></button>
   <div class="top"><span id="who" class="chip">👤</span><span id="xpchip" class="chip">⭐ 0 XP</span><span id="gems" class="chip">💎 0</span><span id="wins" class="chip">🏆 0</span></div>
   <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
   <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e3a8a"/><stop offset="1" stop-color="#0b1330"/></linearGradient></defs>
@@ -56,6 +56,28 @@
   <button id="bequip" class="big">🎽 Équiper</button>
 </div>
 
+<div id="news">
+  <h2>📢 Actus</h2>
+  <div class="nbox">
+    <p>🛠️ Corrections de bugs</p>
+    <ul>
+      <li><b>Plus de vol de terrain par erreur</b> : un pays qui traverse un autre pays ne lui prend plus rien. On ne prend le terrain que du pays qu’on attaque, et seulement en guerre.</li>
+      <li><b>On n’attaque que les pays frontaliers</b> (les autres : par bateau), pour les bots comme pour toi.</li>
+      <li><b>Les soldats contournent les lacs et les mers</b> au lieu de rester bloqués sur la plage.</li>
+      <li><b>Terrain libre</b> : fini le faux message « Pas de soldat libre » quand la case la plus proche est un rocher ou un sapin.</li>
+      <li><b>Plus d’attente pour recruter</b> après la mort d’un soldat.</li>
+      <li><b>Alliances</b> : bien moins de demandes, et tu peux aider un allié attaqué.</li>
+      <li>Le bouton « Assiéger un pays » est retiré : appuie 2 fois sur le pays ennemi pour l’attaquer.</li>
+    </ul>
+    <p>📖 Chapitre 2 (déjà disponible)</p>
+    <ul>
+      <li>La Première Guerre mondiale : canons, mitrailleuses, ruines et cratères, guerres déclarées. Fais toutes les recherches du chapitre 1 pour voir apparaître le bouton « Chapitre 2 ».</li>
+    </ul>
+    <small>D’autres nouveautés arrivent bientôt…</small>
+  </div>
+  <button id="newsclose" class="big">← Retour</button>
+</div>
+
 <div id="langpick">
   <h2>🌍 Language · Langue · Idioma</h2>
   <button class="big" data-lang="fr">🇫🇷 Français</button>
@@ -69,6 +91,9 @@
   <div id="slang"><button data-lang="fr">🇫🇷 Français</button><button data-lang="en">🇬🇧 English</button><button data-lang="es">🇪🇸 Español</button></div>
   <p>Volume du jeu</p>
   <div id="svol"><span>🔈</span><input id="vol" type="range" min="0" max="100" step="5" value="100"><b id="volv">100%</b></div>
+  <p>🎁 Code bonus</p>
+  <div id="scode"><input id="codein" maxlength="24" placeholder="Entre ton code" autocapitalize="characters" autocomplete="off" spellcheck="false"><button id="codego">Valider</button></div>
+  <div id="codemsg"></div>
   <button id="setclose" class="big">← Retour</button>
 </div>
 

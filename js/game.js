@@ -119,7 +119,10 @@ function makeField(tx, ty) {
   }
   return f;
 }
+function markAtk(id, o) { if (o === undefined || o < 0 || o === id) return; (G.atk = G.atk || {})[id + '>' + o] = G.time + 120; }      // « j'attaque ce pays » (valable 2 min, renouvelé à chaque ordre) : seuls les soldats en route vers lui lui prennent du terrain
+const isAtk = (id, o) => !!G.atk && G.atk[id + '>' + o] > G.time;
 function sendArmy(id, tx, ty, pct) {
+  if (GameMap.inb(tx | 0, ty | 0)) markAtk(id, G.terr[(ty | 0) * CFG.W + (tx | 0)]);
   const f = makeField(tx, ty); if (!f) return;
   const s = G.units.filter(u => u.owner === id && u.type === 'soldier');
   s.slice(0, Math.ceil(s.length * pct)).forEach(u => u.field = f);
@@ -129,7 +132,7 @@ function sendArmy(id, tx, ty, pct) {
 function hit(t, dmg, by) {
   if (t.cat && t.cat !== 'wall' && t.type !== 'base') return;      // seuls les murs et le château se cassent : le reste est indestructible
   t.hp -= dmg;
-  if (by !== undefined && by !== t.owner) { const o = G.players[t.owner]; if (o) o.hitT = G.time; if (by === 0 || t.owner === 0) sfx.hit(); }   // pays attaqué → bordure rouge qui clignote
+  if (by !== undefined && by !== t.owner) { const o = G.players[t.owner]; if (o) { o.hitT = G.time; o.hitBy = by; } if (by === 0 || t.owner === 0) sfx.hit(); }   // pays attaqué → bordure rouge qui clignote
   if (t.hp > 0 || t.dead) return;
   t.dead = true;
   if (!t.cat) { if (by === 0 && t.type === 'soldier') addXp(2); const i = G.units.indexOf(t); if (i >= 0) G.units.splice(i, 1); return; }   // une unité meurt (si c'est le Général, on pourra en recruter un autre)
@@ -301,7 +304,7 @@ function stepUnit(u, dt) {
 function conquer(u, dt) {
   u.cqT = (u.cqT || 0) - dt; if (u.cqT > 0) return;
   const W = CFG.W, x = Math.round(u.x), y = Math.round(u.y), o = G.terr[y * W + x];
-  if (o < 0 || o === u.owner || !G.players[o] || !G.players[o].alive || allied(u.owner, o)) return;
+  if (o < 0 || o === u.owner || !G.players[o] || !G.players[o].alive || allied(u.owner, o) || !hostile(u.owner, o) || !isAtk(u.owner, o)) return;      // on ne vole que le pays qu'on attaque (et seulement en guerre) : traverser un 3e pays ne prend rien
   u.cqT = 0.7;
   for (const [dx, dy] of [[0, 0], ...DIRS]) {
     const nx = x + dx, ny = y + dy; if (!GameMap.inb(nx, ny)) continue;
@@ -313,7 +316,7 @@ function conquer(u, dt) {
 }
 function crawl(u, dt) {      // arrivé sur le terrain ennemi, le soldat continue d'avancer de case en case
   const W = CFG.W, x = Math.round(u.x), y = Math.round(u.y), o = G.terr[y * W + x];
-  if (o < 0 || o === u.owner || allied(u.owner, o)) { u.cw = null; u.push = false; return; }
+  if (o < 0 || o === u.owner || allied(u.owner, o) || !isAtk(u.owner, o) || !hostile(u.owner, o)) { u.cw = null; u.push = false; return; }
   if (!u.cw || (Math.abs(u.cw[0] + u.ox - u.x) < 0.15 && Math.abs(u.cw[1] + u.oy - u.y) < 0.15)) {
     u.cw = null; const c = [];
     for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const nx = x + i, ny = y + j; if (GameMap.passable(nx, ny) && G.terr[ny * W + nx] === o && !(G.grid[ny][nx] && G.grid[ny][nx].type === 'base') && (i || j)) c.push([nx, ny]); }
@@ -397,6 +400,7 @@ function neighborsOf(id, withAllies) {   // pays voisins = pays dont une case to
 function attackBorder(id, tid, pct) {    // envoie des soldats à la frontière : ils prennent le terrain ennemi en y marchant (ils ne disparaissent pas)
   const { W, H } = CFG;
   if (!neighborsOf(id).includes(tid)) return 0;
+  markAtk(id, tid);
   const bs = G.players[id].base; let best = -1, bd = 1e9;
   for (let k = 0; k < W * H; k++) {
     if (G.terr[k] !== tid) continue;
@@ -530,7 +534,8 @@ function waterNear(x, y, r = 5) { for (let j = -r; j <= r; j++) for (let i = -r;
 function nearOwn(id, x, y, r = 10) { const { W } = CFG; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const xx = x + i, yy = y + j; if (GameMap.inb(xx, yy) && G.terr[yy * W + xx] === id) return true; } return false; }
 function boatCan(b, tx, ty) { const plan = planLanding(b, tx, ty); if (!plan) return false; const f = waterField(plan.dock[0], plan.dock[1]); return f[Math.round(b.y) * CFG.W + Math.round(b.x)] >= 0; }
 function warBoats(id) { return G.boats.filter(b => b.owner === id && b.kind === 'war'); }
-function launchBoat(id, tx, ty, pct) {      // un bateau libre embarque des soldats et part vers la cible : il prend du terrain et dépose les soldats (qui attaquent si c'est un pays ennemi)
+function launchBoat(id, tx, ty, pct) {
+  if (GameMap.inb(tx | 0, ty | 0)) markAtk(id, G.terr[(ty | 0) * CFG.W + (tx | 0)]);      // un bateau libre embarque des soldats et part vers la cible : il prend du terrain et dépose les soldats (qui attaquent si c'est un pays ennemi)
   const all = warBoats(id); if (!all.length) return 'Tu n’as pas de bateau : achète-en un dans un port 🔨';
   const free = all.filter(b => b.ph === 'idle' && !b.cargo.length); if (!free.length) return 'Tes bateaux sont déjà en mer';
   const ok = free.filter(b => boatCan(b, tx, ty)).sort((a, c) => Math.hypot(a.x - tx, a.y - ty) - Math.hypot(c.x - tx, c.y - ty)); if (!ok.length) return 'Aucun de tes bateaux ne peut rejoindre cette rive par la mer';
@@ -577,6 +582,7 @@ function stepGrabs() {
 // Épée sur un pays ennemi : les soldats marchent jusqu'à son château et essaient de le détruire
 function assaultCastle(id, tid, pct) {
   const { W } = CFG; if (!neighborsOf(id).includes(tid)) return 0;
+  markAtk(id, tid);
   const b = G.players[tid].base; let f = null, tx = 0, ty = 0;
   for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1], [0, 2], [0, -2], [2, 0], [-2, 0]]) { f = makeField(b.x + dx, b.y + dy); if (f && !(G.grid[b.y + dy]?.[b.x + dx])) { tx = b.x + dx; ty = b.y + dy; break; } f = null; }
   if (!f) return 0;
@@ -613,6 +619,7 @@ function answerEnv(yes) {
   const e = G.env; if (!e) return; G.env = G.envQ.shift() || null; if (G.env) G.env.until = G.time + REQ_TIME;
   if (!G.players[e.other].alive) return;
   if (e.kind === 'ask') { if (yes) makeAlliance(0, e.other); return; }
+  if (e.kind === 'help') { if (yes) helpAlly(e); return; }
   const x = G.al[akey(0, e.other)]; if (!x) return;
   if (yes) { G.wait.push({ to: e.other, kind: 'renew', at: G.time + 5 + Math.random() * 5 }); toast('✉️ Votre réponse a été envoyée'); }
 }
@@ -627,6 +634,12 @@ function helpAllies(tid) {      // le joueur attaque tid : ses alliés envoient 
   for (const p of G.players) if (p.alive && p.bot && p.id !== tid && allied(0, p.id) && !allied(p.id, tid)) {
     if (neighborsOf(p.id).includes(tid)) attackBorder(p.id, tid, 0.5); else if (G.players[tid].alive) sendArmy(p.id, G.players[tid].base.x, G.players[tid].base.y, 0.4);
   }
+}
+function helpAlly(e) {      // le joueur accepte d'aider son allié attaqué : il attaque l'agresseur (frontalier) ou envoie des soldats défendre l'allié
+  const foe = G.players[e.foe], ally = G.players[e.other]; if (!foe || !foe.alive || !ally || !ally.alive || allied(0, e.foe)) return;
+  if (typeof declare === 'function') declare(0, e.foe);
+  if (neighborsOf(0).includes(e.foe)) { const n = attackBorder(0, e.foe, 0.5); toast(n ? '🛡️ Tu aides ' + ally.name + ' : tes soldats attaquent ' + foe.name : 'Pas de soldat libre'); }
+  else { sendArmy(0, ally.base.x, ally.base.y, 0.4); toast('🛡️ Tes soldats vont défendre ' + ally.name + ' (pas de frontière avec ' + foe.name + ')'); }
 }
 let alT = 0;
 function stepWait() {      // les bots mettent 5 à 10 s pour répondre
@@ -649,7 +662,9 @@ function stepAlliances(dt) {
     if (me && !x.ask && x.until - G.time <= REQ_TIME) { x.ask = true; pushEnv({ kind: 'renew', other: o }); }
   }
   if (G.tuto || G.over || G.time < 40) return;
-  for (const p of G.players) if (p.bot && p.alive && p.social && Math.random() < 0.008 && !allied(0, p.id) && (G.grudge[p.id] || 0) < G.time && (G.time - (G.players[0].hitT || -99)) > 0) proposeAlliance(p.id, 0);
+  for (const p of G.players) if (p.id > 0 && p.alive && allied(0, p.id) && G.time - (p.hitT || -99) < 4 && p.hitBy !== undefined && p.hitBy !== 0 && p.hitBy !== p.id && G.players[p.hitBy] && G.players[p.hitBy].alive && !allied(0, p.hitBy) && G.time >= (p.helpAt || 0) && !(G.env && G.env.kind === 'help') && !G.envQ.some(q => q.kind === 'help')) { p.helpAt = G.time + 90; pushEnv({ kind: 'help', other: p.id, foe: p.hitBy }); }      // ton allié est attaqué : veux-tu l'aider ?
+  if (G.time < (G.nextAsk || 0) || G.env || G.envQ.length) return;      // une demande d'alliance au plus toutes les 1,5 à 3 min (avant : une toutes les quelques secondes)
+  for (const p of G.players) if (p.bot && p.alive && p.social && Math.random() < 0.02 && !allied(0, p.id) && (G.grudge[p.id] || 0) < G.time && (G.time - (G.players[0].hitT || -99)) > 0 && !(G.asked && G.asked[p.id] > G.time)) { proposeAlliance(p.id, 0); (G.asked = G.asked || {})[p.id] = G.time + 300; G.nextAsk = G.time + 90 + Math.random() * 90; break; }
 }
 
 // ===== Victoire : 60 % de la carte (cases de terre) =====

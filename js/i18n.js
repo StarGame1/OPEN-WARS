@@ -168,6 +168,10 @@ const I18N = {
 "CHAPTER 1",
 "CAPÍTULO 1"
 ],
+"CHAPITRE 2": [
+"CHAPTER 2",
+"CAPÍTULO 2"
+],
 "Casque à cornes, grande barbe rousse, tunique de fourrure aux couleurs de ton pays et hache de guerre.": [
 "Horned helmet, big red beard, fur tunic in your country’s colors and a war axe.",
 "Casco con cuernos, gran barba pelirroja, túnica de piel con los colores de tu país y hacha de guerra."

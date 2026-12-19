@@ -146,16 +146,7 @@ wrap.addEventListener('touchmove', e => {
 }, { passive: false });
 wrap.addEventListener('touchend', () => pd = 0);
 
-// Boutons : agrandir le territoire / attaquer un pays
-$('war').onclick = () => {
-  if (G.over) return; G.selected = null;
-  const b0 = G.players[0].base, foes = G.players.filter(q => q.alive && q.id !== 0).sort((a, b) => Math.hypot(a.base.x - b0.x, a.base.y - b0.y) - Math.hypot(b.base.x - b0.x, b.base.y - b0.y)).slice(0, 8);
-  $('panel').innerHTML = '🌍 Attaquer : ' + foes.map(q => `<button class="atk" data-id="${q.id}" style="background:${q.color}">${q.name}</button>`).join('');
-  document.querySelectorAll('.atk').forEach(b => b.onclick = () => {
-    const q = G.players[b.dataset.id]; sendArmy(0, q.base.x, q.base.y, pct());
-    toast('Armée envoyée contre ' + q.name + ' ⚔️'); $('panel').innerHTML = '';
-  });
-};
+// (le bouton « Assiéger un pays » a été retiré : on attaque en appuyant 2 fois sur le pays ennemi)
 
 
 // Menu du double-appui : un rond coupé en deux — moitié ⚔️ épée · moitié ⛵ bateau (gris = impossible, rouge = possible)
@@ -528,7 +519,7 @@ function updateEnv() {
   if (!e) { envBox.style.display = 'none'; envShown = null; return; }
   if (envShown !== e) {
     envShown = e; const nm = G.players[e.other].name;
-    envBox.innerHTML = '<div class="envl"><div class="envi"><b></b></div><div class="envt"><u>' + (e.kind === 'ask' ? 'Demande d’alliance' : 'Renouveler l’alliance ?') + '</u><small>' + (e.kind === 'ask' ? nm + ' te propose une alliance' : 'Ton alliance avec ' + nm + ' va se terminer') + '</small></div></div><div class="envbar"><i></i></div><div class="envb"><button class="y">✔ Oui</button><button class="n">✖ Non</button></div>';
+    envBox.innerHTML = '<div class="envl"><div class="envi"><b></b></div><div class="envt"><u>' + (e.kind === 'ask' ? 'Demande d’alliance' : e.kind === 'help' ? 'Ton allié est attaqué !' : 'Renouveler l’alliance ?') + '</u><small>' + (e.kind === 'ask' ? nm + ' te propose une alliance' : e.kind === 'help' ? nm + ' est attaqué par ' + G.players[e.foe].name + ' : l’aider ?' : 'Ton alliance avec ' + nm + ' va se terminer') + '</small></div></div><div class="envbar"><i></i></div><div class="envb"><button class="y">✔ Oui</button><button class="n">✖ Non</button></div>';
     envBox.querySelector('.y').onclick = () => answerEnv(true); envBox.querySelector('.n').onclick = () => answerEnv(false);
     envBox.style.display = 'block';
   }
@@ -562,6 +553,29 @@ function applyLang(l) { Save.set('lang', l); setLang(l); document.querySelectorA
 document.querySelectorAll('#langpick button').forEach(b => b.onclick = () => { applyLang(b.dataset.lang); hide('langpick'); afterLang(); });
 document.querySelectorAll('#slang button').forEach(b => b.onclick = () => applyLang(b.dataset.lang));
 $('bset').onclick = showSettings; $('setclose').onclick = () => hide('settings');
+
+// ===== 🎁 Codes bonus (Réglages) : un code ne marche qu'une fois par joueur. Les codes ne sont pas écrits en clair dans le jeu (seulement leur empreinte). =====
+const cyrb53 = (str, seed = 7) => { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); };
+const CODES = {
+  'mvkut0tpln': {xp: 10000, msg: 'Code secret !'}
+};
+function codeMsg(t, ok) { const m = $('codemsg'); m.textContent = t; m.className = ok ? 'ok' : 'no'; }
+function redeemCode(raw) {
+  const code = String(raw || '').trim().toUpperCase().replace(/\s+/g, ''); if (!code) { codeMsg('✏️ Écris un code', 0); return; }
+  const h = cyrb53('MA|' + code), r = CODES[h]; if (!r) { codeMsg('❌ Code non valide', 0); return; }
+  if (r.until && Date.now() > new Date(r.until + 'T23:59:59').getTime()) { codeMsg('⌛ Code expiré', 0); return; }
+  const got = [];
+  if (r.g) { addGems(r.g); got.push('💎 +' + r.g); }
+  if (r.xp) { Save.set('xp', Save.get('xp', 0) + r.xp); got.push('⭐ +' + r.xp + ' XP'); }
+  refreshGems(); sfx.built && sfx.built();
+  codeMsg('✅ Code validé ! ' + got.join(' · '), 1);
+  $('codein').value = '';
+}
+$('codego').onclick = () => redeemCode($('codein').value); $('codein').onkeydown = e => { if (e.key === 'Enter') redeemCode($('codein').value); };
+// 📢 Actus : infos sur la mise à jour qui arrive (le point rouge disparaît une fois lu ; il revient quand NEWS_VER change)
+const NEWS_VER = 'v2.2-fix';
+const refreshNews = () => { $('newsdot').style.display = Save.get('newsSeen', '') === NEWS_VER ? 'none' : ''; };
+$('bnews').onclick = () => { Save.set('newsSeen', NEWS_VER); refreshNews(); show('news'); }; $('newsclose').onclick = () => hide('news'); refreshNews();
 $('vol').oninput = () => { const v = +$('vol').value / 100; Save.set('vol', v); sfx.setVol(v); $('volv').textContent = $('vol').value + '%'; };
 sfx.setVol(Save.get('vol', 1));
 setLang(Save.get('lang', 'fr'));

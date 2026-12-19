@@ -909,6 +909,10 @@
     return res;
   }
 
+  setInterval(() => {      // l'étiquette de l'accueil indique le chapitre en cours : « CHAPITRE 2 » dès que le chapitre 2 est débloqué
+    const el = document.getElementById('chap'); if (!el) return; const ch2 = !!(window.CH2ON || Save.get('ch2tech', false)), key = (ch2 ? 2 : 1) + '|' + LANG;
+    if (!ch2 || el.dataset.k === key) return; el.dataset.k = key; el.innerHTML = '<b>★</b> ' + trStr('CHAPITRE 2');
+  }, 600);
   if (Save.get('ch2tech', false)) addCh2();      // joueur qui a déjà débloqué le chapitre 2 : on le recharge à chaque ouverture du jeu
 
   // ===== 🔓 Version créative : tout est débloqué (recherches du chapitre 1 et 2, chapitre 2, tous les skins) =====

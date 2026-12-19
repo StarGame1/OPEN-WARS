@@ -95,7 +95,7 @@ function botThink(p) {
   if (idle >= Math.min(p.attackAt, 3 + L.tactic * 2) && G.time > L.grace && botWar(p)) {
     // facile : attaque le plus proche avec 60% de l'armée | normal : évite les pays forts | difficile : vise le plus faible, attaque en supériorité
     const SC = {}; for (const u of G.units) if (u.type === 'soldier') SC[u.owner] = (SC[u.owner] || 0) + 1;
-    const targets = G.players.filter(o => o.alive && o.id !== id && !allied(id, o.id));
+    const nbs = neighborsOf(id), targets = G.players.filter(o => o.alive && o.id !== id && !allied(id, o.id) && nbs.includes(o.id));      // on n'attaque que les pays qui touchent la frontière (les autres : par bateau)
     if (!targets.length) return;
     const w = [0, 2, 6][L.tactic], score = o => Math.hypot(o.base.x - p.base.x, o.base.y - p.base.y) + (SC[o.id] || 0) * w;
     let best = targets[0], bs = score(best); for (const o of targets) { const s = score(o); if (s < bs) { bs = s; best = o; } }
