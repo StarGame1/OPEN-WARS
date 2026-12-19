@@ -4,15 +4,15 @@ const DIRS = [[1,0],[-1,0],[0,1],[0,-1]];
 const fx = (b, text) => G.fx.push({ x: b.x + 0.5, y: b.y, text, t: 1 });   // petit "+or" qui monte
 
 function newGame() {
-  Object.assign(G, { al: {}, wait: [], env: null, envQ: [], grudge: {}, players: [], units: [], blds: [], time: 0, over: false, selected: null, tool: null, mark: null, fx: [], gems: 0, tuto: false, sent: 0, cells: new Map(), gens: [], cellT: 0, boats: [], sqs: [], armies: [], sqT: 0, selBoat: null, free: !!CFG.free, pend: [], rsv: new Set(), pops: [], b0: [], xp: 0, xpT: 0, res: new Set(Save.get('research', [])) });
+  Object.assign(G, { al: {}, wait: [], env: null, envQ: [], grudge: {}, players: [], units: [], blds: [], time: 0, over: false, selected: null, tool: null, mark: null, fx: [], gems: 0, tuto: false, sent: 0, cells: new Map(), gens: [], cellT: 0, boats: [], sqs: [], armies: [], sqT: 0, town: [], rv: 0, road: null, selBoat: null, free: !!CFG.free, pend: [], rsv: new Set(), pops: [], b0: [], xp: 0, xpT: 0, res: new Set(Save.get('research', [])) });
   const L = CFG.levels[CFG.level], sp = GameMap.generate(CFG.bots + 1), { W, H } = CFG, pal = shuffle(PALETTE), names = botNames(sp.length);
   G.grid = Array.from({ length: H }, () => Array(W).fill(null));
-  G.terr = new Array(W * H).fill(-1); G.gen = (G.gen || 0) + 1; G.tv = 0;   // G.terr = propriétaire de chaque case
+  G.terr = new Array(W * H).fill(-1); G.road = new Uint8Array(W * H); G.gen = (G.gen || 0) + 1; G.tv = 0;   // G.terr = propriétaire de chaque case
   sp.forEach((s, i) => {
     G.players.push({ id: i, name: i ? names[i - 1] : (CFG.username || 'Toi'), color: pal[i].c, dark: pal[i].d, bot: i > 0, adv: i ? 0.35 + Math.random() * 1.3 : 1, strat: i ? ['eco', 'depensier', 'riche', 'puissant', 'equilibre'][Math.floor(Math.random() * 5)] : '', castle: 1, L,
       gold: CFG.startGold + (i ? L.bonus : 0), alive: true, base: s, botT: 1 + Math.random() * 2, attackAt: rnd(L.att[0], L.att[1]), sk: i ? botSkins() : [], social: i > 0 && Math.random() < 0.25 });
     for (let j = -1; j <= 2; j++) for (let k = -1; k <= 2; k++) { const tt = GameMap.tiles[s.y + j]?.[s.x + k]; if (tt && (tt.t === 5 || tt.t === 6)) tt.t = 0; else if (tt && tt.t === 1) tt.t = 2; }      // le château (4x4) a besoin de terre ferme
-    addBuilding(i, 'base', s.x - 1, s.y - 1); claim(i, s.x, s.y, CFG.startReach);
+    addBuilding(i, 'base', s.x - 1, s.y - 1); if (typeof makeTown === 'function' && CFG.town !== false) makeTown(i, s); else claim(i, s.x, s.y, CFG.startReach);
     addUnit(i, 'soldier', s.x + 1, s.y + 1);
   });
 }
@@ -32,7 +32,7 @@ const buildable = (x, y) => GameMap.passable(x, y) || (GameMap.inb(x, y) && Game
 function addBuilding(owner, type, x, y) {
   const it = ITEMS[type], hp = it ? it.hp : CFG.hp.base;
   const b = { owner, type, cat: it ? it.cat : 'base', inv: !!it && it.cat !== 'wall', x, y, w: it ? it.w : (type === 'base' ? 4 : 1), h: it ? (it.h || 1) : (type === 'base' ? 4 : 1), hp, max: hp, t: 0 };
-  G.blds.push(b); cellsOf(b).forEach(([cx, cy]) => { G.grid[cy][cx] = b; clearTree(cx, cy); }); return b;
+  G.blds.push(b); cellsOf(b).forEach(([cx, cy]) => { G.grid[cy][cx] = b; clearTree(cx, cy); if (G.road && G.road[cy * CFG.W + cx] === 2 && typeof clearRoadAt === 'function') clearRoadAt(cx, cy); }); return b;
 }
 function addUnit(owner, type, x, y, o = {}) {
   const kind = o.kind || 0, k = type === 'soldier' ? SOLDIERS[kind] : null, hp = k ? k.hp : 10;
@@ -66,7 +66,7 @@ function spawnPos(b) {
 function canBuild(id, type, x, y) {   // on construit seulement sur son propre territoire
   const it = ITEMS[type]; if (!it) return false;
   if (it.coast && !footprint(x, y, it.w || 1, it.h || 1).some(([cx, cy]) => GameMap.nearWater(cx, cy))) return false;
-  return footprint(x, y, it.w || 1, it.h || 1).every(([cx, cy]) => buildable(cx, cy) && !G.grid[cy][cx] && G.terr[cy * CFG.W + cx] === id);
+  return footprint(x, y, it.w || 1, it.h || 1).every(([cx, cy]) => buildable(cx, cy) && !G.grid[cy][cx] && G.terr[cy * CFG.W + cx] === id && !(G.road && (G.road[cy * CFG.W + cx] === 1 || G.road[cy * CFG.W + cx] === 3)));
 }
 function whyNot(id, type, x, y) {
   const it = ITEMS[type], p = G.players[id];
@@ -81,7 +81,7 @@ function build(id, type, x, y) {
   const it = ITEMS[type], p = G.players[id];
   if (!it || !isOpen(id, resOfItem(type)) || p.gold < it.cost || (it.once && G.blds.some(b => b.owner === id && b.type === type)) || nCat(id, it.cat) >= limitOf(id, it.cat) || !canBuild(id, type, x, y)) return false;
   p.gold -= it.cost;
-  const nb = addBuilding(id, type, x, y); if (id === 0) { addXp(it.tier * 3); sfx.built(it.cat); }   // XP : 3 par niveau de bâtiment
+  const nb = addBuilding(id, type, x, y); if (typeof autoPath === 'function') autoPath(nb); if (id === 0) { addXp(it.tier * 3); sfx.built(it.cat); }   // XP : 3 par niveau de bâtiment
   if (it.cat === 'house' && count(id, 'civilian') < popCap(id)) { const s = spawnPos(nb); addUnit(id, 'civilian', s.x, s.y, { role: 'villager' }); }   // 1 villageois offert
   return nb;
 }

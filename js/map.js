@@ -153,8 +153,9 @@ const GameMap = {
     groups.forEach((g, gi) => {
       const m = quota[gi]; if (m <= 0) return;
       let cand = [];
-      for (const o of [2, 1, 0]) {
-        cand = g.filter(([x, y]) => (T[y][x].t === 0 || T[y][x].t === 3) && (() => { for (let dy = -o; dy <= o; dy++) for (let dx = -o; dx <= o; dx++) if (!this.passable(x + dx, y + dy)) return false; return true; })()).map(([x, y]) => ({ x, y }));
+      const landish = (x, y) => this.inb(x, y) && T[y][x].t !== 1 && T[y][x].t !== 5;      // la capitale (20×20) : on évite l'eau et les montagnes, les arbres seront coupés
+      for (const o of [10, 7, 4, 2, 1, 0]) {
+        cand = g.filter(([x, y]) => (T[y][x].t === 0 || T[y][x].t === 3) && (() => { const ok = o >= 4 ? landish : (a, b) => this.passable(a, b); for (let dy = -o; dy <= o; dy++) for (let dx = -o; dx <= o; dx++) if (!ok(x + dx, y + dy)) return false; return true; })()).map(([x, y]) => ({ x, y }));
         if (cand.length >= m * 8) break;
       }
       if (cand.length < m) cand = g.map(([x, y]) => ({ x, y }));

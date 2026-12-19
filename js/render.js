@@ -382,7 +382,7 @@ function draw(ctx, hover) {
   if (!groundC || gGen !== G.gen) { buildGround(); gGen = G.gen; tGen = -1; }
   const now = performance.now(), gap = CFG.W * CFG.H > 60000 ? 500 : 150;
   if (tGen !== G.tv && (tGen < 0 || now - tT > gap)) { buildTerr(); tGen = G.tv; tT = now; }
-  const sk = snowK(); ctx.drawImage(groundC, 0, 0); const sa = snowDraw(ctx, sk); ctx.drawImage(terrC, 0, 0);
+  const sk = snowK(); ctx.drawImage(groundC, 0, 0); const sa = snowDraw(ctx, sk); ctx.drawImage(terrC, 0, 0); if (typeof drawTown === 'function') drawTown(ctx);
   const p0 = G.players[0];
   if (p0 && p0.alive && G.time - (p0.hitT || -99) < 2.5 && ((G.time * 5) | 0) % 2 === 0) {      // le joueur est attaqué : bordure rouge clignotante
     const bw = Math.max(2, Math.round(T / 5)) + 1; ctx.fillStyle = 'rgba(255,30,30,.95)';

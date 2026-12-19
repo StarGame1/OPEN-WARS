@@ -24,7 +24,7 @@ let lastTap = { t: 0, x: -9, y: -9 }, tapTimer = 0, swdTile = null, swdTimer = 0
 canvas.onclick = e => {
   if (G.over) return;
   const t = tileAt(e), now = Date.now();
-  if (G.tool === 'delete') { hideSwd(); const b = G.grid[t.y]?.[t.x]; if (b && b.owner === 0 && b.type !== 'base') { demolish(0, b); sfx.built('wall'); showPanel(); toast('🗑️ Supprimé (50 % remboursés)'); } else toast('Touche une de tes constructions (pas le château)'); return; }
+  if (G.tool === 'delete') { hideSwd(); const b = G.grid[t.y]?.[t.x]; if (b && b.owner === 0 && b.type !== 'base' && !b.scenery) { demolish(0, b); sfx.built('wall'); showPanel(); toast('🗑️ Supprimé (50 % remboursés)'); } else toast('Touche une de tes constructions (pas le château)'); return; }
   if (G.tool) { hideSwd(); if (!build(0, G.tool, t.x, t.y)) { const m = whyNot(0, G.tool, t.x, t.y); if (m.startsWith('⛔')) showLimit(m); else toast(m); } return; }
   if (G.selBoat && G.selBoat.mode === 'dest' && G.boats.includes(G.selBoat)) {          // le bateau attend sa destination
     const r = sendBoat(G.selBoat, t.x, t.y); G.selBoat.mode = null;

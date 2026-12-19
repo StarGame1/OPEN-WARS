@@ -176,10 +176,10 @@
     for (let i = 1; i <= 5; i++) if (ITEMS['house' + i]) ITEMS['house' + i].hide = true;      // au chapitre 2, les maisons du chapitre 1 ne sont plus jouables (elles n'apparaissent plus dans Construire)
     { const have = Save.get('research', []); if (!have.includes('c2_pointe')) Save.set('research', [...have, 'c2_pointe']); }      // le 1er soldat du chapitre 2 est offert
     window.CH2B && window.CH2B();
-    Object.entries(MGL).forEach(([id, L], i) => { if (!RESEARCH.some(r => r.id === id)) RESEARCH.push({ id, cat: 'c2m', xp: L.xp, req: i ? 'mg' + i : null, name: L.n + (L.w > 1 || L.h > 1 ? ' (' + L.w + '×' + L.h + ')' : ''), desc: '🔫 ' + L.d + ' · tir à ' + L.range + ' cases · ' + Math.round(1 / L.rate * 10) / 10 + ' balles/s · ' + L.dmg + ' dégât · ' + L.cost + ' 💰 en jeu' }); });
+    if (MGON) Object.entries(MGL).forEach(([id, L], i) => { if (!RESEARCH.some(r => r.id === id)) RESEARCH.push({ id, cat: 'c2m', xp: L.xp, req: i ? 'mg' + i : null, name: L.n + (L.w > 1 || L.h > 1 ? ' (' + L.w + '×' + L.h + ')' : ''), desc: '🔫 ' + L.d + ' · tir à ' + L.range + ' cases · ' + Math.round(1 / L.rate * 10) / 10 + ' balles/s · ' + L.dmg + ' dégât · ' + L.cost + ' 💰 en jeu' }); });
     WHAT.c2m = 'Chapitre 2 · 1914 : des mitrailleuses qui tirent en rafale sur les ennemis (seulement en guerre). Elles se construisent dans 🔨 Construire › Mitrailleuses.';
     // (tranchées supprimées)
-    if (!BCATS.some(c => c[0] === 'mg')) { const k = BCATS.findIndex(c => c[0] === 'wall'); BCATS.splice(k >= 0 ? k + 1 : BCATS.length, 0, ['mg', '🔫 Mitrailleuses']); }
+    if (MGON && !BCATS.some(c => c[0] === 'mg')) { const k = BCATS.findIndex(c => c[0] === 'wall'); BCATS.splice(k >= 0 ? k + 1 : BCATS.length, 0, ['mg', '🔫 Mitrailleuses']); }
     if (!BCATS.some(c => c[0] === 'art')) { const k = BCATS.findIndex(c => c[0] === 'mg'); BCATS.splice(k >= 0 ? k + 1 : BCATS.length, 0, ['art', '💣 Artillerie']); }
     if (TANKS && !BCATS.some(c => c[0] === 'tank')) { const k = BCATS.findIndex(c => c[0] === 'art'); BCATS.splice(k >= 0 ? k + 1 : BCATS.length, 0, ['tank', '🛡️ Chars']); }
     if (TANKS) Object.entries(TFL).forEach(([id, L], i) => { if (!RESEARCH.some(r => r.id === id)) RESEARCH.push({ id, cat: 'c2t', xp: L.xp, req: i ? 'tf' + i : null, name: L.n + ' (' + L.w + '×' + L.h + ')', desc: '🛡️ Fabrique : ' + tfModels(L.lv) + ' · ' + L.cost + ' 💰 en jeu' }); });
@@ -290,6 +290,7 @@
     return _stepUnit(u, dt);
   };
   // ===== 🔫 Mitrailleuses de 1914 : des nids qui tirent en rafale sur les ennemis en guerre (comme les vraies Hotchkiss, Maxim, Vickers) =====
+  const MGON = false;      // 🔫 mitrailleuses retirées du jeu (pour les remettre : `!!window.CREATIF`)
   const MGL = {
     mg1: { w: 2, h: 1, lv: 1, n: 'Hotchkiss M1914 (France)', range: 10, rate: 0.6, dmg: 1, cost: 300, xp: 500, d: 'sur trépied, refroidie par ailettes' },
     mg2: { w: 2, h: 1, lv: 2, n: 'Maxim MG 08 (Allemagne)', range: 11, rate: 0.45, dmg: 1.5, cost: 600, xp: 900, d: 'refroidie à l’eau, bouclier d’acier' },
@@ -749,7 +750,7 @@
       b.onclick = () => { const r = makeCannon(0, k); toast(r === true ? '💣 Canon prêt : ' + m.n.split(' (')[0] : r); renderSheet(); }; box.append(b);
     });
   };
-  const mgBots = () => { const bots = G.players.filter(q => q.alive && q.id > 0 && q.castle >= 2 && G.time > 90); if (!bots.length || Math.random() > 0.7) return; const q = bots[irnd(0, bots.length - 1)]; if (!noFree(q) && !inWar(q.id)) return; const tt = [4, 3, 2, 1].map(l => 'mg' + l).find(t => isOpen(q.id, resOfItem(t)) && q.gold > MGL[t].cost + 350); if (!tt || nCat(q.id, 'mg') >= limitOf(q.id, 'mg')) return; mgSpot(q, tt); };
+  const mgBots = () => { if (!MGON) return; const bots = G.players.filter(q => q.alive && q.id > 0 && q.castle >= 2 && G.time > 90); if (!bots.length || Math.random() > 0.7) return; const q = bots[irnd(0, bots.length - 1)]; if (!noFree(q) && !inWar(q.id)) return; const tt = [4, 3, 2, 1].map(l => 'mg' + l).find(t => isOpen(q.id, resOfItem(t)) && q.gold > MGL[t].cost + 350); if (!tt || nCat(q.id, 'mg') >= limitOf(q.id, 'mg')) return; mgSpot(q, tt); };
   // ===== 🛡️ LIGNE DE DÉFENSE : quand un pays est attaqué, ses soldats (qui n'attaquent pas) ne foncent pas : ils se mettent en ligne le long de la frontière, là où l'attaque a lieu =====
   window.DEFLINE = true;      // (les bots ne courent plus vers l'ennemi : ils tiennent la ligne)
   const terrAt = (x, y) => GameMap.inb(Math.round(x), Math.round(y)) ? G.terr[Math.round(y) * CFG.W + Math.round(x)] : -2;
