@@ -162,33 +162,62 @@
 
   // ===================== 🛖 CENTRES DE FORMATION 1914 =====================
   function drawTrain1914(g, b, tier, col, X0, Y0) {
-    const R = painter(g, b, X0, Y0), W = 16 * (b.w || 2), H = 16 * (b.h || 2), khaki = ['#b8a878', '#9a8a5c', '#7a6c44'], slate = ['#4a5568', '#37404f', '#6a7588'];
-    R(1, H - 2, W - 2, 2, 'rgba(0,0,0,.25)');
-    const sand = (x, y, n) => { for (let k = 0; k < n; k++) { R(x + k * 5, y, 5, 3, OL); R(x + k * 5 + 1, y + 1, 3, 1, k % 2 ? '#c4aa6e' : '#b49a5e'); } };
-    const win = (x, y) => { R(x - 1, y - 1, 5, 6, OL); R(x, y, 3, 4, '#ffd98a'); R(x + 1, y, 1, 4, OL); };
-    if (tier === 1) {      // campement de recrues : tentes de toile, feu de camp, faisceau de fusils
-      for (const [tx, ty, c] of [[2, 12, 0], [15, 14, 1]]) { for (let r = 0; r < 9; r++) { const w = 2 + r * 2, a = tx + 6 - r; R(a - 1, ty + r, w + 2, 1, OL); R(a, ty + r, w, 1, r % 3 === 2 ? khaki[2] : khaki[c]); } R(tx + 4, ty + 3, 4, 6, OL); R(tx + 5, ty + 4, 2, 5, '#2a2218'); R(tx + 6, ty - 3, 1, 4, '#4a3a2a'); R(tx + 7, ty - 3, 4, 2, col); }
-      R(4, 24, 5, 2, '#3a2a1a'); R(5, 21, 3, 3, '#ff8a1c'); R(6, 20, 1, 2, '#ffd34d'); R(14, 25, 5, 4, OL); for (let k = 0; k < 3; k++) { R(15 + k, 22 - k * 0 + (k % 2), 1, 7, '#5a3a1e'); } R(15, 21, 3, 1, '#9a9a9a'); R(22, 26, 8, 3, OL); R(23, 27, 6, 1, '#7a8a5a');
-    } else if (tier === 2) {      // baraque d'instruction : cabane en planches, toit de tôle ondulée, panneau, sacs de sable
-      R(3, 12, 26, 16, OL); R(4, 13, 24, 14, '#8a6a3e'); for (let x = 6; x < 27; x += 3) R(x, 13, 1, 14, '#6a4e2a'); R(2, 6, 28, 7, OL); for (let r = 0; r < 5; r++) R(3, 7 + r, 26, 1, r % 2 ? '#6a707a' : '#8a909a'); R(3, 6, 26, 1, '#aab0ba');
-      R(13, 17, 6, 10, OL); R(14, 18, 4, 9, '#3a2a1a'); win(6, 16); win(23, 16); R(0, 24, 3, 6, OL); R(1, 22, 1, 8, '#4a3a2a'); R(1, 21, 6, 3, '#e8e0c8'); sand(8, 26, 4); R(28, 2, 1, 9, '#4a3a2a'); R(29, 2, 3, 3, col);
-    } else if (tier === 3) {      // caserne de campagne : briques, toit d'ardoise, cour clôturée, drapeau
-      R(2, 11, 28, 17, OL); R(3, 12, 26, 15, '#a8523a'); for (let r = 0; r < 15; r += 3) { R(3, 12 + r, 26, 1, '#7e3a28'); for (let k = (r / 3 % 2) * 3; k < 26; k += 6) R(3 + k, 12 + r, 1, 3, '#7e3a28'); }
-      for (let r = 0; r < 6; r++) { const w = 28 - r * 3, a = 16 - w / 2; R(a - 1, 5 + r * 1.2, w + 2, 2, OL); R(a, 5 + r * 1.2, w, 1, r % 2 ? slate[1] : slate[0]); } R(2, 11, 28, 1, slate[2]); R(22, 1, 4, 7, OL); R(23, 2, 2, 6, '#8a4a38');
-      for (const x of [5, 12, 21]) win(x, 16); R(15, 20, 6, 8, OL); R(16, 21, 4, 7, '#3a2a1a'); sand(2, 27, 3); R(0, 28, 32, 1, '#9a9a9a'); for (let x = 0; x < 32; x += 6) R(x, 25, 1, 6, '#5a3a1e'); R(4, 0, 1, 8, '#4a3a2a'); R(5, 0, 5, 3, col);
-    } else if (tier === 4) {      // camp d'entraînement : longue baraque + parcours (mur en bois, barbelés, tranchée à franchir)
-      R(2, 10, 30, 14, OL); R(3, 11, 28, 12, khaki[1]); for (let x = 5; x < 30; x += 3) R(x, 11, 1, 12, khaki[2]); R(1, 5, 32, 6, OL); for (let r = 0; r < 4; r++) R(2, 6 + r, 30, 1, r % 2 ? slate[1] : slate[0]);
-      for (const x of [5, 12, 19]) win(x, 14); R(24, 15, 6, 8, OL); R(25, 16, 4, 7, '#3a2a1a'); R(30, 1, 1, 9, '#4a3a2a'); R(31, 1, 5, 3, col);
-      R(34, 12, 12, 12, OL); R(35, 13, 10, 10, '#8a6a3e'); for (let k = 0; k < 4; k++) R(35, 14 + k * 3, 10, 1, '#5a3e22'); R(33, 10, 14, 3, OL); R(34, 11, 12, 1, '#a8823e');
-      R(2, 27, 30, 3, '#241a10'); R(2, 27, 30, 1, '#6b4d2f'); for (let k = 3; k < 32; k += 4) { R(k, 25, 1, 3, '#7a7a7a'); R(k - 1, 26, 3, 1, '#9a9a9a'); } sand(34, 27, 2); R(2, 24, 30, 1, '#9a9a9a');
-    } else {      // état-major du Général : petit château de pierre, toit mansardé en ardoise, drapeaux, téléphone, voiture, sacs de sable
-      R(6, 22, 36, 24, OL); R(7, 23, 34, 22, '#d9ceb0'); R(7, 23, 34, 2, '#efe6cc'); R(7, 40, 34, 5, '#bfae82');
-      for (let r = 0; r < 12; r++) { const w = 38 - r * 1, a = 24 - w / 2; R(a - 1, 8 + r, w + 2, 1, OL); R(a, 8 + r, w, 1, r % 4 === 3 ? slate[2] : r % 2 ? slate[1] : slate[0]); } R(5, 20, 38, 3, slate[2]); R(5, 20, 38, 1, '#8a96a8');
-      for (const x of [11, 22, 33]) { R(x - 1, 11, 6, 6, OL); R(x, 12, 4, 5, slate[1]); R(x + 1, 13, 2, 3, '#ffd98a'); R(x - 1, 10, 6, 1, slate[2]); }
-      for (const x of [11, 17, 29, 35]) { R(x - 1, 27, 5, 8, OL); R(x, 28, 3, 6, '#ffd98a'); R(x + 1, 28, 1, 6, OL); R(x - 1, 27, 5, 1, '#5a6a8a'); }
-      R(21, 32, 7, 14, OL); R(22, 33, 5, 13, '#3a2a1a'); R(22, 33, 5, 1, '#aaa'); R(20, 45, 9, 1, '#bfae82'); R(36, 3, 3, 8, OL); R(37, 3, 1, 8, '#8a4a38'); R(10, 4, 3, 6, OL); R(11, 4, 1, 6, '#8a4a38');
-      R(24, -3, 1, 12, '#4a3a2a'); R(25, -3, 7, 4, col); R(25, -3, 7, 1, 'rgba(255,255,255,.4)'); R(44, 6, 1, 24, '#5a5a5a'); R(42, 8, 5, 1, '#5a5a5a'); R(42, 12, 5, 1, '#5a5a5a'); R(43, 20, 3, 6, '#8a8a8a');
-      sand(4, 46, 8); R(34, 40, 12, 5, OL); R(35, 41, 10, 3, '#2a2a30'); R(37, 39, 6, 2, '#3a3a44'); R(36, 44, 3, 3, '#111'); R(42, 44, 3, 3, '#111'); R(2, 44, 1, 4, '#5a3a1e'); R(44, 44, 1, 4, '#5a3a1e'); R(2, 46, 44, 1, '#9a9a9a');
+    const R = painter(g, b, X0, Y0), W = 16 * (b.w || 2), H = 16 * (b.h || 2);
+    const kh = ['#cdbd8c', '#b0a066', '#857748', '#5e5333'], sl = ['#6a7588', '#4a5568', '#37404f', '#8a96a8'], wd = ['#a07c4a', '#85633a', '#654a28', '#c29a62'], br = ['#b85a40', '#9a4630', '#7e3a28', '#d27a5e'];
+    R(1, H - 2, W - 2, 2, 'rgba(0,0,0,.28)');
+    const sand = (x, y, n) => { for (let k = 0; k < n; k++) { R(x + k * 5, y, 5, 4, OL); R(x + k * 5 + 1, y + 1, 3, 2, k % 2 ? '#c9b076' : '#bba266'); R(x + k * 5 + 1, y + 1, 3, 1, '#ddc88e'); R(x + k * 5 + 1, y + 3, 3, 1, '#9a8450'); } };
+    const win = (x, y, shut) => { R(x - 1, y - 1, 6, 7, OL); R(x, y, 4, 5, '#ffe29a'); R(x, y, 4, 1, '#fff3c4'); R(x + 1, y, 1, 5, OL); R(x, y + 2, 4, 1, OL); if (shut) { R(x - 2, y - 1, 2, 7, wd[1]); R(x + 4, y - 1, 2, 7, wd[1]); R(x - 2, y, 1, 5, wd[3]); R(x + 4, y, 1, 5, wd[3]); } R(x - 1, y + 6, 6, 1, 'rgba(0,0,0,.25)'); };
+    const plank = (x, y, w, h, base) => { R(x, y, w, h, base); for (let j = 0; j < h; j += 4) R(x, y + j, w, 1, wd[2]); for (let i = 3; i < w; i += 5) { R(x + i, y, 1, h, 'rgba(0,0,0,.18)'); for (let j = 2; j < h; j += 8) R(x + i, y + j, 1, 1, '#2a1a10'); } R(x, y, w, 1, wd[3]); R(x, y + h - 1, w, 1, 'rgba(0,0,0,.3)'); };
+    const bricks = (x, y, w, h) => { R(x, y, w, h, br[0]); for (let r = 0; r < h; r += 3) { R(x, y + r, w, 1, br[2]); for (let k = (r / 3 % 2) * 3; k < w; k += 6) R(x + k, y + r, 1, 3, br[2]); if (r % 6 === 0) for (let k = 1; k < w - 2; k += 9) R(x + k, y + r + 1, 3, 1, br[3]); } R(x, y, w, 1, br[3]); R(x + w - 2, y, 2, h, 'rgba(0,0,0,.2)'); R(x, y + h - 2, w, 2, 'rgba(0,0,0,.25)'); };
+    const roofSl = (x, y, w, h) => { for (let r = 0; r < h; r++) { const a = x + (r < 2 ? 0 : 0); R(a - 1, y + r, w + 2, 1, OL); R(a, y + r, w, 1, r % 3 === 0 ? sl[3] : r % 2 ? sl[1] : sl[0]); for (let k = (r % 2) * 2; k < w; k += 4) R(a + k, y + r, 1, 1, sl[2]); } };
+    const tent = (cx, y, w, hh, c) => {
+      for (let r = 0; r < hh; r++) { const half = Math.round((r + 1) * (w / 2) / hh); R(cx - half - 1, y + r, half * 2 + 2, 1, OL); }
+      for (let r = 0; r < hh; r++) { const half = Math.round((r + 1) * (w / 2) / hh); R(cx - half, y + r, half, 1, r % 4 === 3 ? kh[2] : kh[0]); R(cx, y + r, half, 1, r % 4 === 3 ? kh[3] : kh[1]); }
+      R(cx, y, 1, hh, kh[2]); R(cx - 1, y - 2, 3, 2, '#5a4a2e');                                        // faîtage
+      const dh = Math.round(hh * 0.62); for (let r = 0; r < dh; r++) { const half = Math.max(1, Math.round((r + 1) * (w * 0.26) / dh)); R(cx - half, y + hh - dh + r, half * 2, 1, '#21180f'); }
+      R(cx - 3, y + hh - dh + 3, 1, dh - 3, kh[0]); R(cx + 2, y + hh - dh + 3, 1, dh - 3, kh[1]);        // pans de la porte relevés
+      R(cx - 2, y + hh - 3, 4, 2, '#3a4a2a'); R(cx - 2, y + hh - 3, 4, 1, '#5a6a3a');                      // couchette
+      for (const s of [-1, 1]) { R(cx + s * (w / 2 + 2), y + hh - 1, 2, 2, '#4a3a22'); R(cx + s * (w / 2 + 1), y + hh - 3, 1, 2, '#6a5a3a'); }      // piquets
+    };
+    if (tier === 1) {      // campement de recrues : 2 tentes de toile, feu de camp avec marmite, faisceau de fusils, caisses, drapeau
+      R(2, 20, 28, 10, '#a89468'); for (let i = 0; i < 10; i++) R(3 + i * 3, 21 + (i * 5) % 8, 2, 1, '#8f7c52'); R(12, 27, 8, 2, '#8f7c52');
+      tent(9, 6, 16, 16, 0); tent(24, 11, 12, 11, 1);
+      R(4, 24, 6, 4, OL); for (let k = 0; k < 4; k++) R(4 + k * 2 - (k === 3 ? 1 : 0), 24, 2, 1, '#8a8a8a'); R(5, 26, 4, 1, '#3a2a1a'); R(6, 25, 2, 2, '#ffb02e'); R(6, 23, 1, 2, '#ffd34d'); R(7, 22, 1, 2, '#ff8a1c'); R(6, 18, 3, 3, 'rgba(210,210,210,.5)'); R(7, 15, 2, 2, 'rgba(210,210,210,.35)');
+      R(1, 25, 3, 3, OL); R(2, 26, 1, 1, '#aab'); for (let k = 0; k < 3; k++) R(15 + k * 2, 21, 1, 8, '#5a3a1e'); R(14, 21, 7, 1, '#8a8a8a'); R(16, 20, 3, 1, '#6a6a6a');
+      R(22, 26, 8, 4, OL); R(23, 27, 6, 2, wd[0]); R(23, 27, 6, 1, wd[3]); R(26, 27, 1, 2, wd[2]); R(25, 24, 5, 3, OL); R(26, 25, 3, 1, wd[1]);
+      R(15, 0, 1, 9, '#4a3a2a'); R(16, 0, 6, 4, OL); R(16, 1, 5, 2, col); R(16, 1, 5, 1, 'rgba(255,255,255,.4)');
+    } else if (tier === 2) {      // baraque d'instruction : cabane en planches, toit de tôle ondulée, auvent, panneau, mannequin, sacs de sable
+      R(3, 11, 28, 18, OL); plank(4, 12, 26, 16, wd[0]); R(1, 4, 32, 8, OL);
+      for (let r = 0; r < 6; r++) { R(2, 5 + r, 30, 1, r % 2 ? '#6a707a' : '#8a909a'); for (let k = (r % 2) * 2; k < 30; k += 4) R(2 + k, 5 + r, 1, 1, '#aab2bc'); } R(2, 4, 30, 1, '#c4cad2'); R(2, 11, 30, 1, '#3a3f48');
+      R(13, 16, 8, 12, OL); R(14, 17, 6, 11, '#2c1e12'); R(14, 17, 6, 1, wd[3]); R(18, 22, 1, 1, '#ffd34d'); R(12, 15, 10, 1, wd[1]); win(6, 16, true); win(24, 16, true);
+      R(0, 22, 4, 8, OL); R(1, 20, 2, 10, '#4a3a2a'); R(0, 19, 8, 4, OL); R(1, 20, 6, 2, '#f1ead2'); R(2, 21, 4, 1, '#6a5a3a');
+      sand(7, 26, 5); R(30, 1, 1, 10, '#4a3a2a'); R(31, 1, 6, 4, OL); R(31, 2, 5, 2, col); R(31, 2, 5, 1, 'rgba(255,255,255,.4)');
+      R(2, 27, 3, 3, OL); R(3, 28, 1, 1, '#c9a24a');
+    } else if (tier === 3) {      // caserne de campagne : briques, toit d'ardoise, cheminée, cour clôturée, lanternes, drapeau
+      R(2, 11, 28, 18, OL); bricks(3, 12, 26, 16); roofSl(2, 4, 28, 7); R(2, 11, 28, 1, sl[3]); R(22, 0, 5, 8, OL); R(23, 1, 3, 7, br[1]); R(23, 1, 1, 7, br[3]); R(22, 0, 5, 1, '#3a2a22'); R(23, -3, 3, 3, 'rgba(200,200,200,.55)');
+      for (const x of [5, 12, 22]) win(x, 16, false); R(15, 20, 8, 9, OL); R(16, 21, 6, 8, '#2c1e12'); R(16, 21, 6, 1, '#5a4a3a'); R(14, 19, 10, 1, sl[3]); R(14, 29, 10, 1, '#9a9a9a'); R(19, 25, 1, 1, '#ffd34d');
+      R(11, 18, 2, 3, OL); R(11, 19, 2, 2, '#ffd34d'); R(25, 18, 2, 3, OL); R(25, 19, 2, 2, '#ffd34d');
+      sand(2, 26, 3); R(0, 29, 32, 1, '#9a9a9a'); for (let x = 0; x < 32; x += 6) { R(x, 25, 2, 6, OL); R(x, 25, 1, 5, wd[0]); } R(0, 26, 32, 1, wd[1]);
+      R(4, 0, 1, 11, '#4a3a2a'); R(5, 0, 6, 5, OL); R(5, 1, 5, 3, col); R(5, 1, 5, 1, 'rgba(255,255,255,.4)');
+    } else if (tier === 4) {      // camp d'entraînement : longue baraque + parcours (mur en bois, filet, barbelés, tranchée à franchir)
+      R(2, 9, 30, 16, OL); plank(3, 10, 28, 14, '#8f7648'); roofSl(1, 3, 32, 7); R(1, 9, 32, 1, sl[3]);
+      for (const x of [5, 12, 19]) win(x, 13, true); R(25, 14, 6, 10, OL); R(26, 15, 4, 9, '#2c1e12'); R(25, 13, 8, 1, wd[1]); R(30, 0, 1, 9, '#4a3a2a'); R(31, 0, 7, 4, OL); R(31, 1, 6, 2, col); R(31, 1, 6, 1, 'rgba(255,255,255,.4)');
+      R(35, 8, 13, 17, OL); plank(36, 9, 11, 15, wd[0]); R(34, 7, 15, 3, OL); R(35, 8, 13, 1, wd[3]); for (let k = 0; k < 3; k++) R(36, 12 + k * 4, 11, 1, wd[2]); R(40, 9, 1, 15, wd[2]);
+      for (let k = 0; k < 5; k++) { R(36 + k * 2, 3 + (k % 2), 1, 5, '#5a5a5a'); } R(35, 5, 13, 1, '#9a9a9a'); R(35, 7, 13, 1, '#7a7a7a');
+      R(2, 27, 30, 4, '#1c140c'); R(2, 27, 30, 1, '#6b4d2f'); R(2, 30, 30, 1, '#4a3a22'); R(33, 27, 14, 1, '#6a5a3a');
+      for (let k = 3; k < 32; k += 4) { R(k, 24, 1, 4, '#7a7a7a'); R(k - 1, 25, 3, 1, '#9a9a9a'); } R(2, 23, 30, 1, '#aaa'); sand(35, 26, 2);
+      R(3, 17, 1, 7, '#5a3a1e'); R(1, 19, 5, 2, '#5a3a1e'); R(2, 16, 3, 3, '#d9b27a');
+    } else {      // état-major du Général : petit château de pierre, toit mansardé, lucarnes, drapeaux, téléphone, voiture, sacs de sable
+      R(6, 21, 36, 25, OL); R(7, 22, 34, 23, '#ddd2b2'); for (let r = 0; r < 23; r += 4) { R(7, 22 + r, 34, 1, '#c7b98f'); for (let k = (r / 4 % 2) * 4; k < 34; k += 8) R(7 + k, 22 + r, 1, 4, '#c7b98f'); } R(7, 22, 34, 2, '#f1e9d0'); R(7, 41, 34, 4, '#b8a780'); R(39, 22, 2, 23, 'rgba(0,0,0,.14)');
+      roofSl(4, 7, 40, 14); R(4, 20, 40, 2, sl[2]); R(4, 20, 40, 1, sl[3]);
+      for (const x of [11, 22, 33]) { R(x - 2, 10, 8, 9, OL); R(x - 1, 11, 6, 7, sl[1]); R(x, 12, 4, 5, '#ffe29a'); R(x + 1, 12, 1, 5, OL); R(x - 2, 10, 8, 1, sl[3]); R(x - 1, 9, 6, 1, sl[2]); }
+      for (const x of [10, 17, 29, 35]) { R(x - 1, 26, 6, 10, OL); R(x, 27, 4, 8, '#ffe29a'); R(x, 27, 4, 1, '#fff3c4'); R(x + 1, 27, 1, 8, OL); R(x, 30, 4, 1, OL); R(x - 2, 25, 8, 1, '#5a6a8a'); R(x - 1, 36, 6, 1, '#b8a780'); }
+      R(21, 31, 8, 15, OL); R(22, 32, 6, 14, '#2c1e12'); R(22, 32, 6, 1, '#aaa'); R(25, 32, 1, 14, OL); R(27, 39, 1, 1, '#ffd34d'); R(19, 45, 12, 1, '#b8a780'); R(18, 46, 14, 1, '#9a9a9a'); R(20, 29, 10, 2, '#5a6a8a');
+      R(36, 3, 4, 8, OL); R(37, 3, 2, 8, br[1]); R(37, 3, 1, 8, br[3]); R(9, 3, 4, 7, OL); R(10, 3, 2, 7, br[1]); R(10, 3, 1, 7, br[3]); R(11, -1, 2, 2, 'rgba(200,200,200,.5)');
+      R(24, -4, 1, 13, '#4a3a2a'); R(25, -4, 8, 5, OL); R(25, -3, 7, 3, col); R(25, -3, 7, 1, 'rgba(255,255,255,.4)'); R(1, 14, 1, 12, '#4a3a2a'); R(2, 14, 4, 3, col);
+      R(45, 6, 1, 26, '#5a5a5a'); R(43, 8, 5, 1, '#5a5a5a'); R(43, 12, 5, 1, '#5a5a5a'); R(44, 22, 4, 7, '#8a8a8a'); R(44, 22, 4, 1, '#bbb');
+      sand(3, 46, 8); R(32, 38, 15, 8, OL); R(33, 39, 13, 5, '#2a2a30'); R(36, 36, 8, 3, '#3a3a44'); R(37, 37, 6, 1, '#6a7a8a'); R(33, 43, 13, 1, '#16161a'); R(34, 44, 4, 4, '#111'); R(42, 44, 4, 4, '#111'); R(35, 45, 2, 2, '#7a7a7a'); R(43, 45, 2, 2, '#7a7a7a'); R(45, 40, 2, 2, '#ffd34d');
+      R(1, 40, 1, 7, '#5a3a1e'); R(43, 40, 1, 7, '#5a3a1e'); R(1, 46, 44, 1, '#9a9a9a');
     }
   }
 

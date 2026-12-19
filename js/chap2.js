@@ -94,6 +94,9 @@
     SKSPR.stahl = mk(['...HHHHH..', '..HHHHHHH.', '.HHHHHHHHH', '..HHdddHH.', '...sessesS', '...ssSssss', '..uuuuuuuu', '.suuUuuUuu', '.suuuUUuuu', '..uuYYYYuu', '..uUuuuuUu', '..uuuuuuuu', '..uuu..uuu', '.kkk...kkk'], { 7: 'S' }, gun);
     Object.assign(SKPALS, { officier: { r: '#c0392b', h: '#2f4a78', k: '#1a1a1a', c: '#4d6a9c', C: '#394f78', y: '#e6b422', n: '#6a4220', S: '#d9a566', w: '#e8eef5' }, stahl: { H: '#7d8590', d: '#4a5058', u: '#707870', U: '#565d56', Y: '#b8923a', n: '#6a4220', S: '#d9a566', k: '#1a1a1a', g: '#8a8f98', w: '#e8eef5', B: '#3a3a3a' } });
     [SKSPR.officier, SKSPR.stahl].forEach(g => g.forEach(r => { if (r.length !== 12) console.warn('longueur', r.length, r); })); }
+  // ===== 🎨 Soldats 1914 redessinés (18×22 pixels : contour, ombres, casque, boutons, ceinturon, fusil) + COULEUR DU PAYS (bande de casque, brassards, épaulettes, pennon de fusil) =====
+  { const NS = {"pointe": [".......OYYO....O..", "......OOYYOO..OwOO", ".....OHHhhhhO.Owbb", "....OhHHyYhhdOOwbb", "....ObbbbbbbbOOwbO", "...ODDDDDDDDDDOgO.", "....ODEssEssSOOgO.", "...OsDessessDSOgO.", "....ODnnSnnnDOOgO.", "...OOSssmsssSOOgO.", "..OvUvrrSSrrDuUBgO", "..ObbvvuYUuUDbbBO.", "..ObbvvuUYuUDbbnO.", "..ObbvvuYUuUDbsSO.", "..OvUvnnUUnnDOSSNO", "..OSSBBBYYBBBOOnNO", "...OOTtTOOTtTOOnNO", "....OTtTOOTtTOOnNO", "....OTtTOOTtTOOnNO", "...OKKkkOOKKkkOOO.", "...OzzzzOOzzzzO...", "....OOOO..OOOO...."], "poilu": ["........OO.....O..", "......OODDOO..OwOO", ".....OhDDDDhO.Owbb", ".....OHHYhhhdOOwbb", "....OHHhYYhhddOwbO", "...OHHbbbbbbbbOgO.", "...OdddssEssSOOgO.", "...OssessessSSOgO.", "....OsnnSnnnSOOgO.", "...OOSssmsssSOOgO.", "..OvUvbbUUbbDuUBgO", "..ObbvvYUUYUDbbBO.", "..ObbvvuUUuUDbbnO.", "..ObbvvYUUYUDbsSO.", "..OvUvvuUUuUDOSSNO", "..OSSBBBUUBBBOOnNO", "...OOvvuUUuUUOOnNO", "....OvvuUUuUUOOnNO", "....ORrrOORrrOOnNO", "...OKKkkOOKKkkOOO.", "...OzzzzOOzzzzO...", "....OOOO..OOOO...."], "tommy": ["..................", "......OOOOOO...OOO", ".....OHHHhhhO.Owbb", "...OOHHHhhhhdOOwbb", "..OHHHHhhhhhdddwbO", "...ObbbbbbbbbbOwO.", "....OsEssEssSOOgO.", "...OsyessessySOgO.", "....OysnnnnsyOOgO.", "...OOSssmsssSOOgO.", "..OvUvYbuubyDuUgO.", "..ObbvvYuuyUDbbBgO", "..ObbvvuYyuUDbbBO.", "..ObbvvuyYuUDbsSO.", "..OvUvvyuuYUDOSSO.", "..OSSYYYYyYYYOOnNO", "...OOTtTOOtTtOOnNO", "....OtTtOOTtTOOnNO", "....OyyyOOyyyOOnNO", "...OKKkkOOKKkkOOO.", "...OzzzzOOzzzzO...", "....OOOO..OOOO...."], "stahl": ["......OOOOOO...O..", ".....OHHHhhhO.OwOO", "...OOHHHhhhhdOOwbb", "..OYHHHhhhhhddYwbb", "...ObbbbbbbbbbOwbO", "..ODDDDDDDDDDDDgO.", "...ODEEEEEEEEDOgO.", "...ODsessessSDOgO.", "....OsssSsssSDOgO.", "...OOSssmsssSOOgO.", "..OvUvrSSSSbDuUBgO", "..ObbvBuYUuUDbbBO.", "..ObbvvBUUuUDbbnO.", "..ObbvvuBUNNNbsSO.", "..OvUvvuUBnYnOSSNO", "..OSSBBBYYBBBOOnNO", "...OOtttOOtttOOnNO", "....OtttOOtttOOnNO", "....OTTTOOTTTOOnNO", "...OKKkkOOKKkkOOO.", "...OzzzzOOzzzzO...", "....OOOO..OOOO...."], "officier": ["...............O..", ".....OOOOOOOO.OgOO", "....OqqrrrrrrOOwbb", "....OrrrrrrrROOwbb", "....ObbbbbbbbOOwbO", "...OkkkkkkkkkkOwO.", "....OsEssEssSOOwO.", "...OssessessSSOwO.", "....OsNNSNNNSOOwO.", "...OOSssmsssSOOwO.", "..OvYYbbUUbbYYUwO.", "..ObbvvYUUYUDbbwO.", "..ObbvvuUUuUDbbYYO", "..ObbvvYUUYUDbSYO.", "..OvUvvuUUuUDOSYO.", "..OSSBBBYYBBBOOnO.", "...OOvvuuuuUUO.O..", "....OvvuuuuUUO....", "....OrrrOOrrrO....", "...OKKkkOOKKkkO...", "...OzzzzOOzzzzO...", "....OOOO..OOOO...."]}, NP = {"pointe": {"s": "#e8b98a", "S": "#c48f64", "E": "#a8744e", "e": "#1c120c", "m": "#7a3322", "n": "#5a3a20", "N": "#3e2812", "k": "#2a1f16", "K": "#3d2e22", "z": "#171210", "g": "#9aa0aa", "w": "#eef3f8", "B": "#2a1f16", "Y": "#e6b422", "y": "#b8861a", "O": "#150f0b", "u": "#76806f", "v": "#93a08a", "U": "#59644f", "D": "#2a2d2a", "h": "#2f3036", "H": "#55565f", "d": "#1c1d22", "r": "#b83a30", "t": "#6a7366", "T": "#505a4c"}, "poilu": {"s": "#e8b98a", "S": "#c48f64", "E": "#a8744e", "e": "#1c120c", "m": "#7a3322", "n": "#5a3a20", "N": "#3e2812", "k": "#2a1f16", "K": "#3d2e22", "z": "#171210", "g": "#9aa0aa", "w": "#eef3f8", "B": "#3b2a1a", "Y": "#e6c13a", "y": "#a8842a", "O": "#150f0b", "u": "#6f93bd", "v": "#8fb0d4", "U": "#52759f", "D": "#3f5e86", "h": "#5f87b5", "H": "#9bbad9", "d": "#43648f", "r": "#c0392b", "R": "#8f2a20", "p": "#c0392b", "pv": "#d9503f", "pd": "#8f2a20"}, "tommy": {"s": "#e8b98a", "S": "#c48f64", "E": "#a8744e", "e": "#1c120c", "m": "#7a3322", "n": "#5a3a20", "N": "#3e2812", "k": "#2a1f16", "K": "#3d2e22", "z": "#171210", "g": "#9aa0aa", "w": "#eef3f8", "B": "#4a3a20", "Y": "#7a6238", "y": "#6a5530", "O": "#150f0b", "u": "#a89a5a", "v": "#c2b676", "U": "#867a43", "D": "#6a6034", "h": "#7a7544", "H": "#9a9460", "d": "#575330", "D2": "#000", "t": "#8f8247", "T": "#6f6535", "p": "#8f8247"}, "stahl": {"s": "#e8b98a", "S": "#c48f64", "E": "#a8744e", "e": "#1c120c", "m": "#7a3322", "n": "#5a3a20", "N": "#3e2812", "k": "#2a1f16", "K": "#3d2e22", "z": "#171210", "g": "#9aa0aa", "w": "#eef3f8", "B": "#2a1f16", "Y": "#c9a43a", "y": "#a8842a", "O": "#150f0b", "u": "#6f7870", "v": "#8a948b", "U": "#525a53", "D": "#3f464f", "h": "#7d8590", "H": "#a8b0ba", "d": "#59606a", "r": "#b83a30", "t": "#656e66", "T": "#4c534c"}, "officier": {"s": "#e8b98a", "S": "#c48f64", "E": "#a8744e", "e": "#1c120c", "m": "#7a3322", "n": "#5a3a20", "N": "#3e2812", "k": "#1a1a1a", "K": "#3d2e22", "z": "#171210", "g": "#9aa0aa", "w": "#eef3f8", "B": "#3b2a1a", "Y": "#f0c73a", "y": "#c9a22a", "O": "#150f0b", "u": "#4d6a9c", "v": "#6f8cbf", "U": "#374f7c", "D": "#2b3f66", "r": "#c0392b", "R": "#8f2a20", "h": "#2f4a78", "q": "#e05a4a", "p": "#c0392b", "pv": "#d9503f", "pd": "#8f2a20"}};
+    for (const k in NS) { SKSPR[k] = NS[k]; SKPALS[k] = NP[k]; } }
   const CH2SKINS = [      // rangés du moins puissant au plus puissant (plus il est fort, plus il coûte cher)
     { id: 'pointe', e: '🇩🇪', name: 'Soldats allemands · Casque à pointe', d: '⭐⭐ Puissance. Vieux casque à pointe de 1914, capote gris-vert et fusil.', price: 30, grp: 's', shop: 'r' },
     { id: 'poilu', e: '🇫🇷', name: 'Soldats français · Poilus', d: '⭐⭐ Puissance. Casque Adrian bleu horizon, capote et pantalon rouge, fusil à baïonnette.', price: 30, grp: 's', shop: 'r' },
@@ -278,41 +281,59 @@
   };
   // ===== 🔫 Mitrailleuses de 1914 : des nids qui tirent en rafale sur les ennemis en guerre (comme les vraies Hotchkiss, Maxim, Vickers) =====
   const MGL = {
-    mg1: { w: 1, h: 1, lv: 1, n: 'Hotchkiss M1914 (France)', range: 10, rate: 0.6, dmg: 1, cost: 300, xp: 500, d: 'sur trépied, refroidie par ailettes' },
-    mg2: { w: 1, h: 1, lv: 2, n: 'Maxim MG 08 (Allemagne)', range: 11, rate: 0.45, dmg: 1.5, cost: 600, xp: 900, d: 'refroidie à l’eau, bouclier d’acier' },
-    mg3: { w: 2, h: 1, lv: 3, n: 'Vickers (Royaume-Uni)', range: 12, rate: 0.35, dmg: 1.5, cost: 1000, xp: 1500, d: '2 servants, bande de cartouches' },
-    mg4: { w: 2, h: 2, lv: 4, n: 'Mitrailleuse lourde en casemate', range: 13, rate: 0.25, dmg: 2, cost: 1700, xp: 2300, d: 'bunker en béton, tir très rapide' }
+    mg1: { w: 2, h: 1, lv: 1, n: 'Hotchkiss M1914 (France)', range: 10, rate: 0.6, dmg: 1, cost: 300, xp: 500, d: 'sur trépied, refroidie par ailettes' },
+    mg2: { w: 2, h: 1, lv: 2, n: 'Maxim MG 08 (Allemagne)', range: 11, rate: 0.45, dmg: 1.5, cost: 600, xp: 900, d: 'refroidie à l’eau, bouclier d’acier' },
+    mg3: { w: 2, h: 2, lv: 3, n: 'Vickers (Royaume-Uni)', range: 12, rate: 0.35, dmg: 1.5, cost: 1000, xp: 1500, d: '2 servants, bande de cartouches' },
+    mg4: { w: 3, h: 2, lv: 4, n: 'Mitrailleuse lourde en casemate', range: 13, rate: 0.25, dmg: 2, cost: 1700, xp: 2300, d: 'bunker en béton, tir très rapide' }
   };
   for (const [id, L] of Object.entries(MGL)) ITEMS[id] = { id, cat: 'mg', tier: Math.max(2, L.lv), name: L.n, cost: L.cost, hp: 400, w: L.w, h: L.h, info: '🔫 tir à ' + L.range + ' cases · ' + Math.round(1 / L.rate * 10) / 10 + ' balles/s · ' + L.dmg + ' dégât · ' + L.w + '×' + L.h + ' blocs' };
   function drawMG(ctx, b, col) {
     const T = CFG.T, u = T / 16, w = b.w || 1, h = b.h || 1, X = b.x * T, Y = b.y * T, lv = MGL[b.type].lv, f = b.face || 1, WW = 16 * w, HH = 16 * h;
-    const P = (x, y, ww, hh, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(X + x * u), Math.round(Y + y * u), Math.max(1, Math.round(ww * u)), Math.max(1, Math.round(hh * u))); };
-    const F = (x, ww) => f > 0 ? x : WW - x - ww;      // miroir : la mitrailleuse se tourne vers l'ennemi
-    const bag = (x, y, ww) => { P(x, y, ww, 3, '#c9b27a'); P(x, y + 2, ww, 1, '#9c8654'); for (let i = 0; i < ww; i += 4) P(x + i + 3, y, 1, 3, '#9c8654'); P(x, y, ww, 1, '#e0cc96'); };
-    P(0, HH - 3, WW, 2, 'rgba(0,0,0,0.25)');
-    if (lv <= 2) {
-      bag(1, 12, 14); bag(0, 9, 5); bag(11, 9, 5);                                      // anneau de sacs de sable
-      P(F(6, 1), 8, 1, 5, '#2b2b2b'); P(F(9, 1), 8, 1, 5, '#2b2b2b'); P(F(7, 2), 11, 1, 3, '#2b2b2b');   // trépied
-      if (lv === 1) { P(F(4, 8), 6, 8, 2, '#3a3d3a'); P(F(11, 5), 6.4, 5, 1.2, '#1f2220'); for (let i = 0; i < 3; i++) P(F(11.5 + i * 1.4, 1), 5.4, 1, 3.2, '#8d9290'); P(F(3, 3), 5.5, 3, 3, '#5a5f55'); }
-      else { P(F(3, 9), 5.5, 9, 3.4, '#6f7a70'); P(F(3, 9), 5.5, 9, 1, '#93a095'); for (let i = 0; i < 3; i++) P(F(4 + i * 3, 1), 5.5, 1, 3.4, '#4d564f'); P(F(12, 4), 6.5, 4, 1.2, '#1f2220'); P(F(10.5, 2), 3.5, 2, 6, '#7d8590'); P(F(10.5, 2), 3.5, 2, 1, '#aab1ba'); }   // chemise d'eau + bouclier
-      const hx = F(1, 4); P(hx, 4, 4, 3, '#5a6b4a'); P(hx, 4, 4, 1, '#7a8c68'); P(hx + 0.5, 7, 3, 2, '#e8c9a0');      // le servant derrière : casque et visage
-    } else if (lv === 3) {
-      bag(0, 11, 32); bag(0, 8, 8); bag(24, 8, 8); bag(11, 8, 4);
-      P(F(10, 1), 8, 1, 4, '#2b2b2b'); P(F(14, 1), 8, 1, 4, '#2b2b2b'); P(F(17, 1), 8, 1, 4, '#2b2b2b'); P(F(12, 2), 8, 4, 1, '#2b2b2b');
-      P(F(9, 12), 5.5, 12, 3.2, '#4f5a50'); P(F(9, 12), 5.5, 12, 1, '#7d897e'); P(F(21, 9), 6.2, 9, 1.3, '#1f2220'); P(F(19, 2), 4.5, 2, 3, '#6f7782');
-      P(F(4, 5), 8.5, 5, 3, '#6b4a2a'); P(F(4, 5), 8.5, 5, 1, '#8a6238'); P(F(5, 1), 9, 1, 2, '#d4a017'); P(F(7, 1), 9, 1, 2, '#d4a017');      // caisse de munitions
-      for (let k = 0; k < 2; k++) { const hx = F(24 + k * 4, 4); P(hx, 3, 4, 3, '#6b6a52'); P(hx, 3, 4, 1, '#8a8a6e'); P(hx + 0.5, 6, 3, 2, '#e8c9a0'); }      // 2 servants (casques britanniques)
-    } else {
-      P(1, 10, 30, 20, '#7d807a'); P(1, 10, 30, 3, '#a2a59d'); P(1, 27, 30, 3, '#5f625c'); P(0, 12, 2, 18, '#6b6e68'); P(30, 12, 2, 18, '#6b6e68');   // bunker en béton
-      P(3, 4, 26, 8, '#8f928b'); P(3, 4, 26, 2, '#b5b8b0'); P(3, 11, 26, 2, '#5f625c');                    // toit
-      for (let i = 0; i < 6; i++) P(4 + i * 4.2, 5.5, 3, 2.5, i % 2 ? '#6c7a58' : '#55633f');            // filet de camouflage
-      P(6, 18, 20, 5, '#15171a'); P(6, 18, 20, 1, '#3d4046');                                              // meurtrière
-      P(F(13, 14), 19.6, 14, 2.4, '#2a2d2b'); P(F(25, 7), 20.2, 7, 1.4, '#1a1c1b'); for (let i = 0; i < 3; i++) P(F(18 + i * 2, 1), 19, 1, 3.6, '#7f8583');
-      bag(0, 26, 10); bag(22, 26, 10);
-      P(4, 1, 1, 8, '#4a3a2a'); P(5, 1, 5, 3, col || '#c1121f');                                          // drapeau du pays
+    const P = (x, y, ww, hh, c) => { const mx = f > 0 ? x : WW - x - ww; ctx.fillStyle = c; ctx.fillRect(Math.round(X + mx * u), Math.round(Y + y * u), Math.max(1, Math.round((mx + ww) * u) - Math.round(mx * u)), Math.max(1, Math.round(hh * u))); };
+    const O = (x, y, ww, hh, c) => { P(x - 1, y - 1, ww + 2, hh + 2, '#17120d'); P(x, y, ww, hh, c); };      // pavé avec contour sombre
+    const bag = (x, y, ww) => { P(x, y, ww, 4, '#17120d'); P(x + 0.5, y + 0.5, ww - 1, 3, '#c9b27a'); P(x + 0.5, y + 0.5, ww - 1, 1, '#e6d3a0'); P(x + 0.5, y + 3, ww - 1, 1, '#9c8654'); for (let i = 5; i < ww - 1; i += 6) P(x + i, y + 0.5, 1, 3.5, '#8a7548'); };
+    const flag = (x, y, len) => { P(x, y, 1, len || 9, '#4a3a2a'); P(x + 1, y, 6, 4, '#17120d'); P(x + 1, y + 0.5, 5.5, 3, col || '#c1121f'); P(x + 1, y + 0.5, 5.5, 1, 'rgba(255,255,255,.3)'); };
+    const man = (x, y, hel, helHi, coat, coatDk) => {      // servant : casque, visage, buste
+      O(x, y, 7, 3, hel); P(x + 1, y, 4, 1, helHi); P(x + 6, y + 1, 1, 2, 'rgba(0,0,0,.25)');
+      O(x + 1, y + 3, 5, 3, '#e8b98a'); P(x + 2, y + 4, 1, 1, '#1c120c'); P(x + 4, y + 4, 1, 1, '#1c120c'); P(x + 1, y + 5, 5, 1, '#5a3a20');
+      O(x - 1, y + 6, 9, 6, coat); P(x - 1, y + 6, 3, 6, coatDk); P(x + 3, y + 7, 1, 1, '#d9b13b'); P(x + 3, y + 9, 1, 1, '#d9b13b');
+    };
+    P(0, HH - 2, WW, 2, 'rgba(0,0,0,0.25)');
+    if (lv === 1) {      // 🇫🇷 Hotchkiss M1914 : canon à ailettes, bande-chargeur en laiton, trépied
+      bag(0, 12, 12); bag(2, 9, 8); bag(15, 11, 17); bag(17, 8, 15);
+      man(2, 1, '#5f87b5', '#9bbad9', '#6f93bd', '#52759f');
+      for (let k = 0; k < 6; k++) { P(16 - k * 0.5 + (k > 2 ? 0 : 0), 9 + k, 1, 1, '#2b2b2b'); P(21 + k * 0.6, 9 + k, 1, 1, '#2b2b2b'); }      // pieds du trépied
+      O(9, 6, 8, 5, '#3f4348'); P(9, 6, 8, 1, '#6c737a'); P(11, 4, 3, 2, '#17120d'); P(11.5, 4.3, 2, 1, '#b8923a'); for (let i = 0; i < 4; i++) P(11 + i * 0.9, 5.6, 0.6, 1, '#e6b422');      // boîte + bande
+      O(17, 7, 12, 2, '#555b62'); P(17, 7, 12, 1, '#8a929a'); for (let i = 0; i < 5; i++) { P(18 + i * 2.2, 5.6, 1.2, 5, '#17120d'); P(18.3 + i * 2.2, 6, 0.6, 4.2, '#9aa2aa'); }      // canon à ailettes
+      O(29, 6.5, 2, 3, '#2a2d30'); O(7, 8, 3, 3, '#6b4a2a'); P(6, 11, 2, 1, '#17120d');      // cache-flamme, poignée
+      P(12, 3.2, 1, 2, '#17120d');
+    } else if (lv === 2) {      // 🇩🇪 Maxim MG 08 : manchon d'eau, bouclier d'acier, traîneau, boîte de bande
+      bag(0, 12, 12); bag(2, 9, 8); bag(17, 11, 15);
+      man(1, 1, '#7d8590', '#a8b0ba', '#707870', '#525a53'); P(0, 3, 9, 1, '#4a5058'); P(0, 4, 1, 1, '#4a5058');
+      O(10, 11, 8, 2, '#2b2b2b'); O(9, 8, 6, 4, '#4a6b3a'); P(9, 8, 6, 1, '#6f9858'); P(11, 9, 2, 2, '#d9b13b');      // traîneau + boîte de bande verte
+      O(15, 5.5, 10, 5, '#6f7a70'); P(15, 5.5, 10, 1, '#a2afa5'); for (let i = 0; i < 3; i++) P(17 + i * 3, 6.5, 1, 4, '#4d564f'); P(15, 5, 2, 1, '#8a929a');      // manchon d'eau
+      O(25, 2, 3, 11, '#7d8aa0'); P(25, 2, 1, 11, '#b9c4d2'); P(25, 7, 3, 1.4, '#17120d'); P(26, 4, 1, 1, '#17120d'); P(26, 10, 1, 1, '#17120d');      // bouclier avec fente
+      O(28, 7, 3, 1.6, '#2a2d30'); P(8, 7, 2, 1, '#17120d');
+    } else if (lv === 3) {      // 🇬🇧 Vickers : manchon + condenseur, 2 servants, caisses de bande
+      bag(0, 28, 32); bag(0, 24, 10); bag(22, 24, 10); bag(12, 24, 8); bag(8, 20, 5);
+      man(2, 9, '#7a7544', '#9a9460', '#a89a5a', '#867a43'); man(11, 11, '#7a7544', '#9a9460', '#a89a5a', '#867a43');
+      for (let k = 0; k < 5; k++) { P(15 - k, 19 + k, 1, 1, '#2b2b2b'); P(24 + k * 0.6, 19 + k * 1.6, 1, 1, '#2b2b2b'); }
+      O(13, 16, 14, 5, '#6a7860'); P(13, 16, 14, 1, '#93a58a'); for (let i = 0; i < 4; i++) P(15 + i * 3, 17, 1, 4, '#4a5640'); P(12, 17.5, 2, 2, '#3a3f3a');
+      O(27, 17, 5, 2, '#2a2d30'); P(30, 16, 2, 4, '#17120d');
+      O(2, 21, 6, 5, '#6f7a68'); P(2, 21, 6, 1, '#93a58a'); P(8, 22, 5, 1, '#17120d'); P(12, 20, 1, 3, '#17120d');      // condenseur + tuyau
+      O(16, 24, 8, 4, '#7a5a2a'); P(16, 24, 8, 1, '#a07a3a'); P(18, 25, 1, 2, '#d9b13b'); P(21, 25, 1, 2, '#d9b13b');      // caisse de munitions
+      flag(30, 8);
+    } else {      // ⛰️ casemate en béton avec meurtrière et filet de camouflage
+      O(2, 11, 44, 20, '#8c8f88'); P(2, 11, 44, 3, '#b5b8b0'); P(2, 28, 44, 3, '#686b64'); for (let i = 0; i < 9; i++) { P(4 + i * 5, 16 + (i % 3) * 3, 3, 1, '#767971'); } P(13, 14, 1, 5, '#6a6d66'); P(33, 19, 1, 6, '#6a6d66');
+      O(3, 5, 42, 8, '#7a7d76'); P(3, 5, 42, 2, '#a5a8a0');
+      for (let i = 0; i < 9; i++) { P(4 + i * 4.6, 6.5, 3.4, 3, i % 2 ? '#6c7a58' : '#55633f'); P(5 + i * 4.6, 9, 3, 2, i % 2 ? '#55633f' : '#6c7a58'); }
+      O(7, 19, 34, 6, '#101215'); P(7, 19, 34, 1, '#3d4046');
+      O(14, 21, 13, 3, '#2f3338'); P(14, 21, 13, 1, '#6a7078'); O(27, 21.6, 16, 1.8, '#4a5057'); for (let i = 0; i < 3; i++) P(31 + i * 3, 20.4, 1.2, 4, '#7f8583'); O(43, 21, 3, 2.6, '#2a2d30'); P(10, 22, 4, 2, '#17120d');
+      bag(0, 27, 14); bag(34, 27, 14); bag(15, 29, 18);
+      flag(4, 0);
     }
-    if (lv <= 3) P(Math.min(WW - 6, 12 * w), 1, 1, 5, '#4a3a2a'), P(Math.min(WW - 5, 12 * w + 1), 1, 4, 2.5, col || '#c1121f');
-    if (b.flash > 0) { const mx = lv === 4 ? F(30, 3) : F(WW - 1.5, 3); P(mx, lv === 4 ? 18.5 : lv === 3 ? 5.5 : 5.2, 3, 3, '#ffd34d'); P(mx + (f > 0 ? 1 : -1), lv === 4 ? 19.3 : lv === 3 ? 6.3 : 6, 2, 1.4, '#fff7c2'); }
+    if (lv <= 2) flag(26, 0, 5);
+    if (b.flash > 0) { const my = lv === 4 ? 20.4 : lv === 3 ? 16.4 : lv === 2 ? 6.6 : 6.4, mx = lv === 4 ? 45 : 31; P(mx, my, 4, 3.6, '#ffd34d'); P(mx + 1, my + 0.8, 3, 1.8, '#fff7c2'); P(mx + 3, my + 1, 2, 1.4, '#ffb02e'); }
   }
   const _drawBuildingMG = drawBuilding; drawBuilding = (ctx, b, col) => MGL[b.type] ? drawMG(ctx, b, col) : _drawBuildingMG(ctx, b, col);
   // BOTS : quand ils ne peuvent plus agrandir leur territoire, ils se mettent en défense : tranchées + mitrailleuses, et ils y envoient des soldats
@@ -371,39 +392,12 @@
   const SH = [], EXP = [];
   // ---------- dessin des canons (d'après les vrais modèles : 75 français bleu-gris, FK 96 allemand gris-vert, 18-pdr britannique kaki, obusier de 155) ----------
   const gunCache = {};
+  const GUNG = [["......................................", "..................oo..................", ".......ooooo.....ommo.................", "......opffffo....oSto.................", "......opffffo....oSro.................", "......opffffo....oSto.............oooo", "......opoooo.....oStoooooooooooooommmB", "......opo.ooooooooSrBBBBBBBBBBBBBBmmmb", "......opooBBBBBBBBBbbbbbbbbbbbbbbbmmmd", ".......odddbbbbbbbbdddddddddddddddmmmo", ".......odddbbmmmmmdtoooooooooooooommmo", ".......odddmmwwwwwmmooooo.........ooo.", "........ooomWWboWwwmmmmmmo............", ".........omwwBWWBBWwmoooo.............", ".........omwWbyyyWbwmo................", ".........omwoWymyWbwmo................", ".ooo...ooomwbWyyydWwmo................", "ommmooobbbmwWddWWowwmo................", "ommmbbbddddmwwWooWwmo.................", "ommmdddoooommwwwwwmmo.................", "mmmmmoo....oommmmmoo..................", "ooooo........ooooo...................."], ["..................ooo.................", ".................ommmo................", ".......ooooo....ooSsto................", "......opffffo..oSsSrto................", "......opffffo..ossSsto................", "......opffffo..ossSsto.oooooooooo.....", "......opoooooooossSrtooBBBBBBmmmBo....", "......opo.oBBBBBssBBBBBbbbbbbmmmbo....", "......opoobBBBBbbbbbbbbbbbbbbmmmbo....", ".......odddbbbbbbbbbbbbddddddmmmdo....", ".......odddbbmmmmmdddddoooooommmo.....", ".......odddmmwwwwwmmtoo.....ommmo.....", ".......odddmWWboWwwmto.......ooo......", "........oomwwBWWBBWwmmo...............", ".........omwWbyyyWbwmo................", ".........omwoWymyWbwmo................", ".ooo...ooomwbWyyydWwmo................", "ommmooobbbmwWddWWowwmo................", "ommmbbbddddmwwWooWwmo.................", "ommmdddoooommwwwwwmmo.................", "mmmmmoo....oommmmmoo..................", "ooooo........ooooo...................."], [".................oooo.................", "................ommmmo................", ".......ooooo....omSsto................", "......opffffo...omSrto................", "......opffffo...omSsto................", "......opffffo....oSsto........ooooooo.", "......opooooooooooSrtoooooooooBBBmmmBo", "......opo.oBBBBBBBBBBBBBBBBBBBbbbmmmbo", "......opoobBBBBbbbbbbbbbbbbbbbbbbmmmbo", ".......odddbbbbbbbbbbbbbbbbbbbdddmmmdo", ".......odddbbmmmmmdddddddddddddoommmo.", ".......odddmmwwwwwmmtoommoooooo.ommmo.", ".......odddmWWboWwwmtoommo.......ooo..", "........oomwwBWWBBWwmmmmo.............", ".........omwWbyyyWbwmmoo..............", ".........omwoWymyWbwmo................", ".ooo...ooomwbWyyydWwmo................", "ommmooobbbmwWddWWowwmo................", "ommmbbbddddmwwWooWwmo.................", "ommmdddoooommwwwwwmmo.................", "mmmmmoo....oommmmmoo..................", "ooooo........ooooo...................."], [".............................omoBBbbbbbmmo....", ".............................omBBbbbbddmmo....", "...........................ooBmBbbbbdddoo.....", "........................o.oBBBmbbbddddo.......", ".......................omoBBBbmbbdddoo........", ".................ooooo.omBBbbbmbdddo..........", "................opffffoBmBbbbbmddoo...........", "................opffffBBmbbbbdmdo.............", "..............ooopffffBbmbbddddo..............", ".............oSSSpSSSBbbmbdddoomo.............", ".............ommmpmmmbbbmdddoommo.............", ".............ommmpmmmmmmmmooommmo.............", ".............ommmmmmwwwwwmmmmmoo..............", ".............ommmWwxxxxWxxwmmo................", "............oBBBmwxWBBBWBxxwmo................", "............obbmmxxbWbbWbbWxmmo...............", "............obrmwxbbrWWrbWbxwmo...............", "............obbmwWWWbyyyWbbxwmo...............", ".......oooo.obbmwxbbWymyWbbxwmo...............", "......ommmmoobbmwxbbWyyybWWWwmo...............", "......oWWWWWbddmwxdWddWWdddxwmo...............", "..oooooyyyyybbbmmxWooWooWoxxmmo...............", ".ommmmbyyyyybdddmwxxoWoooWxwmo................", ".ommmmbyyyyydoooomwxxWxxxxwmo.................", ".ommmmdxxxxxo....ommwwwwwmmo..................", "ommmmmmooooo......ommmmmmmo...................", ".oooooo............ooooooo...................."]], GUNP = [{"b": "#44607a", "B": "#7694b3", "d": "#2e4559", "m": "#262b31", "w": "#8f5f31", "W": "#c08a50", "x": "#5c3b1c", "y": "#c9a24a", "s": "#77849a", "S": "#b9c4d2", "t": "#4c5668", "r": "#e4eaf0", "p": "#3a2a1a", "o": "#14110e"}, {"b": "#5d675a", "B": "#8e9a88", "d": "#3f473d", "m": "#262826", "w": "#7a5330", "W": "#a97c4c", "x": "#4d3219", "y": "#c9a24a", "s": "#7d8579", "S": "#b4bdae", "t": "#4f564c", "r": "#e4eaf0", "p": "#3a2a1a", "o": "#14110e"}, {"b": "#707548", "B": "#a2a874", "d": "#4c5030", "m": "#262719", "w": "#6a4a28", "W": "#9a7646", "x": "#432d16", "y": "#c9a24a", "s": "#8b8f66", "S": "#bfc392", "t": "#5a5d3d", "r": "#e4eaf0", "p": "#3a2a1a", "o": "#14110e"}, {"b": "#50555c", "B": "#848b94", "d": "#33373c", "m": "#1c1f22", "w": "#5a4630", "W": "#8a6e4a", "x": "#3a2b1b", "y": "#c9a24a", "s": "#6b7078", "S": "#9aa0a8", "t": "#41454a", "r": "#e4eaf0", "p": "#3a2a1a", "o": "#14110e"}];      // canons redessinés en pixel art (contour, ombres, roue à rayons, bouclier, flèche et bêche)
   function gunSprite(kind, T, col) {
     const key = kind + '|' + T + '|' + col; if (gunCache[key]) return gunCache[key];
-    const ap = T / 16, W = Math.ceil((kind === 3 ? 46 : 38) * ap), H = Math.ceil((kind === 3 ? 27 : 22) * ap), c = document.createElement('canvas'); c.width = W; c.height = H;
+    const grid = GUNG[kind], pal = { ...GUNP[kind], f: col || '#c1121f' }, ap = T / 16, W = grid[0].length, H = grid.length, c = document.createElement('canvas'); c.width = Math.ceil(W * ap); c.height = Math.ceil(H * ap);
     const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
-    const R = (x, y, w, h, f) => { g.fillStyle = f; g.fillRect(Math.round(x * ap), Math.round(y * ap), Math.max(1, Math.round(w * ap)), Math.max(1, Math.round(h * ap))); };
-    const PAL = [{ body: '#3f566b', hi: '#6a86a3', metal: '#2a3037', wood: '#8f5f31', sh: '#6e7b88' }, { body: '#5b6358', hi: '#858d80', metal: '#2a2d2a', wood: '#76502b', sh: '#7a8076' }, { body: '#6c6f47', hi: '#969a6c', metal: '#2b2c22', wood: '#5f4224', sh: '#868a62' }, { body: '#4a4e54', hi: '#7a7f87', metal: '#23262a', wood: '#4d3b27', sh: '#6b7078' }][kind];
-    const gy = kind === 3 ? 25 : 20, wr = [5.6, 5.6, 6.2, 7][kind], ax = (kind === 3 ? 28 : 23), ay = gy - wr - 0.4;
-    // flèche (trail) : longue poutre qui descend jusqu'au sol, avec la bêche
-    g.strokeStyle = PAL.metal; g.lineWidth = Math.max(1.2, ap * 1.7); g.lineCap = 'butt'; g.beginPath(); g.moveTo((ax - 1) * ap, (ay + 0.6) * ap); g.lineTo((ax - (kind === 3 ? 22 : 17)) * ap, (gy - 0.5) * ap); g.stroke();
-    g.strokeStyle = PAL.body; g.lineWidth = Math.max(1, ap * 0.7); g.beginPath(); g.moveTo((ax - 1) * ap, (ay - 0.3) * ap); g.lineTo((ax - (kind === 3 ? 22 : 17)) * ap, (gy - 1.3) * ap); g.stroke();
-    R(ax - (kind === 3 ? 23.5 : 18.5), gy - 1.6, 2.2, 2, PAL.metal);      // bêche
-    // roue : jante en bois, bandage de fer, 12 rayons, moyeu
-    const wheel = (cx, cy) => {
-      g.strokeStyle = PAL.metal; g.lineWidth = Math.max(1, ap * 0.9); g.beginPath(); g.arc(cx * ap, cy * ap, wr * ap, 0, 6.2832); g.stroke();
-      g.strokeStyle = PAL.wood; g.lineWidth = Math.max(1, ap * 1.8); g.beginPath(); g.arc(cx * ap, cy * ap, (wr - 1.2) * ap, 0, 6.2832); g.stroke();
-      g.strokeStyle = PAL.wood; g.lineWidth = Math.max(1, ap * 0.75); for (let a = 0; a < 12; a++) { const an = a * Math.PI / 6; g.beginPath(); g.moveTo((cx + Math.cos(an) * 1.4) * ap, (cy + Math.sin(an) * 1.4) * ap); g.lineTo((cx + Math.cos(an) * (wr - 1.8)) * ap, (cy + Math.sin(an) * (wr - 1.8)) * ap); g.stroke(); }
-      g.fillStyle = '#b08a3a'; g.beginPath(); g.arc(cx * ap, cy * ap, 1.5 * ap, 0, 6.2832); g.fill(); g.fillStyle = PAL.metal; g.beginPath(); g.arc(cx * ap, cy * ap, 0.7 * ap, 0, 6.2832); g.fill();
-    };
-    wheel(ax, ay);
-    // bouche à feu : tube sur berceau, frein de recul sous le tube
-    g.save(); g.translate((ax + 1) * ap, (ay - (kind === 3 ? 2.2 : 1.2)) * ap); g.rotate([-0.1, -0.12, -0.08, -0.62][kind]);
-    const L2 = [24, 22, 24, 15][kind], th = [2.3, 2.5, 2.5, 4.8][kind];
-    g.fillStyle = PAL.body; g.fillRect(-4 * ap, -th / 2 * ap, (L2 + 4) * ap, th * ap); g.fillStyle = PAL.hi; g.fillRect(-4 * ap, -th / 2 * ap, (L2 + 4) * ap, Math.max(1, ap * 0.6));      // tube + reflet
-    g.fillStyle = PAL.metal; g.fillRect((L2 - 1) * ap, (-th / 2 - 0.5) * ap, 2.2 * ap, (th + 1) * ap);      // bouche
-    g.fillStyle = PAL.metal; g.fillRect(-1 * ap, (th / 2) * ap, (kind === 3 ? 11 : 13) * ap, (kind === 3 ? 2.2 : 1.6) * ap); g.fillStyle = '#9aa1a8'; g.fillRect(-1 * ap, (th / 2) * ap, (kind === 3 ? 11 : 13) * ap, Math.max(1, ap * 0.4));      // cylindre de recul
-    g.fillStyle = PAL.metal; g.fillRect(-5.5 * ap, (-th / 2 - 0.4) * ap, 2.2 * ap, (th + 0.8) * ap);      // culasse
-    g.fillStyle = PAL.sh; g.fillRect(2 * ap, (-th / 2 - 1.2) * ap, 6 * ap, (th + 2.6) * ap); g.fillStyle = PAL.metal; g.fillRect(2 * ap, (-th / 2 - 1.2) * ap, 6 * ap, Math.max(1, ap * 0.5));      // berceau
-    g.restore();
-    // bouclier d'acier (sauf obusier)
-    if (kind < 3) { const sh = [9, 10.5, 12, 0][kind], sw = [1.7, 1.9, 2.2, 0][kind]; R(ax + 2.2, ay - sh + 1.4, sw, sh, PAL.sh); R(ax + 2.2, ay - sh + 1.4, 0.7, sh, '#b9c2cb'); R(ax + 2.2, ay - sh + 1.4, sw, 1.1, PAL.metal); if (kind === 1) R(ax + 1.4, ay - sh + 2.4, 0.9, 4, PAL.sh); if (kind === 2) R(ax + 3.8, ay - sh + 1.4, 1.4, 4.5, PAL.sh); R(ax + 2.2, ay - 3.2, sw, 1.4, PAL.metal); }
-    else { R(ax - 6, ay - 2.5, 5, 4.2, PAL.body); R(ax - 6, ay - 2.5, 5, 0.8, PAL.hi); R(ax - 12, gy - 4.2, 4, 3, '#8a6b2a'); R(ax - 12, gy - 4.8, 4, 0.9, '#c9a64a'); }      // caisson / obus
-    // petit fanion aux couleurs du pays
-    R(ax - 3, ay - (kind === 3 ? 8.5 : 8.6), 0.7, 4.5, '#3a2a1a'); R(ax - 2.3, ay - (kind === 3 ? 8.5 : 8.6), 3.4, 2.1, col || '#c1121f');
+    grid.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; g.fillStyle = pal[ch] || '#f0f'; g.fillRect(Math.floor(i * ap), Math.floor(j * ap), Math.ceil(ap) + (ap % 1 ? 1 : 0), Math.ceil(ap) + (ap % 1 ? 1 : 0)); }));
     return gunCache[key] = c;
   }
   function drawGun(ctx, u, col) {
@@ -502,7 +496,19 @@
   };
   const drawShells = ctx => {
     if (!SH.length && !EXP.length) return; const T = CFG.T;
-    for (const q of SH) { const f = Math.min(1, q.t / q.T), x = q.x0 + (q.tx - q.x0) * f, y = q.y0 + (q.ty - q.y0) * f, hgt = Math.sin(Math.PI * f) * Math.min(5, 0.5 + q.d * 0.22); ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(x * T, y * T, T * 0.22, T * 0.1, 0, 0, 6.283); ctx.fill(); ctx.fillStyle = '#1c1c1c'; ctx.beginPath(); ctx.arc(x * T, (y - hgt) * T, Math.max(2, T * 0.2), 0, 6.283); ctx.fill(); ctx.fillStyle = '#ffb02e'; ctx.fillRect(x * T - 1, (y - hgt) * T - 1, 2, 2); }
+    for (const q of SH) {
+      const hm = Math.min(5, 0.5 + q.d * 0.22), P = f => { f = Math.max(0, Math.min(1, f)); return [(q.x0 + (q.tx - q.x0) * f) * T, (q.y0 + (q.ty - q.y0) * f - Math.sin(Math.PI * f) * hm) * T, (q.x0 + (q.tx - q.x0) * f) * T, (q.y0 + (q.ty - q.y0) * f) * T]; };
+      const f = Math.min(1, q.t / q.T), p = P(f), p1 = P(f - 0.03), p2 = P(f + 0.03), ang = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]);
+      for (let k = 7; k >= 1; k--) { const o = P(f - k * 0.035); if (f - k * 0.035 < 0) continue; ctx.globalAlpha = 0.5 * (1 - k / 8); ctx.fillStyle = '#e6e6e6'; ctx.beginPath(); ctx.arc(o[0], o[1], T * (0.12 + k * 0.03), 0, 6.283); ctx.fill(); }      // traînée de fumée
+      ctx.globalAlpha = 0.3; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(p[2], p[3], T * 0.3, T * 0.12, 0, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1;      // ombre au sol
+      ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(ang); const L = Math.max(7, T * 0.75), Wd = Math.max(3.4, T * 0.3);
+      ctx.fillStyle = '#ff8a1c'; ctx.beginPath(); ctx.moveTo(-L / 2, 0); ctx.lineTo(-L / 2 - Wd * 1.2, -Wd * 0.4); ctx.lineTo(-L / 2 - Wd * 1.2, Wd * 0.4); ctx.fill();      // flamme arrière
+      ctx.fillStyle = '#c9a24a'; ctx.fillRect(-L / 2, -Wd / 2, L * 0.28, Wd);      // culot en laiton
+      ctx.fillStyle = '#3a3f46'; ctx.fillRect(-L / 2 + L * 0.28, -Wd / 2, L * 0.4, Wd); ctx.fillStyle = '#8a929c'; ctx.fillRect(-L / 2 + L * 0.28, -Wd / 2, L * 0.4, Math.max(1, Wd * 0.28));      // corps + reflet
+      ctx.fillStyle = '#e2c25a'; ctx.fillRect(-L / 2 + L * 0.58, -Wd / 2, Math.max(1, L * 0.07), Wd);      // ceinture de forcement
+      ctx.fillStyle = '#2a2d31'; ctx.beginPath(); ctx.moveTo(L / 2 - L * 0.3, -Wd / 2); ctx.lineTo(L / 2 + L * 0.12, 0); ctx.lineTo(L / 2 - L * 0.3, Wd / 2); ctx.fill();      // pointe
+      ctx.restore();
+    }
     for (const e of EXP) { const f = e.t / 0.6, r = e.r * T * (0.5 + f * 0.7); ctx.globalAlpha = 1 - f; ctx.fillStyle = f < 0.4 ? '#ffd34d' : '#e8761c'; ctx.beginPath(); ctx.arc(e.x * T, e.y * T, r, 0, 6.283); ctx.fill(); ctx.fillStyle = '#5a5047'; ctx.beginPath(); ctx.arc(e.x * T, (e.y - f * 0.8) * T, r * 0.7, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1; }
   };
   // ---------- les canons (unités) ----------
@@ -547,7 +553,7 @@
   };
   const armCannons = id => { const s = G.units.find(u => u.owner === id && u.type === 'soldier' && u.field && !u.crew); if (!s) return; for (const c of cannonsOf(id).concat(tanksOf(id))) c.field = s.field; };      // les canons suivent l'armée, à leur pas
   // ===== 🛡️ CHARS de 1914 : lents, très solides, mitrailleuses + obus contre les bâtiments. Il faut une usine de chars (recherche 🧪 puis 🔨 Construire › Chars) =====
-  const TANKS = !!window.CREATIF;      // 🛡️ les chars restent privés : ils ne sont pas dans le jeu public
+  const TANKS = false;      // 🛡️ chars désactivés partout (pour les réactiver : `!!window.CREATIF`)
   const TKL = [
     { id: 'tk1', kind: 0, n: 'Mark IV (Royaume-Uni)', cost: 2000, hp: 420, fac: 1, blast: 4, d: 'le char « losange » britannique, avec ses deux canons latéraux' },
     { id: 'tk2', kind: 1, n: 'Saint-Chamond (France)', cost: 2500, hp: 620, fac: 2, blast: 5, d: 'long char français armé d’un canon de 75 mm dans le nez' },
